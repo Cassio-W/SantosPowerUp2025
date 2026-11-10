@@ -25,6 +25,9 @@ Label {
     padding: 0;
 }
 
+/* =========================================================================
+   CABEÇALHO DA TELA (TOP HEADER)
+   ========================================================================= */
 .top-header {
     flex-direction: row;
     align-items: center;
@@ -34,13 +37,13 @@ Label {
     min-height: 54px;
     flex-shrink: 0;
     border-top-width: 3px;
-    border-left-width: 2px;
-    border-right-width: 2px;
+    border-left-width: 3px;
+    border-right-width: 3px;
     border-bottom-width: 3px;
     border-top-color: rgb(31, 78, 121);
-    border-left-color: rgb(184, 184, 184);
-    border-right-color: rgb(112, 112, 112);
-    border-bottom-color: rgb(68, 68, 68);
+    border-left-color: rgb(203, 213, 225);
+    border-right-color: rgb(148, 163, 184);
+    border-bottom-color: rgb(31, 78, 121);
     padding: 0 16px;
     margin-bottom: 10px;
 }
@@ -67,19 +70,22 @@ Label {
 }
 
 .header-title {
-    font-size: 22px;
+    font-size: 34px;
     -unity-font-style: bold;
     color: rgb(30, 58, 138);
     letter-spacing: 1px;
 }
 
 .counter-chip {
-    font-size: 20px;
+    font-size: 28px;
     -unity-font-style: bold;
     color: rgb(30, 41, 59);
     letter-spacing: 1px;
 }
 
+/* =========================================================================
+   CORPO PRINCIPAL (MAIN BODY)
+   ========================================================================= */
 .main-body {
     flex-direction: row;
     flex-grow: 1;
@@ -88,12 +94,43 @@ Label {
     overflow: hidden;
 }
 
+/* =========================================================================
+   SUBTÍTULOS E CABEÇALHOS DE SEÇÃO PADRONIZADOS
+   ========================================================================= */
+.section-subtitle {
+    font-size: 46px;
+    -unity-font-style: bold;
+    color: rgb(30, 58, 138);
+    letter-spacing: 1px;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(203, 213, 225);
+    flex-shrink: 0;
+}
+
+.column-title {
+    font-size: 46px;
+    -unity-font-style: bold;
+    color: rgb(30, 58, 138);
+    letter-spacing: 1px;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(203, 213, 225);
+    -unity-text-align: middle-center;
+    flex-shrink: 0;
+}
+
+/* =========================================================================
+   COLUNA DO CARROSSEL (ESQUERDA)
+   ========================================================================= */
 .carousel-column {
-    width: 25%;
+    width: 21%;
     height: 100%;
     background-color: rgb(241, 245, 249);
-    border-top-width: 2px;
-    border-left-width: 2px;
+    border-top-width: 3px;
+    border-left-width: 3px;
     border-right-width: 3px;
     border-bottom-width: 3px;
     border-top-color: rgb(203, 213, 225);
@@ -106,16 +143,6 @@ Label {
     flex-shrink: 0;
     align-items: stretch;
     overflow: hidden;
-}
-
-.column-title {
-    font-size: 20px;
-    -unity-font-style: bold;
-    color: rgb(30, 58, 138);
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-    -unity-text-align: middle-center;
-    flex-shrink: 0;
 }
 
 .carousel-viewport {
@@ -144,13 +171,13 @@ Label {
     border-bottom-color: rgb(18, 52, 82);
     pointer-events: none;
     align-items: center;
-    justify-content: flex-start;
-    padding-top: 8px;
+    justify-content: center;
+    padding: 0;
     z-index: 1;
 }
 
 .active-badge {
-    font-size: 15px;
+    font-size: 22px;
     -unity-font-style: bold;
     color: rgb(245, 158, 11);
     letter-spacing: 1px;
@@ -175,7 +202,7 @@ Label {
 }
 
 .nav-indicator-arrow {
-    font-size: 26px;
+    font-size: 36px;
     -unity-font-style: bold;
     color: rgb(30, 58, 138);
     -unity-text-align: middle-center;
@@ -205,7 +232,7 @@ Label {
     max-height: 290px;
     background-color: transparent;
     border-width: 0;
-    padding: 26px 8px 8px 8px;
+    padding: 0;
     justify-content: center;
     align-items: center;
     opacity: 1;
@@ -247,7 +274,10 @@ Label {
     width: 75px;
     height: 75px;
     margin-bottom: 4px;
-    border-width: 2px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
     border-top-color: rgb(203, 213, 225);
     border-left-color: rgb(203, 213, 225);
     border-right-color: rgb(148, 163, 184);
@@ -255,10 +285,13 @@ Label {
 }
 
 .slot-portrait-large {
-    width: 145px;
-    height: 145px;
-    margin-bottom: 4px;
-    border-width: 3px;
+    width: 270px;
+    height: 270px;
+    margin-bottom: 0;
+    border-top-width: 3px;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
     border-top-color: rgb(37, 99, 235);
     border-left-color: rgb(37, 99, 235);
     border-right-color: rgb(30, 64, 175);
@@ -266,11 +299,12 @@ Label {
 }
 
 .active-slot-info {
+    display: none;
     flex-direction: column;
     width: 100%;
-    height: 50px;
-    min-height: 50px;
-    max-height: 50px;
+    height: 0;
+    min-height: 0;
+    max-height: 0;
     flex-shrink: 0;
     overflow: hidden;
     justify-content: center;
@@ -284,7 +318,7 @@ Label {
 }
 
 .slot-name-small {
-    font-size: 18px;
+    font-size: 26px;
     -unity-font-style: bold;
     color: rgb(100, 116, 139);
     letter-spacing: 0.5px;
@@ -292,19 +326,22 @@ Label {
 }
 
 .slot-name-large {
-    font-size: 32px;
+    font-size: 38px;
     -unity-font-style: bold;
     color: rgb(15, 23, 42);
     letter-spacing: 1px;
     -unity-text-align: middle-center;
 }
 
+/* =========================================================================
+   COLUNA DE DETALHES (DIREITA)
+   ========================================================================= */
 .detail-column {
-    width: 73%;
+    width: 77%;
     height: 100%;
     background-color: rgb(255, 255, 255);
-    border-top-width: 2px;
-    border-left-width: 2px;
+    border-top-width: 3px;
+    border-left-width: 3px;
     border-right-width: 3px;
     border-bottom-width: 3px;
     border-top-color: rgb(203, 213, 225);
@@ -317,16 +354,19 @@ Label {
     overflow: hidden;
 }
 
+/* Cabeçalho de Identidade (Nome & Cargo) */
 .detail-header-card {
-    border-bottom-width: 3px;
+    border-bottom-width: 4px;
     border-bottom-color: rgb(31, 78, 121);
-    padding-bottom: 8px;
+    padding-bottom: 10px;
     margin-bottom: 12px;
     flex-shrink: 0;
+    justify-content: center;
 }
 
 .detail-name-label {
-    font-size: 36px;
+    font-size: 96px;
+    min-height: 98px;
     -unity-font-style: bold;
     color: rgb(15, 23, 42);
     letter-spacing: 1px;
@@ -334,23 +374,27 @@ Label {
 }
 
 .detail-title-label {
-    font-size: 21px;
+    font-size: 46px;
     -unity-font-style: bold;
     color: rgb(71, 85, 105);
     letter-spacing: 0.5px;
 }
 
+/* Linha Superior (Foto + Promessas/Biografia) */
 .detail-content-row {
     flex-direction: row;
     flex-grow: 1;
     flex-shrink: 1;
-    justify-content: space-between;
+    justify-content: flex-start;
+    align-items: center;
     overflow: hidden;
 }
 
 .detail-portrait-box {
-    width: 40%;
-    height: 100%;
+    width: 360px;
+    height: 360px;
+    min-width: 360px;
+    min-height: 360px;
     background-color: rgb(241, 245, 249);
     border-top-width: 3px;
     border-left-width: 3px;
@@ -361,7 +405,7 @@ Label {
     border-right-color: rgb(148, 163, 184);
     border-bottom-color: rgb(148, 163, 184);
     padding: 5px;
-    margin-right: 18px;
+    margin-right: 20px;
     flex-shrink: 0;
 }
 
@@ -372,42 +416,57 @@ Label {
 }
 
 .detail-text-box {
-    width: 60%;
     flex-grow: 1;
     flex-shrink: 1;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
+    height: 100%;
     overflow: hidden;
 }
 
-.section-subtitle {
-    font-size: 17px;
-    -unity-font-style: bold;
-    color: rgb(30, 58, 138);
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-    flex-shrink: 0;
-}
-
 .detail-bio-label {
-    font-size: 20px;
-    line-height: 22px;
+    font-size: 44px;
+    line-height: 48px;
     -unity-font-style: bold;
     color: rgb(15, 23, 42);
     letter-spacing: 0.5px;
     white-space: normal;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     flex-shrink: 1;
     overflow: hidden;
 }
 
+/* =========================================================================
+   LINHA INFERIOR (DIVISÓRIA PRINCIPAL: ATRIBUTOS & TRUQUES)
+   ========================================================================= */
+.detail-bottom-row {
+    flex-direction: row;
+    flex-shrink: 0;
+    justify-content: space-between;
+    align-items: stretch;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top-width: 4px;
+    border-top-color: rgb(31, 78, 121);
+}
+
+/* =========================================================================
+   MÓDULO DE ATRIBUTOS (INFERIOR ESQUERDA)
+   ========================================================================= */
 .stats-container {
     flex-direction: column;
     flex-shrink: 0;
-    margin-top: auto;
-    padding-top: 10px;
+    width: 57%;
+    background-color: rgb(248, 250, 252);
     border-top-width: 2px;
-    border-top-color: rgb(226, 232, 240);
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: rgb(203, 213, 225);
+    border-left-color: rgb(203, 213, 225);
+    border-right-color: rgb(148, 163, 184);
+    border-bottom-color: rgb(148, 163, 184);
+    padding: 10px 12px;
 }
 
 .stats-workspace {
@@ -433,13 +492,13 @@ Label {
 
 .stat-chip {
     width: 46%;
-    min-height: 85px;
+    min-height: 70px;
     padding: 0;
     align-items: center;
     justify-content: flex-end;
     background-color: rgb(248, 250, 252);
     border-top-width: 3px;
-    border-left-width: 1px;
+    border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
     border-left-color: rgb(226, 232, 240);
@@ -447,8 +506,8 @@ Label {
     border-bottom-color: rgb(203, 213, 225);
     flex-direction: column;
     flex-wrap: nowrap;
-    height: 165px;
-    margin-top: 12px;
+    height: 128px;
+    margin-top: 6px;
     margin-right: 15px;
     position: relative;
     overflow: hidden;
@@ -496,7 +555,7 @@ Label {
 }
 
 .stat-chip-tag {
-    font-size: 26px;
+    font-size: 34px;
     -unity-font-style: bold;
     color: rgb(255, 255, 255);
     letter-spacing: 1px;
@@ -505,7 +564,7 @@ Label {
 }
 
 .stat-chip-val {
-    font-size: 46px;
+    font-size: 62px;
     -unity-font-style: bold;
     letter-spacing: 1px;
     justify-content: flex-start;
@@ -532,15 +591,6 @@ Label {
     border-top-color: rgb(22, 163, 74);
 }
 
-.chip-climate .stat-chip-tag {
-    font-size: 26px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    letter-spacing: 1px;
-    -unity-text-align: middle-center;
-    margin-bottom: 4px;
-}
-
 .chip-climate .stat-chip-icon {
     -unity-background-image-tint-color: rgb(22, 163, 74);
 }
@@ -552,15 +602,6 @@ Label {
 .chip-economy {
     background-color: rgb(254, 252, 232);
     border-top-color: rgb(202, 138, 4);
-}
-
-.chip-economy .stat-chip-tag {
-    font-size: 26px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    letter-spacing: 1px;
-    -unity-text-align: middle-center;
-    margin-bottom: 4px;
 }
 
 .chip-economy .stat-chip-icon {
@@ -576,15 +617,6 @@ Label {
     border-top-color: rgb(2, 132, 199);
 }
 
-.chip-relations .stat-chip-tag {
-    font-size: 26px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    letter-spacing: 1px;
-    -unity-text-align: middle-center;
-    margin-bottom: 4px;
-}
-
 .chip-relations .stat-chip-icon {
     -unity-background-image-tint-color: rgb(2, 132, 199);
 }
@@ -598,15 +630,6 @@ Label {
     border-top-color: rgb(219, 39, 119);
 }
 
-.chip-people .stat-chip-tag {
-    font-size: 26px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    letter-spacing: 1px;
-    -unity-text-align: middle-center;
-    margin-bottom: 4px;
-}
-
 .chip-people .stat-chip-icon {
     -unity-background-image-tint-color: rgb(219, 39, 119);
 }
@@ -615,12 +638,13 @@ Label {
     color: rgb(219, 39, 119);
 }
 
+/* Pilar de Corrupção */
 .stat-corruption-pillar {
     width: 23.5%;
     position: relative;
     background-color: rgb(254, 242, 242);
     border-top-width: 3px;
-    border-left-width: 1px;
+    border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
     border-top-color: rgb(220, 38, 38);
@@ -630,6 +654,7 @@ Label {
     overflow: hidden;
     justify-content: flex-end;
     margin-bottom: 6px;
+    margin-top: 6px;
 }
 
 .stat-corruption-fill {
@@ -653,7 +678,7 @@ Label {
 }
 
 .stat-corruption-tag {
-    font-size: 24px;
+    font-size: 34px;
     -unity-font-style: bold;
     color: rgb(255, 255, 255);
     letter-spacing: 1px;
@@ -662,17 +687,135 @@ Label {
 }
 
 .stat-corruption-icon {
-    width: 46px;
-    height: 46px;
+    width: 70px;
+    height: 70px;
     -unity-background-scale-mode: scale-to-fit;
     -unity-background-image-tint-color: rgb(220, 38, 38);
     margin: 2px 0;
 }
 
 .stat-corruption-val {
-    font-size: 44px;
+    font-size: 62px;
     -unity-font-style: bold;
     color: rgb(220, 38, 38);
     letter-spacing: 1px;
     -unity-text-align: middle-center;
+}
+
+/* =========================================================================
+   MÓDULO DE TRUQUES DE CAMPANHA (INFERIOR DIREITA)
+   ========================================================================= */
+.tricks-container {
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 41%;
+    position: relative;
+    background-color: rgb(248, 250, 252);
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: rgb(203, 213, 225);
+    border-left-color: rgb(203, 213, 225);
+    border-right-color: rgb(148, 163, 184);
+    border-bottom-color: rgb(148, 163, 184);
+    padding: 10px 14px;
+}
+
+.tricks-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+    margin-bottom: 12px;
+}
+
+.tricks-row-label {
+    width: 175px;
+    font-size: 42px;
+    -unity-font-style: bold;
+    color: rgb(71, 85, 105);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+}
+
+.tricks-icons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    align-items: center;
+    min-height: 86px;
+}
+
+.trick-icon {
+    width: 82px;
+    height: 82px;
+    margin-right: 12px;
+    margin-bottom: 4px;
+    background-color: rgb(241, 245, 249);
+    -unity-background-scale-mode: scale-to-fit;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: rgb(203, 213, 225);
+    border-left-color: rgb(203, 213, 225);
+    border-right-color: rgb(148, 163, 184);
+    border-bottom-color: rgb(148, 163, 184);
+    align-items: center;
+    justify-content: center;
+}
+
+.trick-icon.hovered {
+    background-color: rgb(219, 234, 254);
+    border-top-color: rgb(37, 99, 235);
+    border-left-color: rgb(37, 99, 235);
+    border-right-color: rgb(30, 64, 175);
+    border-bottom-color: rgb(30, 64, 175);
+}
+
+.trick-icon-text {
+    font-size: 44px;
+    -unity-font-style: bold;
+    color: rgb(30, 58, 138);
+    -unity-text-align: middle-center;
+}
+
+.trick-icon-charges {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    background-color: rgb(30, 58, 138);
+    padding: 0 6px;
+}
+
+.trick-none {
+    font-size: 36px;
+    color: rgb(148, 163, 184);
+}
+
+.trick-tooltip {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    margin-bottom: 6px;
+    padding: 8px 12px;
+    font-size: 34px;
+    line-height: 38px;
+    white-space: normal;
+    color: rgb(255, 255, 255);
+    background-color: rgb(15, 23, 42);
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: rgb(245, 158, 11);
+    border-left-color: rgb(245, 158, 11);
+    border-right-color: rgb(245, 158, 11);
+    border-bottom-color: rgb(245, 158, 11);
+    z-index: 20;
 }

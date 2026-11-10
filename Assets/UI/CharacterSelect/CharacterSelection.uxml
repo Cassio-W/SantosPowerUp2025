@@ -10,12 +10,9 @@
         </ui:VisualElement>
         <ui:VisualElement picking-mode="Ignore" class="main-body">
             <ui:VisualElement picking-mode="Ignore" class="carousel-column">
-                <ui:Label text="CHAPA ELEITORAL" picking-mode="Ignore" class="column-title"/>
                 <ui:VisualElement name="carousel-viewport" picking-mode="Ignore" class="carousel-viewport">
                     <!-- Moldura Fixa de Seleção (Permanece no centro) -->
-                    <ui:VisualElement picking-mode="Ignore" class="active-selection-frame">
-                        <ui:Label text="[ SELECIONADO ]" picking-mode="Ignore" class="active-badge"/>
-                    </ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="active-selection-frame"/>
 
                     <!-- Setas Indicadoras Fixas -->
                     <ui:VisualElement picking-mode="Ignore" class="nav-indicator nav-indicator-top">
@@ -54,75 +51,89 @@
             </ui:VisualElement>
             <ui:VisualElement picking-mode="Ignore" class="detail-column">
                 <ui:VisualElement picking-mode="Ignore" class="detail-header-card">
-                    <ui:Label name="detail-name" text="NOME DO PERSONAGEM" picking-mode="Ignore" class="detail-name-label" style="font-size: 73px; min-height: 75px;"/>
-                    <ui:Label name="detail-title" text="CARGO / PERFIL POLITICO" picking-mode="Ignore" class="detail-title-label" style="font-size: 33px;"/>
+                    <ui:Label name="detail-name" text="NOME DO PERSONAGEM" picking-mode="Ignore" class="detail-name-label"/>
+                    <ui:Label name="detail-title" text="CARGO / PERFIL POLITICO" picking-mode="Ignore" class="detail-title-label"/>
                 </ui:VisualElement>
                 <ui:VisualElement picking-mode="Ignore" class="detail-content-row">
-                    <ui:VisualElement picking-mode="Ignore" class="detail-portrait-box" style="width: 571px;">
+                    <ui:VisualElement picking-mode="Ignore" class="detail-portrait-box">
                         <ui:VisualElement name="detail-portrait-img" picking-mode="Ignore" class="detail-portrait-img"/>
                     </ui:VisualElement>
                     <ui:VisualElement picking-mode="Ignore" class="detail-text-box">
-                        <ui:Label text="PROMESSAS DE CAMPANHA &amp; HISTORICO" picking-mode="Ignore" class="section-subtitle" style="font-size: 40px;"/>
-                        <ui:Label name="detail-bio" text="Descricao completa do personagem e sua trajetoria politica..." picking-mode="Ignore" class="detail-bio-label" style="font-size: 35px;"/>
-                        <ui:VisualElement name="stats-container" picking-mode="Ignore" class="stats-container">
-                            <ui:Label text="COMO ENTREGA O PAIS" picking-mode="Ignore" class="section-subtitle" style="font-size: 40px;"/>
-                            <ui:VisualElement picking-mode="Ignore" class="stats-workspace">
-                                <ui:VisualElement picking-mode="Ignore" class="stats-grid-container">
-                                    <ui:VisualElement picking-mode="Ignore" class="stats-grid-row">
-                                        <ui:VisualElement picking-mode="Ignore" class="stat-chip chip-climate">
-                                            <ui:VisualElement name="fill-climate" picking-mode="Ignore" class="stat-chip-fill fill-climate-bg" style="height: 50%;"/>
-                                            <ui:VisualElement picking-mode="Ignore" class="stat-chip-foreground">
-                                                <ui:Label text="CLIMA" picking-mode="Ignore" class="stat-chip-tag"/>
-                                                <ui:VisualElement picking-mode="Ignore" class="stat-chip-body">
-                                                    <ui:VisualElement name="icon-climate" picking-mode="Ignore" class="stat-chip-icon" style="background-image: url(&quot;project://database/Assets/Sprites/Treenew.png?fileID=21300000&amp;guid=982e87e4a34157f4eb9258069f8f341d&amp;type=3#Treenew&quot;);"/>
-                                                    <ui:Label name="stat-climate-val" text="50%" picking-mode="Ignore" class="stat-chip-val"/>
-                                                </ui:VisualElement>
-                                            </ui:VisualElement>
-                                        </ui:VisualElement>
-                                        <ui:VisualElement picking-mode="Ignore" class="stat-chip chip-economy">
-                                            <ui:VisualElement name="fill-economy" picking-mode="Ignore" class="stat-chip-fill fill-economy-bg" style="height: 50%;"/>
-                                            <ui:VisualElement picking-mode="Ignore" class="stat-chip-foreground">
-                                                <ui:Label text="ECONOMIA" picking-mode="Ignore" class="stat-chip-tag"/>
-                                                <ui:VisualElement picking-mode="Ignore" class="stat-chip-body">
-                                                    <ui:VisualElement name="icon-economy" picking-mode="Ignore" class="stat-chip-icon" style="background-image: url(&quot;project://database/Assets/Sprites/moneynew.png?fileID=21300000&amp;guid=1ff9b9ecfbad1924eb51f51a6f3863ec&amp;type=3#moneynew&quot;);"/>
-                                                    <ui:Label name="stat-economy-val" text="50%" picking-mode="Ignore" class="stat-chip-val"/>
-                                                </ui:VisualElement>
+                        <ui:Label text="PROMESSAS DE CAMPANHA &amp; HISTORICO" picking-mode="Ignore" class="section-subtitle"/>
+                        <ui:Label name="detail-bio" text="Descricao completa do personagem e sua trajetoria politica..." picking-mode="Ignore" class="detail-bio-label"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="detail-bottom-row">
+                    <ui:VisualElement name="stats-container" picking-mode="Ignore" class="stats-container">
+                        <ui:Label text="ATRIBUTOS" picking-mode="Ignore" class="section-subtitle"/>
+                        <ui:VisualElement picking-mode="Ignore" class="stats-workspace">
+                            <ui:VisualElement picking-mode="Ignore" class="stats-grid-container">
+                                <ui:VisualElement picking-mode="Ignore" class="stats-grid-row">
+                                    <ui:VisualElement picking-mode="Ignore" class="stat-chip chip-climate">
+                                        <ui:VisualElement name="fill-climate" picking-mode="Ignore" class="stat-chip-fill fill-climate-bg" style="height: 50%;"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="stat-chip-foreground">
+                                            <ui:Label text="CLIMA" picking-mode="Ignore" class="stat-chip-tag"/>
+                                            <ui:VisualElement picking-mode="Ignore" class="stat-chip-body">
+                                                <ui:VisualElement name="icon-climate" picking-mode="Ignore" class="stat-chip-icon" style="background-image: url(&quot;project://database/Assets/Sprites/Treenew.png?fileID=21300000&amp;guid=982e87e4a34157f4eb9258069f8f341d&amp;type=3#Treenew&quot;);"/>
+                                                <ui:Label name="stat-climate-val" text="50%" picking-mode="Ignore" class="stat-chip-val"/>
                                             </ui:VisualElement>
                                         </ui:VisualElement>
                                     </ui:VisualElement>
-                                    <ui:VisualElement picking-mode="Ignore" class="stats-grid-row">
-                                        <ui:VisualElement picking-mode="Ignore" class="stat-chip chip-relations">
-                                            <ui:VisualElement name="fill-relations" picking-mode="Ignore" class="stat-chip-fill fill-relations-bg" style="height: 50%;"/>
-                                            <ui:VisualElement picking-mode="Ignore" class="stat-chip-foreground">
-                                                <ui:Label text="RELACOES" picking-mode="Ignore" class="stat-chip-tag"/>
-                                                <ui:VisualElement picking-mode="Ignore" class="stat-chip-body">
-                                                    <ui:VisualElement name="icon-relations" picking-mode="Ignore" class="stat-chip-icon" style="background-image: url(&quot;project://database/Assets/Sprites/peaceSlider.png?fileID=21300000&amp;guid=7de11bbadd901af438bbd94d6f311438&amp;type=3#peaceSlider&quot;);"/>
-                                                    <ui:Label name="stat-relations-val" text="50%" picking-mode="Ignore" class="stat-chip-val"/>
-                                                </ui:VisualElement>
-                                            </ui:VisualElement>
-                                        </ui:VisualElement>
-                                        <ui:VisualElement picking-mode="Ignore" class="stat-chip chip-people">
-                                            <ui:VisualElement name="fill-people" picking-mode="Ignore" class="stat-chip-fill fill-people-bg" style="height: 50%;"/>
-                                            <ui:VisualElement picking-mode="Ignore" class="stat-chip-foreground">
-                                                <ui:Label text="POVO" picking-mode="Ignore" class="stat-chip-tag"/>
-                                                <ui:VisualElement picking-mode="Ignore" class="stat-chip-body">
-                                                    <ui:VisualElement name="icon-people" picking-mode="Ignore" class="stat-chip-icon" style="background-image: url(&quot;project://database/Assets/Sprites/peopleSlider.png?fileID=21300000&amp;guid=f498b99f7dc683646b439a837578e287&amp;type=3#peopleSlider&quot;);"/>
-                                                    <ui:Label name="stat-people-val" text="50%" picking-mode="Ignore" class="stat-chip-val"/>
-                                                </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="stat-chip chip-economy">
+                                        <ui:VisualElement name="fill-economy" picking-mode="Ignore" class="stat-chip-fill fill-economy-bg" style="height: 50%;"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="stat-chip-foreground">
+                                            <ui:Label text="ECONOMIA" picking-mode="Ignore" class="stat-chip-tag"/>
+                                            <ui:VisualElement picking-mode="Ignore" class="stat-chip-body">
+                                                <ui:VisualElement name="icon-economy" picking-mode="Ignore" class="stat-chip-icon" style="background-image: url(&quot;project://database/Assets/Sprites/moneynew.png?fileID=21300000&amp;guid=1ff9b9ecfbad1924eb51f51a6f3863ec&amp;type=3#moneynew&quot;);"/>
+                                                <ui:Label name="stat-economy-val" text="50%" picking-mode="Ignore" class="stat-chip-val"/>
                                             </ui:VisualElement>
                                         </ui:VisualElement>
                                     </ui:VisualElement>
                                 </ui:VisualElement>
-                                <ui:VisualElement name="corruption-pillar" picking-mode="Ignore" class="stat-corruption-pillar">
-                                    <ui:VisualElement name="fill-corruption" picking-mode="Ignore" class="stat-corruption-fill" style="height: 0%;"/>
-                                    <ui:VisualElement picking-mode="Ignore" class="stat-corruption-foreground" style="height: 339px;">
-                                        <ui:Label text="CORRUPCAO" picking-mode="Ignore" class="stat-corruption-tag"/>
-                                        <ui:VisualElement name="icon-corruption" picking-mode="Ignore" class="stat-corruption-icon" style="background-image: url(&quot;project://database/Assets/Sprites/corrupcao.png?fileID=21300000&amp;guid=f217d777a72a37b48880da6bf990a435&amp;type=3#corrupcao&quot;); height: 93px; width: 94px;"/>
-                                        <ui:Label name="stat-corruption-val" text="0%" picking-mode="Ignore" class="stat-corruption-val"/>
+                                <ui:VisualElement picking-mode="Ignore" class="stats-grid-row">
+                                    <ui:VisualElement picking-mode="Ignore" class="stat-chip chip-relations">
+                                        <ui:VisualElement name="fill-relations" picking-mode="Ignore" class="stat-chip-fill fill-relations-bg" style="height: 50%;"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="stat-chip-foreground">
+                                            <ui:Label text="RELACOES" picking-mode="Ignore" class="stat-chip-tag"/>
+                                            <ui:VisualElement picking-mode="Ignore" class="stat-chip-body">
+                                                <ui:VisualElement name="icon-relations" picking-mode="Ignore" class="stat-chip-icon" style="background-image: url(&quot;project://database/Assets/Sprites/peaceSlider.png?fileID=21300000&amp;guid=7de11bbadd901af438bbd94d6f311438&amp;type=3#peaceSlider&quot;);"/>
+                                                <ui:Label name="stat-relations-val" text="50%" picking-mode="Ignore" class="stat-chip-val"/>
+                                            </ui:VisualElement>
+                                        </ui:VisualElement>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="stat-chip chip-people">
+                                        <ui:VisualElement name="fill-people" picking-mode="Ignore" class="stat-chip-fill fill-people-bg" style="height: 50%;"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="stat-chip-foreground">
+                                            <ui:Label text="POVO" picking-mode="Ignore" class="stat-chip-tag"/>
+                                            <ui:VisualElement picking-mode="Ignore" class="stat-chip-body">
+                                                <ui:VisualElement name="icon-people" picking-mode="Ignore" class="stat-chip-icon" style="background-image: url(&quot;project://database/Assets/Sprites/peopleSlider.png?fileID=21300000&amp;guid=f498b99f7dc683646b439a837578e287&amp;type=3#peopleSlider&quot;);"/>
+                                                <ui:Label name="stat-people-val" text="50%" picking-mode="Ignore" class="stat-chip-val"/>
+                                            </ui:VisualElement>
+                                        </ui:VisualElement>
                                     </ui:VisualElement>
                                 </ui:VisualElement>
                             </ui:VisualElement>
+                            <ui:VisualElement name="corruption-pillar" picking-mode="Ignore" class="stat-corruption-pillar">
+                                <ui:VisualElement name="fill-corruption" picking-mode="Ignore" class="stat-corruption-fill" style="height: 0%;"/>
+                                <ui:VisualElement picking-mode="Ignore" class="stat-corruption-foreground">
+                                    <ui:Label text="CORRUPCAO" picking-mode="Ignore" class="stat-corruption-tag"/>
+                                    <ui:VisualElement name="icon-corruption" picking-mode="Ignore" class="stat-corruption-icon" style="background-image: url(&quot;project://database/Assets/Sprites/corrupcao.png?fileID=21300000&amp;guid=f217d777a72a37b48880da6bf990a435&amp;type=3#corrupcao&quot;);"/>
+                                    <ui:Label name="stat-corruption-val" text="0%" picking-mode="Ignore" class="stat-corruption-val"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
                         </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="tricks-container" picking-mode="Ignore" class="tricks-container">
+                        <ui:Label text="TRUQUES DE CAMPANHA" picking-mode="Ignore" class="section-subtitle"/>
+                        <ui:VisualElement picking-mode="Ignore" class="tricks-row">
+                            <ui:Label text="PERKS" picking-mode="Ignore" class="tricks-row-label"/>
+                            <ui:VisualElement name="perks-row" picking-mode="Ignore" class="tricks-icons"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement picking-mode="Ignore" class="tricks-row">
+                            <ui:Label text="CONTATOS" picking-mode="Ignore" class="tricks-row-label"/>
+                            <ui:VisualElement name="contacts-row" picking-mode="Ignore" class="tricks-icons"/>
+                        </ui:VisualElement>
+                        <ui:Label name="trick-tooltip" text="" picking-mode="Ignore" class="trick-tooltip"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

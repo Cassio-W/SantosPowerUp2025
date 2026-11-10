@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Mandato.Content::Mandato.Content.CharacterDefinition
   id: 6
   displayName: Caneta Vermelha
-  title: 
-  biography: "Essa \xE9 a caneta vermelha"
+  title: "O Trovador do Povo"
+  biography: "Assina decretos cantando em tom solene e ostenta dentes mais brancos que o ouro do Banco Central. Completamente ingênuo e amado pela nação, ninguém tem coragem de dar golpe num presidente tão carismático."
   portrait: {fileID: 21300000, guid: fb8e3e5eeb8e980439e4b5304ebbf9ed, type: 3}
   modelPrefab: {fileID: 5429354218765748742, guid: d6f8590726c0fdf4d8820af07e591e5b, type: 3}
   overrideInitialStats: 1

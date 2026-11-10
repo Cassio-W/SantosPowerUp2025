@@ -82,6 +82,7 @@ namespace Mandato.Infrastructure
         private Coroutine _cameraMoveCoroutine;
         private Coroutine _confirmCoroutine;
         private bool _isConfirming = false;
+        private WorldSpaceUIInteraction _screenInteraction;
         private float _lastConfirmSoundTime = -1f;
 
         public MenuInteractionContext CurrentContext { get; private set; } = MenuInteractionContext.MainMenuOverview;
@@ -133,6 +134,27 @@ namespace Mandato.Infrastructure
             EnsureAudioSource();
 
             FindAndBindPhysicalButtons();
+            EnsureScreenInteraction();
+        }
+
+        /// <summary>
+        /// A telinha da urna é uma UI em RenderTexture num objeto 3D: o hover vem do raycast
+        /// (WorldSpaceUIInteraction), nunca do mouse de tela. Só fica ativa no contexto CharacterSelect.
+        /// </summary>
+        private void EnsureScreenInteraction()
+        {
+            if (uiPresenter == null) return;
+
+            var screenRenderer = uiPresenter.ScreenRenderer;
+            var host = screenRenderer != null ? screenRenderer.gameObject : uiPresenter.gameObject;
+
+            _screenInteraction = host.GetComponent<WorldSpaceUIInteraction>();
+            if (_screenInteraction == null)
+            {
+                _screenInteraction = host.AddComponent<WorldSpaceUIInteraction>();
+            }
+
+            _screenInteraction.enabled = CurrentContext == MenuInteractionContext.CharacterSelect;
         }
 
         private void Start()
@@ -251,6 +273,13 @@ namespace Mandato.Infrastructure
 
             var oldContext = CurrentContext;
             CurrentContext = newContext;
+
+            // Gating por contexto: fora de CharacterSelect a telinha ignora hover/clique.
+            if (_screenInteraction != null)
+            {
+                _screenInteraction.enabled = newContext == MenuInteractionContext.CharacterSelect;
+            }
+
             OnContextChanged?.Invoke(newContext, oldContext);
         }
 

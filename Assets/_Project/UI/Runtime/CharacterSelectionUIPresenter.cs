@@ -39,6 +39,7 @@ public class CharacterSelectionUIPresenter : MonoBehaviour
     [SerializeField] private float carouselAnimationOvershoot = 1.05f;
 
     private VisualElement _root;
+    private IPanel _lastSuppressedPanel;
 
     // ---------------------------------------------------------------------
     // Carrossel
@@ -78,7 +79,9 @@ public class CharacterSelectionUIPresenter : MonoBehaviour
     private Label _detailTitle;
     private Label _detailBio;
     private VisualElement _detailPortrait;
-    private Label _detailAbility;
+    private VisualElement _perksRow;
+    private VisualElement _contactsRow;
+    private Label _trickTooltip;
 
     private VisualElement _statsContainer;
     private Label _statClimate;
@@ -168,6 +171,7 @@ public class CharacterSelectionUIPresenter : MonoBehaviour
     {
         EnsureReferences();
         CacheElements();
+        SuppressNativeScreenPicking();
         ResetCarouselTransforms();
         RefreshDisplay();
     }
@@ -181,6 +185,8 @@ public class CharacterSelectionUIPresenter : MonoBehaviour
 
     private void Update()
     {
+        SuppressNativeScreenPicking();
+
         if (!allowKeyboardNavigation)
             return;
 
@@ -235,6 +241,47 @@ public class CharacterSelectionUIPresenter : MonoBehaviour
         }
 
         EnsureAudioSource();
+    }
+
+    /// <summary>Renderer (malha 3D) onde a RenderTexture da UI é projetada.</summary>
+    public Renderer ScreenRenderer
+    {
+        get
+        {
+            EnsureReferences();
+            return screenRenderer;
+        }
+    }
+
+    /// <summary>
+    /// Desacopla o painel das coordenadas de tela do jogo. A UI está numa RenderTexture
+    /// projetada num objeto 3D; sem isso o mouse da tela dispara hover/clique no painel
+    /// como se ele ocupasse a tela inteira. O ponteiro passa a vir apenas do raycast 3D
+    /// (WorldSpaceUIInteraction).
+    /// </summary>
+    private void SuppressNativeScreenPicking()
+    {
+        if (uiDocument == null || uiDocument.rootVisualElement == null) return;
+        var panel = uiDocument.rootVisualElement.panel;
+        if (panel == null || _lastSuppressedPanel == panel) return;
+
+        try
+        {
+            var prop = panel.GetType().GetProperty("screenToPanelSpace",
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance);
+            if (prop != null && prop.CanWrite)
+            {
+                Func<Vector2, Vector3> offscreen = _ => new Vector3(-99999f, -99999f, 0f);
+                prop.SetValue(panel, offscreen);
+                _lastSuppressedPanel = panel;
+            }
+        }
+        catch
+        {
+            // Ignorado se a propriedade não estiver acessível
+        }
     }
 
     public void PlayCharacterChangeSound()
@@ -366,9 +413,9 @@ public class CharacterSelectionUIPresenter : MonoBehaviour
             _root.Q<VisualElement>("detail-portrait-img") ??
             _root.Q<VisualElement>("detail-portrait");
 
-        _detailAbility =
-            _root.Q<Label>("detail-ability") ??
-            _root.Q<Label>("txt-character-ability");
+        _perksRow = _root.Q<VisualElement>("perks-row");
+        _contactsRow = _root.Q<VisualElement>("contacts-row");
+        _trickTooltip = _root.Q<Label>("trick-tooltip");
 
         // Stats
         _statsContainer =
@@ -664,14 +711,14 @@ public class CharacterSelectionUIPresenter : MonoBehaviour
 
         if (slot.portrait != null)
         {
-            float portraitSize = Mathf.Lerp(75f, 145f, activeFactor);
+            float portraitSize = Mathf.Lerp(80f, 270f, activeFactor);
             slot.portrait.style.width = portraitSize;
             slot.portrait.style.height = portraitSize;
         }
 
         if (slot.name != null)
         {
-            slot.name.style.fontSize = Mathf.Lerp(13f, 26f, activeFactor);
+            slot.name.style.fontSize = Mathf.Lerp(26f, 38f, activeFactor);
         }
     }
 
@@ -890,29 +937,186 @@ public class CharacterSelectionUIPresenter : MonoBehaviour
     private void UpdateAbility(
         CharacterDefinition character)
     {
-        if (_detailAbility == null)
+        if (_perksRow == null && _contactsRow == null)
             return;
 
-        if (!string.IsNullOrEmpty(
-                character.uniqueAbilityDescription))
-        {
-            _detailAbility.style.display =
-                DisplayStyle.Flex;
+        HideTrickTooltip();
 
-            string abilityText = $"TRUQUE DE CAMPANHA:\n{SanitizeRetroText(character.uniqueAbilityDescription)}";
-            PlayTypewriter(
-                _detailAbility,
-                abilityText,
-                abilityTypewriterSpeed);
-        }
-        else
+        if (_perksRow != null)
+            _perksRow.Clear();
+        if (_contactsRow != null)
+            _contactsRow.Clear();
+
+        if (character == null)
+            return;
+
+        // Perks iniciais
+        if (_perksRow != null)
         {
-            _detailAbility.style.display =
-                DisplayStyle.None;
-            _detailAbility.text = string.Empty;
+            int count = 0;
+            if (character.startingPerks != null)
+            {
+                foreach (var perk in character.startingPerks)
+                {
+                    if (perk == null) continue;
+                    string title = !string.IsNullOrEmpty(perk.title) ? perk.title : perk.name;
+                    AddTrickIcon(_perksRow, perk.icon, title, perk.description, null, null);
+                    count++;
+                }
+            }
+            if (character.startingPerkIds != null)
+            {
+                foreach (var pid in character.startingPerkIds)
+                {
+                    if (string.IsNullOrEmpty(pid)) continue;
+                    AddTrickIcon(_perksRow, null, pid, string.Empty, "P", null);
+                    count++;
+                }
+            }
+            if (character.randomStartingPerksCount > 0)
+            {
+                AddTrickIcon(_perksRow, null, "Perk Aleatório",
+                    $"Sorteia {character.randomStartingPerksCount} perk(s) no início da partida.",
+                    "?", character.randomStartingPerksCount > 1 ? $"{character.randomStartingPerksCount}x" : null);
+                count++;
+            }
+            if (count == 0)
+                AddNoneLabel(_perksRow);
+        }
+
+        // Contatos iniciais (ações do Flip-Phone)
+        if (_contactsRow != null)
+        {
+            int count = 0;
+            var shown = new HashSet<FlipPhoneActionDefinition>();
+
+            if (character.startingActionCharges != null)
+            {
+                foreach (var charge in character.startingActionCharges)
+                {
+                    if (charge.action == null) continue;
+                    shown.Add(charge.action);
+                    AddContactIcon(charge.action, charge.charges);
+                    count++;
+                }
+            }
+            if (character.extraUnlockedActions != null)
+            {
+                foreach (var act in character.extraUnlockedActions)
+                {
+                    if (act == null || !shown.Add(act)) continue;
+                    AddContactIcon(act, 0);
+                    count++;
+                }
+            }
+            if (character.extraUnlockedActionIds != null)
+            {
+                foreach (var aid in character.extraUnlockedActionIds)
+                {
+                    if (string.IsNullOrEmpty(aid)) continue;
+                    AddTrickIcon(_contactsRow, null, aid, string.Empty, "C", null);
+                    count++;
+                }
+            }
+            if (character.randomStartingActionsCount > 0)
+            {
+                AddTrickIcon(_contactsRow, null, "Contato Aleatório",
+                    $"Sorteia {character.randomStartingActionsCount} contato(s) no início da partida.",
+                    "?", character.randomStartingActionsCount > 1 ? $"{character.randomStartingActionsCount}x" : null);
+                count++;
+            }
+            if (count == 0)
+                AddNoneLabel(_contactsRow);
         }
     }
 
+    private void AddContactIcon(FlipPhoneActionDefinition action, int charges)
+    {
+        string title = !string.IsNullOrEmpty(action.displayName) ? action.displayName : action.name;
+        AddTrickIcon(_contactsRow, action.icon, title, action.description, null,
+            charges > 1 ? $"{charges}x" : null);
+    }
+
+    private static void AddNoneLabel(VisualElement row)
+    {
+        var none = new Label("NENHUM");
+        none.AddToClassList("trick-none");
+        none.pickingMode = PickingMode.Ignore;
+        row.Add(none);
+    }
+
+    /// <summary>
+    /// Cria um ícone de perk/contato. O hover (classe explícita + tooltip) é aplicado apenas aqui.
+    /// </summary>
+    private void AddTrickIcon(
+        VisualElement row,
+        Sprite icon,
+        string title,
+        string description,
+        string fallbackText,
+        string badge)
+    {
+        var slot = new VisualElement();
+        slot.AddToClassList("trick-icon");
+        slot.pickingMode = PickingMode.Position;
+
+        if (icon != null)
+        {
+            slot.style.backgroundImage = new StyleBackground(icon);
+        }
+        else
+        {
+            var txt = new Label(string.IsNullOrEmpty(fallbackText)
+                ? (string.IsNullOrEmpty(title) ? "?" : title.Substring(0, 1).ToUpperInvariant())
+                : fallbackText);
+            txt.AddToClassList("trick-icon-text");
+            txt.pickingMode = PickingMode.Ignore;
+            slot.Add(txt);
+        }
+
+        if (!string.IsNullOrEmpty(badge))
+        {
+            var b = new Label(badge);
+            b.AddToClassList("trick-icon-charges");
+            b.pickingMode = PickingMode.Ignore;
+            slot.Add(b);
+        }
+
+        string tip = string.IsNullOrEmpty(description)
+            ? title
+            : $"{title}: {description}";
+
+        slot.RegisterCallback<PointerEnterEvent>(_ =>
+        {
+            slot.AddToClassList("hovered");
+            ShowTrickTooltip(tip);
+        });
+        slot.RegisterCallback<PointerLeaveEvent>(_ =>
+        {
+            slot.RemoveFromClassList("hovered");
+            HideTrickTooltip();
+        });
+
+        row.Add(slot);
+    }
+
+    private void ShowTrickTooltip(string text)
+    {
+        if (_trickTooltip == null)
+            return;
+
+        _trickTooltip.text = SanitizeRetroText(text);
+        _trickTooltip.style.display = DisplayStyle.Flex;
+    }
+
+    private void HideTrickTooltip()
+    {
+        if (_trickTooltip == null)
+            return;
+
+        _trickTooltip.style.display = DisplayStyle.None;
+        _trickTooltip.text = string.Empty;
+    }
     private void UpdateStats(
         CharacterDefinition character)
     {

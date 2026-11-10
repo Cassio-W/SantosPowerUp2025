@@ -56,6 +56,7 @@ namespace Mandato.Presentation
     [SerializeField] private bool drawGizmos = true;
 
     private Collider _collider;
+    private Renderer _renderer;
     private FocusableObject _parentFocusable;
     private bool _wasFocusedReady = false;
     private VisualElement _lastHoveredElement;
@@ -120,6 +121,11 @@ namespace Mandato.Presentation
         if (interactionCamera == null)
         {
             interactionCamera = Camera.main;
+        }
+
+        if (_renderer == null)
+        {
+            _renderer = GetComponent<Renderer>() ?? GetComponentInChildren<Renderer>();
         }
 
         EnsureEventBlocker();
@@ -261,6 +267,17 @@ namespace Mandato.Presentation
 
             _lastHitUV = calibratedUV;
 
+            // Se o ponto atingido estiver na borda/carcaça fora da área útil [0, 1] da textura, limpa o hover
+            if (calibratedUV.x < 0f || calibratedUV.x > 1f || calibratedUV.y < 0f || calibratedUV.y > 1f)
+            {
+                ClearHover();
+                if (Input.GetMouseButtonUp(0) && _isPointerDown)
+                {
+                    _isPointerDown = false;
+                }
+                return;
+            }
+
             // Determina as dimensões do painel UI Toolkit
             Vector2 panelSize = GetPanelResolution();
             Vector2 panelPosition = new Vector2(
@@ -362,6 +379,40 @@ namespace Mandato.Presentation
 
     private Vector2 ApplyUVCalibration(Vector2 uv)
     {
+        bool hasManualScaleOrOffset =
+            (uvScale - Vector2.one).sqrMagnitude > 0.00001f ||
+            uvOffset.sqrMagnitude > 0.00001f;
+
+        // Se uvScale/uvOffset não foram sobrescritos manualmente no Inspector,
+        // aplica automaticamente o Tiling (Scale), Offset e Curvatura CRT do Material (ex: URNA.mat).
+        if (!hasManualScaleOrOffset && _renderer != null)
+        {
+            var mat = _renderer.sharedMaterial;
+            if (mat != null)
+            {
+                string texProp = mat.HasProperty("_BaseMap") ? "_BaseMap" : (mat.HasProperty("_MainTex") ? "_MainTex" : null);
+                if (texProp != null)
+                {
+                    Vector2 matScale = mat.GetTextureScale(texProp);
+                    Vector2 matOffset = mat.GetTextureOffset(texProp);
+                    uv.x = uv.x * matScale.x + matOffset.x;
+                    uv.y = uv.y * matScale.y + matOffset.y;
+                }
+
+                if (mat.HasProperty("_Curvature"))
+                {
+                    float curve = mat.GetFloat("_Curvature");
+                    if (curve > 0.0001f)
+                    {
+                        Vector2 centered = uv * 2.0f - Vector2.one;
+                        Vector2 crtOffset = new Vector2(Mathf.Abs(centered.y) / 6.0f, Mathf.Abs(centered.x) / 4.0f);
+                        centered += centered * crtOffset * crtOffset * (curve * 10.0f);
+                        uv = centered * 0.5f + new Vector2(0.5f, 0.5f);
+                    }
+                }
+            }
+        }
+
         if (swapXY)
         {
             float temp = uv.x;
