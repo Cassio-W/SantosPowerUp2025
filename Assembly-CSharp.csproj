@@ -122,6 +122,7 @@
     <None Include="Assets\_Project\UI\UXML\MainMenu.uxml" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Surface.cginc" />
     <None Include="Assets\Shaders\InvertedHullOutline.shader" />
+    <None Include="Assets\UI\Debate\DebateHud.uxml" />
     <None Include="Assets\TextMesh Pro\Resources\LineBreaking Following Characters.txt" />
     <None Include="Assets\UI\Decision\DecisionUI.uxml" />
     <None Include="Assets\LeanTween\Examples\Archived\2dUnlitWithFade.shader" />
@@ -138,6 +139,7 @@
     <None Include="Assets\UI\PAPEL\PAPEL.uss" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile.shader" />
     <None Include="Assets\Shaders\ToonLit.shader" />
+    <None Include="Assets\UI\Debate\DebateHud.uss" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Sprite.shader" />
   </ItemGroup>
   <ItemGroup>

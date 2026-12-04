@@ -69,12 +69,45 @@ namespace Mandato.UI
         /// <summary>Pedido de 1 clique de investimento (+1 nível) no atributo militar informado.</summary>
         public event Action<WarAttribute> OnWarInvestmentRequested;
         public event Action OnWarSurrenderRequested;
+        /// <summary>Pedido de 1 conversão de recursos (Economia → Fundos de Campanha + Corrupção).</summary>
+        public event Action OnCampaignConversionRequested;
+
+        private enum MonitorTab
+        {
+            Government = 0,
+            War = 1,
+            Election = 2
+        }
 
         private VisualElement pcTabsContainer;
         private Button btnTabGov;
         private Button btnTabWar;
+        private Button btnTabElection;
         private VisualElement mainWorkspace;
         private VisualElement warWorkspace;
+        private VisualElement electionWorkspace;
+
+        // Elementos da aba CAMPANHA 2029
+        private Label electionRivalName;
+        private Label electionDebateStatus;
+        private Label electionScoreLabel;
+        private VisualElement electionScoreFill;
+        private Label electionPopVal;
+        private Label electionFundsVal;
+        private Label electionDebateVal;
+        private Label electionCorrVal;
+        private Label electionConvertStatus;
+        private Button btnElectionConvert;
+
+        private ElectionSnapshot currentElectionSnapshot = ElectionSnapshot.Inactive;
+        private MonitorTab activeTab = MonitorTab.Government;
+        private bool wasElectionActive = false;
+        private bool wasConversionUnlocked = false;
+        private bool isHoldingConvert = false;
+        private float convertHoldTimer = 0f;
+        private float convertRepeatTimer = 0f;
+        private const float ConvertHoldDelay = 0.35f;
+        private const float ConvertRepeatInterval = 0.12f;
 
         private Label warPcPlayerName;
         private Label warPcEnemyName;
@@ -138,6 +171,8 @@ namespace Mandato.UI
             {
                 isHoveringTechBtn = false;
                 isHoveringTroopsBtn = false;
+                isHoldingConvert = false;
+                SetClass(btnElectionConvert, "pressed", false);
                 SetElementVisible(tooltipInvestTech, false);
                 SetElementVisible(tooltipInvestTroops, false);
             }
@@ -294,6 +329,7 @@ namespace Mandato.UI
             pcTabsContainer = root.Q<VisualElement>("pc-tabs-container");
             mainWorkspace = root.Q<VisualElement>("main-workspace");
             warWorkspace = root.Q<VisualElement>("war-workspace");
+            electionWorkspace = root.Q<VisualElement>("election-workspace");
 
             btnTabGov = root.Q<Button>("btn-tab-gov");
             if (btnTabGov != null)
@@ -309,6 +345,32 @@ namespace Mandato.UI
                 btnTabWar.userData = (Action)OnTabWarClicked;
                 btnTabWar.clicked -= OnTabWarClicked;
                 btnTabWar.clicked += OnTabWarClicked;
+            }
+
+            btnTabElection = root.Q<Button>("btn-tab-election");
+            if (btnTabElection != null)
+            {
+                btnTabElection.userData = (Action)OnTabElectionClicked;
+                btnTabElection.clicked -= OnTabElectionClicked;
+                btnTabElection.clicked += OnTabElectionClicked;
+            }
+
+            // Aba CAMPANHA 2029
+            electionRivalName = root.Q<Label>("election-rival-name");
+            electionDebateStatus = root.Q<Label>("election-debate-status");
+            electionScoreLabel = root.Q<Label>("election-score-label");
+            electionScoreFill = root.Q<VisualElement>("election-score-fill");
+            electionPopVal = root.Q<Label>("election-pop-val");
+            electionFundsVal = root.Q<Label>("election-funds-val");
+            electionDebateVal = root.Q<Label>("election-debate-val");
+            electionCorrVal = root.Q<Label>("election-corr-val");
+            electionConvertStatus = root.Q<Label>("election-convert-status");
+            btnElectionConvert = root.Q<Button>("btn-election-convert");
+            if (btnElectionConvert != null)
+            {
+                btnElectionConvert.userData = (Action)OnElectionConvertClicked;
+                btnElectionConvert.clicked -= OnElectionConvertClicked;
+                btnElectionConvert.clicked += OnElectionConvertClicked;
             }
 
             // Barra Geral da Guerra (Hero Panel)
@@ -391,7 +453,7 @@ namespace Mandato.UI
             if (Time.frameCount == lastButtonClickFrame) return;
             lastButtonClickFrame = Time.frameCount;
             PlayTypewriterSound();
-            SetWarTabActive(false);
+            SetActiveTab(MonitorTab.Government);
         }
 
         private void OnTabWarClicked()
@@ -400,30 +462,46 @@ namespace Mandato.UI
             lastButtonClickFrame = Time.frameCount;
             if (currentWarSnapshot == null || !currentWarSnapshot.IsActive) return;
             PlayTypewriterSound();
-            SetWarTabActive(true);
+            SetActiveTab(MonitorTab.War);
+        }
+
+        private void OnTabElectionClicked()
+        {
+            if (Time.frameCount == lastButtonClickFrame) return;
+            lastButtonClickFrame = Time.frameCount;
+            if (currentElectionSnapshot == null || !currentElectionSnapshot.IsActive) return;
+            PlayTypewriterSound();
+            SetActiveTab(MonitorTab.Election);
         }
 
         public void SetWarTabActive(bool warTab)
         {
-            if (currentWarSnapshot == null || !currentWarSnapshot.IsActive)
-                warTab = false;
+            SetActiveTab(warTab ? MonitorTab.War : MonitorTab.Government);
+        }
 
-            isWarTabActive = warTab;
+        public void SetElectionTabActive(bool electionTab)
+        {
+            SetActiveTab(electionTab ? MonitorTab.Election : MonitorTab.Government);
+        }
 
-            SetElementVisible(mainWorkspace, !isWarTabActive);
-            SetElementVisible(warWorkspace, isWarTabActive);
+        private void SetActiveTab(MonitorTab target)
+        {
+            bool warAvailable = currentWarSnapshot != null && currentWarSnapshot.IsActive;
+            bool electionAvailable = currentElectionSnapshot != null && currentElectionSnapshot.IsActive;
 
-            if (btnTabGov != null)
-            {
-                if (!isWarTabActive) btnTabGov.AddToClassList("active-tab");
-                else btnTabGov.RemoveFromClassList("active-tab");
-            }
+            if (target == MonitorTab.War && !warAvailable) target = MonitorTab.Government;
+            if (target == MonitorTab.Election && !electionAvailable) target = MonitorTab.Government;
 
-            if (btnTabWar != null)
-            {
-                if (isWarTabActive) btnTabWar.AddToClassList("active-tab");
-                else btnTabWar.RemoveFromClassList("active-tab");
-            }
+            activeTab = target;
+            isWarTabActive = activeTab == MonitorTab.War;
+
+            SetElementVisible(mainWorkspace, activeTab == MonitorTab.Government);
+            SetElementVisible(warWorkspace, activeTab == MonitorTab.War);
+            SetElementVisible(electionWorkspace, activeTab == MonitorTab.Election);
+
+            SetClass(btnTabGov, "active-tab", activeTab == MonitorTab.Government);
+            SetClass(btnTabWar, "active-tab", activeTab == MonitorTab.War);
+            SetClass(btnTabElection, "active-tab", activeTab == MonitorTab.Election);
 
             if (!isWarTabActive)
             {
@@ -432,6 +510,37 @@ namespace Mandato.UI
                 SetElementVisible(tooltipInvestTech, false);
                 SetElementVisible(tooltipInvestTroops, false);
             }
+
+            if (activeTab != MonitorTab.Election)
+            {
+                isHoldingConvert = false;
+                SetClass(btnElectionConvert, "pressed", false);
+            }
+        }
+
+        private void OnElectionConvertClicked()
+        {
+            if (Time.frameCount == lastButtonClickFrame) return;
+            lastButtonClickFrame = Time.frameCount;
+            TriggerCampaignConversion();
+        }
+
+        private void TriggerCampaignConversion()
+        {
+            if (currentElectionSnapshot == null || !currentElectionSnapshot.IsActive) return;
+
+            PlayTypewriterSound();
+
+            if (!currentElectionSnapshot.CanConvert)
+            {
+                string reason = !string.IsNullOrEmpty(currentElectionSnapshot.ConvertBlockReason)
+                    ? currentElectionSnapshot.ConvertBlockReason
+                    : "Conversao indisponivel no momento.";
+                LogMessage($"> [ELEICAO 2029] {SanitizeRetroText(reason)}", "log-warning");
+                return;
+            }
+
+            OnCampaignConversionRequested?.Invoke();
         }
 
         private void OnInvestTechClicked() => HandleInvestClick(WarAttribute.Technology);
@@ -505,11 +614,7 @@ namespace Mandato.UI
             currentWarSnapshot = war ?? WarSnapshot.Inactive;
             bool active = currentWarSnapshot.IsActive;
 
-            SetElementVisible(pcTabsContainer, active);
-            if (situationLabel?.parent != null)
-            {
-                SetElementVisible(situationLabel.parent, !active);
-            }
+            UpdateTabsStripVisibility();
 
             if (active && !wasWarActive)
             {
@@ -519,7 +624,7 @@ namespace Mandato.UI
                 curWarTroops = targetWarTroops = currentWarSnapshot.Troops;
                 curWarProgress = targetWarProgress = currentWarSnapshot.Progress;
                 curWarInvest = targetWarInvest = currentWarSnapshot.RemainingInvestmentClicks;
-                SetWarTabActive(true);
+                SetActiveTab(MonitorTab.War);
                 UpdateSituation("EM GUERRA");
                 LogMessage("> [ALERTA MILITAR] Conflito armado iniciado! Aba GUERRA liberada no topo.", "log-alert");
             }
@@ -528,12 +633,13 @@ namespace Mandato.UI
                 wasWarActive = false;
                 surrenderArmed = false;
                 _lastEnemyName = null;
-                SetWarTabActive(false);
-                UpdateSituation("ESTAVEL");
+                if (activeTab == MonitorTab.War)
+                    SetActiveTab(MonitorTab.Government);
+                UpdateSituation(currentElectionSnapshot.IsActive ? "ELEICAO 2029" : "ESTAVEL");
             }
-            else if (!active)
+            else if (!active && activeTab == MonitorTab.War)
             {
-                SetWarTabActive(false);
+                SetActiveTab(MonitorTab.Government);
             }
 
             if (!active) return;
@@ -551,6 +657,131 @@ namespace Mandato.UI
             }
 
             UpdateWarTabElements();
+        }
+
+        public void RenderElection(ElectionSnapshot election, StatBlock stats, string rivalDisplayName = null)
+        {
+            currentElectionSnapshot = election ?? ElectionSnapshot.Inactive;
+            bool active = currentElectionSnapshot.IsActive;
+
+            UpdateTabsStripVisibility();
+
+            if (active && !wasElectionActive)
+            {
+                wasElectionActive = true;
+                wasConversionUnlocked = currentElectionSnapshot.IsConversionUnlocked;
+                if (!wasWarActive)
+                {
+                    SetActiveTab(MonitorTab.Election);
+                    UpdateSituation("ELEICAO 2029");
+                }
+                LogMessage("> [ELEICAO 2029] Campanha eleitoral iniciada! Aba CAMPANHA 2029 liberada.", "log-system");
+            }
+            else if (!active && wasElectionActive)
+            {
+                wasElectionActive = false;
+                wasConversionUnlocked = false;
+                if (activeTab == MonitorTab.Election)
+                    SetActiveTab(MonitorTab.Government);
+            }
+            else if (!active && activeTab == MonitorTab.Election)
+            {
+                SetActiveTab(MonitorTab.Government);
+            }
+
+            if (!active) return;
+
+            if (currentElectionSnapshot.IsConversionUnlocked && !wasConversionUnlocked)
+            {
+                wasConversionUnlocked = true;
+                LogMessage("> [ELEICAO 2029] Conversao de Fundo de Campanha liberada na aba CAMPANHA 2029.", "log-positive");
+            }
+
+            if (electionRivalName != null)
+            {
+                string display = !string.IsNullOrEmpty(rivalDisplayName)
+                    ? rivalDisplayName
+                    : (!string.IsNullOrEmpty(currentElectionSnapshot.RivalDisplayName)
+                        ? currentElectionSnapshot.RivalDisplayName
+                        : "OPOSICAO");
+                electionRivalName.text = SanitizeRetroText(display).ToUpperInvariant();
+            }
+
+            if (electionDebateStatus != null)
+            {
+                if (currentElectionSnapshot.IsDebateDone)
+                {
+                    int totalMd3 = currentElectionSnapshot.DebateMd3Results != null && currentElectionSnapshot.DebateMd3Results.Length > 0
+                        ? currentElectionSnapshot.DebateMd3Results.Length
+                        : 5;
+                    electionDebateStatus.text = $"DEBATE: {currentElectionSnapshot.DebateMd3Wins}/{totalMd3} MD3";
+                }
+                else
+                {
+                    int m = currentElectionSnapshot.MonthsUntilDebate;
+                    electionDebateStatus.text = m == 0 ? "DEBATE NESTE MES!" : $"DEBATE EM {m} MES(ES)";
+                }
+            }
+
+            if (electionScoreLabel != null)
+            {
+                electionScoreLabel.text = $"{currentElectionSnapshot.VisibleScore} / {currentElectionSnapshot.Threshold}";
+            }
+
+            if (electionScoreFill != null)
+            {
+                float ratio = currentElectionSnapshot.Threshold > 0
+                    ? Mathf.Clamp01((float)currentElectionSnapshot.VisibleScore / currentElectionSnapshot.Threshold)
+                    : 0f;
+                electionScoreFill.style.width = new Length(ratio * 100f, LengthUnit.Percent);
+                SetClass(electionScoreFill, "score-winning", currentElectionSnapshot.VisibleScore > currentElectionSnapshot.Threshold);
+            }
+
+            if (electionPopVal != null)
+                electionPopVal.text = $"POP: {(stats != null ? stats.popularApproval : 0)}";
+            if (electionFundsVal != null)
+                electionFundsVal.text = $"FUNDOS: {currentElectionSnapshot.CampaignFunds}";
+            if (electionDebateVal != null)
+                electionDebateVal.text = "DEBATE: ??";
+            if (electionCorrVal != null)
+                electionCorrVal.text = $"CORR: -{(stats != null ? stats.corruption : 0)}";
+
+            if (btnElectionConvert != null)
+            {
+                btnElectionConvert.text =
+                    $"CONVERTER (-{currentElectionSnapshot.EconomyCostPerConversion}% ECO -> +{currentElectionSnapshot.FundsPerConversion} FUNDOS / +{currentElectionSnapshot.CorruptionPerConversion}% CORR)";
+                SetClass(btnElectionConvert, "btn-disabled", !currentElectionSnapshot.CanConvert);
+            }
+
+            if (electionConvertStatus != null)
+            {
+                if (currentElectionSnapshot.CanConvert)
+                {
+                    electionConvertStatus.text = "PRONTO PARA CONVERSAO";
+                    SetClass(electionConvertStatus, "status-blocked", false);
+                }
+                else
+                {
+                    electionConvertStatus.text = SanitizeRetroText(currentElectionSnapshot.ConvertBlockReason).ToUpperInvariant();
+                    SetClass(electionConvertStatus, "status-blocked", true);
+                }
+            }
+        }
+
+        private void UpdateTabsStripVisibility()
+        {
+            bool warActive = currentWarSnapshot != null && currentWarSnapshot.IsActive;
+            bool electionActive = currentElectionSnapshot != null && currentElectionSnapshot.IsActive;
+            bool anyExtraTab = warActive || electionActive;
+
+            SetElementVisible(pcTabsContainer, anyExtraTab);
+            SetElementVisible(btnTabWar, warActive);
+            SetElementVisible(btnTabElection, electionActive);
+
+            if (situationLabel?.parent != null)
+            {
+                SetElementVisible(situationLabel.parent, !anyExtraTab);
+            }
         }
 
         /// <summary>Nomes dos dois lados da guerra: digitados (typewriter) quando a guerra começa ou o alvo muda.</summary>
@@ -609,6 +840,7 @@ namespace Mandato.UI
 
             bool wasActiveBeforeRender = wasWarActive;
             RenderWar(snapshot.War);
+            RenderElection(snapshot.Election, snapshot.Stats);
             if (snapshot.War != null && snapshot.War.IsActive)
             {
                 targetWarTech = snapshot.War.Technology;
@@ -883,6 +1115,41 @@ namespace Mandato.UI
             {
                 SetElementVisible(tooltipInvestTech, false);
                 SetElementVisible(tooltipInvestTroops, false);
+            }
+
+            // Segurar-para-repetir no botão de conversão da aba CAMPANHA 2029 (somente no contexto PcTerminal)
+            if (Application.isPlaying && activeTab == MonitorTab.Election && isInteractable &&
+                btnElectionConvert != null && btnElectionConvert.ClassListContains("hovered") &&
+                Input.GetMouseButton(0) && currentElectionSnapshot != null && currentElectionSnapshot.CanConvert)
+            {
+                SetClass(btnElectionConvert, "pressed", true);
+                if (!isHoldingConvert)
+                {
+                    isHoldingConvert = true;
+                    convertHoldTimer = 0f;
+                    convertRepeatTimer = 0f;
+                }
+                else
+                {
+                    convertHoldTimer += Time.unscaledDeltaTime;
+                    if (convertHoldTimer >= ConvertHoldDelay)
+                    {
+                        convertRepeatTimer += Time.unscaledDeltaTime;
+                        if (convertRepeatTimer >= ConvertRepeatInterval)
+                        {
+                            convertRepeatTimer = 0f;
+                            TriggerCampaignConversion();
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (isHoldingConvert)
+                {
+                    isHoldingConvert = false;
+                    SetClass(btnElectionConvert, "pressed", false);
+                }
             }
         }
 

@@ -45,6 +45,13 @@ namespace Mandato.Run
                     continue;
                 }
 
+                // 3c. Checa desfecho da Campanha Eleitoral de 2029 (None = sem exigência)
+                if (ending.requiredElectionOutcome != ElectionOutcome.None &&
+                    (runState.election == null || runState.election.outcome != ending.requiredElectionOutcome))
+                {
+                    continue;
+                }
+
                 // 4. Checa quests concluídas
                 string reqQuest = ending.GetRequiredCompletedQuestId();
                 if (!string.IsNullOrEmpty(reqQuest))

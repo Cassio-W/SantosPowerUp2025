@@ -70,6 +70,23 @@ namespace Mandato.Run
                 return false;
             }
 
+            // Se a carta-tutorial da Campanha Eleitoral estiver no topo da fila prioritária
+            // mas ausente do catálogo explícito, sintetiza o briefing padrão em runtime
+            string campaignTutId = ElectionRules.BalanceOf(RunState).GetTutorialCardId();
+            if (!string.IsNullOrEmpty(campaignTutId) &&
+                DeckState.priorityDrawPile.Count > 0 &&
+                string.Equals(DeckState.priorityDrawPile[0], campaignTutId, StringComparison.OrdinalIgnoreCase) &&
+                (catalog == null || !catalog.ContainsKey(campaignTutId)))
+            {
+                DeckState.priorityDrawPile.RemoveAt(0);
+                CurrentCard = ElectionRules.BalanceOf(RunState).campaignTutorialCard
+                           ?? ElectionCampaignDefinition.CreateDefaultTutorialCard(campaignTutId);
+                SetPhase(RunPhase.PresentingProposal);
+                OnProposalReady?.Invoke(CurrentCard);
+                SetPhase(RunPhase.AwaitingChoice);
+                return true;
+            }
+
             CurrentCard = DeckState.DrawNextCard(
                 catalog,
                 RunState.stats,
@@ -129,6 +146,13 @@ namespace Mandato.Run
                 return null;
             }
 
+            // Carta-tutorial da Campanha Eleitoral: libera a conversão de recursos na HUD e remove do baralho
+            if (ElectionRules.IsCampaignTutorialCard(CurrentCard, RunState))
+            {
+                ElectionRules.UnlockConversion(RunState);
+                DeckState?.RemoveCard(CurrentCard.id);
+            }
+
             SetPhase(RunPhase.PresentingConsequences);
             OnConsequencesReady?.Invoke(LastResolutionReport);
 
@@ -169,6 +193,18 @@ namespace Mandato.Run
             {
                 SetPhase(RunPhase.AdvancingTime);
                 LastMonthlyReport = RunState.AdvanceMonth(perkCatalog, eventCatalog, investmentCatalog);
+
+                // Se a Campanha Eleitoral acabou de iniciar, injeta a carta-tutorial no topo do baralho
+                if (LastMonthlyReport != null && LastMonthlyReport.electionStarted)
+                {
+                    var electionBalance = ElectionRules.BalanceOf(RunState);
+                    string tutId = electionBalance.GetTutorialCardId();
+                    if (electionBalance.requireTutorialBeforeConversion && !string.IsNullOrEmpty(tutId))
+                    {
+                        DeckState?.InjectCard(tutId, onTop: true, forceRestore: true);
+                    }
+                }
+
                 OnMonthAdvanced?.Invoke(LastMonthlyReport);
 
                 if (RunState.termination.IsDefeat || RunState.termination.IsVictory)
@@ -198,6 +234,18 @@ namespace Mandato.Run
             {
                 SetPhase(RunPhase.AdvancingTime);
                 LastMonthlyReport = RunState.AdvanceMonth(perkCatalog, eventCatalog, investmentCatalog);
+
+                // Se a Campanha Eleitoral acabou de iniciar, injeta a carta-tutorial no topo do baralho
+                if (LastMonthlyReport != null && LastMonthlyReport.electionStarted)
+                {
+                    var electionBalance = ElectionRules.BalanceOf(RunState);
+                    string tutId = electionBalance.GetTutorialCardId();
+                    if (electionBalance.requireTutorialBeforeConversion && !string.IsNullOrEmpty(tutId))
+                    {
+                        DeckState?.InjectCard(tutId, onTop: true, forceRestore: true);
+                    }
+                }
+
                 OnMonthAdvanced?.Invoke(LastMonthlyReport);
 
                 if (RunState.termination.IsDefeat || RunState.termination.IsVictory)

@@ -23,6 +23,10 @@ namespace Mandato.Content
         [Tooltip("None = não exige guerra. Vitória/Rendição/Derrota exigem esse desfecho. Dê prioridade maior que finais genéricos.")]
         public Mandato.Core.WarOutcome requiredWarOutcome = Mandato.Core.WarOutcome.None;
 
+        [Header("Campanha Eleitoral (2029)")]
+        [Tooltip("None = não exige desfecho eleitoral específico. Reelected/Defeated/SecretOverride exigem o desfecho correspondente.")]
+        public Mandato.Core.ElectionOutcome requiredElectionOutcome = Mandato.Core.ElectionOutcome.None;
+
         [Header("Quest Obrigatória (ScriptableObject)")]
         public QuestDefinition requiredCompletedQuest;
 

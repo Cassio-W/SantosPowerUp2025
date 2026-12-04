@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244f3de4bec46614db5e71d119057e6a, type: 3}
+  m_Name: Card_Tutorial_Campanha2029
+  m_EditorClassIdentifier: Mandato.Content::Mandato.Content.CardDefinition
+  id: card_tutorial_campanha_2029
+  title: "Ano Eleitoral 2029 \u2014 Campanha Aberta"
+  description: "O \xFAltimo ano de mandato come\xE7ou! A partir de agora, acesse
+    a aba CAMPANHA 2029 no computador presidencial para converter Economia em Fundos
+    de Campanha (aten\xE7\xE3o: cada desvio eleva a Corrup\xE7\xE3o). Em Junho haver\xE1
+    o Debate na TV. No fim de Dezembro, sua Taxa de Elegibilidade precisar\xE1 superar
+    180 pontos para garantir a reelei\xE7\xE3o."
+  npc: {fileID: 0}
+  npcId: Chefe de Campanha
+  npcPrefab: {fileID: 0}
+  sourceLegacyAsset: {fileID: 0}
+  categoryTag: CampaignTutorial
+  isTutorial: 1
+  baseWeight: 100
+  leftChoice:
+    label: Entendido, iniciar campanha!
+    statImpacts:
+      climaticChanges: 0
+      internationalRelations: 0
+      popularApproval: 0
+      economy: 0
+      corruption: 0
+      maxClimaticChangesBonus: 0
+      maxInternationalRelationsBonus: 0
+      maxPopularApprovalBonus: 0
+      maxEconomyBonus: 0
+      maxCorruptionBonus: 0
+    deltaPoliticalX: 0
+    deltaPoliticalY: 0
+    hasCorruptionMods: 0
+    deltaNpcRelation: 0
+    injectCards: []
+    injectCardIds: []
+    removeCards: []
+    removeCardIds: []
+    grantPerk: {fileID: 0}
+    grantPerkId: 
+    presentationCue: 
+    cityPropPrefab: {fileID: 0}
+    scheduleEventId: 
+    startInvestment: {fileID: 0}
+    startInvestmentId: 
+    triggersWar: 0
+    warTargetId: 
+  rightChoice:
+    label: "Rumo \xE0 reelei\xE7\xE3o!"
+    statImpacts:
+      climaticChanges: 0
+      internationalRelations: 0
+      popularApproval: 0
+      economy: 0
+      corruption: 0
+      maxClimaticChangesBonus: 0
+      maxInternationalRelationsBonus: 0
+      maxPopularApprovalBonus: 0
+      maxEconomyBonus: 0
+      maxCorruptionBonus: 0
+    deltaPoliticalX: 0
+    deltaPoliticalY: 0
+    hasCorruptionMods: 0
+    deltaNpcRelation: 0
+    injectCards: []
+    injectCardIds: []
+    removeCards: []
+    removeCardIds: []
+    grantPerk: {fileID: 0}
+    grantPerkId: 
+    presentationCue: 
+    cityPropPrefab: {fileID: 0}
+    scheduleEventId: 
+    startInvestment: {fileID: 0}
+    startInvestmentId: 
+    triggersWar: 0
+    warTargetId: 
+  conditions: []

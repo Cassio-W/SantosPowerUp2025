@@ -1,0 +1,100 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="DebateHud.uss"/>
+    <ui:VisualElement name="debate-root" class="debate-root">
+        <!-- Barra Superior de Transmissão (Estúdio de TV Neutro) -->
+        <ui:VisualElement name="debate-topbar" class="debate-topbar">
+            <ui:VisualElement class="debate-brand-box">
+                <ui:VisualElement class="debate-live-dot"/>
+                <ui:Label text="AO VIVO • DEBATE PRESIDENCIAL 2029" class="debate-brand-title"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="debate-md3-pips" class="debate-md3-pips">
+                <ui:Label name="md3-pip-0" text="1" class="md3-pip pip-pending"/>
+                <ui:Label name="md3-pip-1" text="2" class="md3-pip pip-pending"/>
+                <ui:Label name="md3-pip-2" text="3" class="md3-pip pip-pending"/>
+                <ui:Label name="md3-pip-3" text="4" class="md3-pip pip-pending"/>
+                <ui:Label name="md3-pip-4" text="5" class="md3-pip pip-pending"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="debate-rival-badge">
+                <ui:Label name="debate-rival-name" text="OPONENTE" class="debate-rival-name"/>
+                <ui:Label name="debate-relation-label" text="RELAÇÃO: 0" class="debate-relation-label"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Área Central: Placar da MD3 Atual + Teleprompter + Painel Tático de Probabilidades -->
+        <ui:VisualElement class="debate-center-area">
+            <ui:VisualElement name="debate-scoreboard" class="debate-scoreboard">
+                <ui:Label name="debate-round-label" text="RODADA 1 / 5 • MD3" class="debate-round-label"/>
+                <ui:VisualElement class="debate-score-row">
+                    <ui:Label name="debate-player-score" text="VOCÊ: 0" class="debate-score-side score-player"/>
+                    <ui:Label text="×" class="debate-score-x"/>
+                    <ui:Label name="debate-rival-score" text="0 :RIVAL" class="debate-score-side score-rival"/>
+                </ui:VisualElement>
+                <ui:Label name="debate-duel-counter" text="DUELO 1 / 7" class="debate-duel-counter"/>
+            </ui:VisualElement>
+
+            <!-- Painel de Inteligência Tática (Probabilidades do Oponente) -->
+            <ui:VisualElement name="debate-prob-panel" class="debate-prob-panel">
+                <ui:VisualElement class="debate-prob-header">
+                    <ui:Label text="LEITURA TÁTICA DO OPONENTE" class="debate-prob-title"/>
+                    <ui:Label name="debate-reveal-tier-label" text="NÍVEL: OCULTO" class="debate-reveal-tier"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="debate-prob-rows">
+                    <ui:VisualElement name="prob-row-attack" class="debate-prob-row">
+                        <ui:Label text="ATACAR" class="prob-action-name"/>
+                        <ui:VisualElement class="prob-bar-track">
+                            <ui:VisualElement name="prob-fill-attack" class="prob-bar-fill fill-attack" style="width: 0%;"/>
+                        </ui:VisualElement>
+                        <ui:Label name="prob-val-attack" text="???" class="prob-val-label"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="prob-row-defend" class="debate-prob-row">
+                        <ui:Label text="DEFENDER" class="prob-action-name"/>
+                        <ui:VisualElement class="prob-bar-track">
+                            <ui:VisualElement name="prob-fill-defend" class="prob-bar-fill fill-defend" style="width: 0%;"/>
+                        </ui:VisualElement>
+                        <ui:Label name="prob-val-defend" text="???" class="prob-val-label"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="prob-row-manipulate" class="debate-prob-row">
+                        <ui:Label text="MANIPULAR" class="prob-action-name"/>
+                        <ui:VisualElement class="prob-bar-track">
+                            <ui:VisualElement name="prob-fill-manipulate" class="prob-bar-fill fill-manipulate" style="width: 0%;"/>
+                        </ui:VisualElement>
+                        <ui:Label name="prob-val-manipulate" text="???" class="prob-val-label"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Barra Inferior: Fala / Feedback do Duelo + 3 Inputs (Atacar, Defender, Manipular) -->
+        <ui:VisualElement class="debate-bottom-dock">
+            <ui:VisualElement name="debate-feedback-box" class="debate-feedback-box">
+                <ui:Label name="debate-outcome-banner" text="ESCOLHA SUA POSTURA PARA O DUELO" class="debate-outcome-banner"/>
+                <ui:Label name="debate-rival-line" text="O mediador aguarda sua resposta no púlpito..." class="debate-rival-line"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="debate-actions-row" class="debate-actions-row">
+                <ui:Button name="btn-debate-attack" class="debate-action-btn btn-attack">
+                    <ui:Label text="[1] ATACAR" class="action-btn-title"/>
+                    <ui:Label text="Vence Manipular" class="action-btn-hint"/>
+                </ui:Button>
+                <ui:Button name="btn-debate-defend" class="debate-action-btn btn-defend">
+                    <ui:Label text="[2] DEFENDER" class="action-btn-title"/>
+                    <ui:Label text="Vence Atacar" class="action-btn-hint"/>
+                </ui:Button>
+                <ui:Button name="btn-debate-manipulate" class="debate-action-btn btn-manipulate">
+                    <ui:Label text="[3] MANIPULAR" class="action-btn-title"/>
+                    <ui:Label text="Vence Defender" class="action-btn-hint"/>
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Modal de Resumo Final do Debate (NUNCA revela pontos ocultos de Desempenho no Debate) -->
+        <ui:VisualElement name="debate-summary-overlay" class="debate-summary-overlay hidden">
+            <ui:VisualElement class="debate-summary-card">
+                <ui:Label text="TRANSMISSÃO ENCERRADA" class="summary-kicker"/>
+                <ui:Label name="debate-summary-title" text="DEBATE CONCLUÍDO" class="summary-title"/>
+                <ui:Label name="debate-summary-body" text="Você venceu 0 de 5 rodadas MD3. O impacto real nas urnas será revelado na apuração de Dezembro." class="summary-body"/>
+                <ui:Button name="btn-debate-continue" text="RETORNAR AO GABINETE" class="debate-continue-btn"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

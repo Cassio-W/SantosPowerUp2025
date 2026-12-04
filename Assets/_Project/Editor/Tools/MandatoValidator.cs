@@ -237,6 +237,18 @@ namespace Mandato.Editor
                 }
             }
 
+            // 8. Valida assets de Campanha Eleitoral (2029) presentes no projeto
+            string[] electionGuids = AssetDatabase.FindAssets("t:ElectionCampaignDefinition");
+            foreach (string guid in electionGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var electionDef = AssetDatabase.LoadAssetAtPath<ElectionCampaignDefinition>(path);
+                if (electionDef == null) continue;
+
+                totalChecked++;
+                errorCount += ValidateElectionCampaign(electionDef, checkBuildSettings: false);
+            }
+
             if (errorCount == 0)
             {
                 Debug.Log($"<color=#00ffaa><b>[MandatoValidator] ✅ Catálogo Válido!</b></color> {totalChecked} assets verificados ({cardIds.Count} cartas, {perkIds.Count} perks, {eventIds.Count} eventos, {questIds.Count} quests, {endingIds.Count} finais, {actionIds.Count} ações, {investmentIds.Count} investimentos). Nenhum erro encontrado.");
@@ -287,6 +299,57 @@ namespace Mandato.Editor
                 Debug.LogError($"[MandatoValidator] ❌ Carta '{cardId}' ({choiceName}) inicia investimento '{startInv}' não registrado no catálogo de Investimentos. Path: {path}");
                 errorCount++;
             }
+        }
+
+        /// <summary>
+        /// Valida uma definição de Campanha Eleitoral (balanceamento, rivais, meses e opcionalmente cena no Build Settings).
+        /// </summary>
+        public static int ValidateElectionCampaign(ElectionCampaignDefinition def, bool checkBuildSettings = true)
+        {
+            if (def == null)
+            {
+                Debug.LogError("[MandatoValidator] ❌ ElectionCampaignDefinition é nulo.");
+                return 1;
+            }
+
+            if (def.balance == null)
+            {
+                Debug.LogError($"[MandatoValidator] ❌ ElectionCampaignDefinition '{def.name}' possui balance nulo.");
+                return 1;
+            }
+
+            int errors = 0;
+            if (!def.balance.Validate(out var balanceErrors))
+            {
+                foreach (var err in balanceErrors)
+                {
+                    Debug.LogError($"[MandatoValidator] ❌ ElectionCampaignDefinition '{def.name}': {err}");
+                    errors++;
+                }
+            }
+
+            if (checkBuildSettings && def.balance.campaignEnabled && !string.IsNullOrEmpty(def.balance.debateSceneName))
+            {
+                bool foundInBuild = false;
+                foreach (var scene in EditorBuildSettings.scenes)
+                {
+                    if (scene == null || !scene.enabled || string.IsNullOrEmpty(scene.path)) continue;
+                    string sceneFileName = System.IO.Path.GetFileNameWithoutExtension(scene.path);
+                    if (string.Equals(sceneFileName, def.balance.debateSceneName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        foundInBuild = true;
+                        break;
+                    }
+                }
+
+                if (!foundInBuild)
+                {
+                    Debug.LogError($"[MandatoValidator] ❌ Cena de debate '{def.balance.debateSceneName}' não está habilitada no Build Settings.");
+                    errors++;
+                }
+            }
+
+            return errors;
         }
 
         [MenuItem("Mandato/Validação/Validar Configuração de Cena (Bootstrap)")]
@@ -397,6 +460,12 @@ namespace Mandato.Editor
             {
                 Debug.LogError("[MandatoValidator] ❌ presentationBindings é nulo no MandatoBootstrap!");
                 errorCount++;
+            }
+
+            // 5b. Validação da Campanha Eleitoral (se configurada no MandatoBootstrap)
+            if (bootstrap.ElectionCampaignDefinition != null)
+            {
+                errorCount += ValidateElectionCampaign(bootstrap.ElectionCampaignDefinition, checkBuildSettings: true);
             }
 
             // 6. Resultado

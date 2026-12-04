@@ -33,7 +33,11 @@ namespace Mandato.Run
 
     public static class RunRules
     {
-        public static RunTermination Evaluate(StatBlock stats, RunCalendar calendar, WarOutcome warOutcome = WarOutcome.None)
+        public static RunTermination Evaluate(
+            StatBlock stats,
+            RunCalendar calendar,
+            WarOutcome warOutcome = WarOutcome.None,
+            ElectionOutcome electionOutcome = ElectionOutcome.None)
         {
             if (stats == null) return RunTermination.Ongoing;
 
@@ -57,12 +61,22 @@ namespace Mandato.Run
             if (warOutcome == WarOutcome.Defeat)
                 return RunTermination.CreateDefeat(WarRules.DefeatReason);
 
-            // Condição de Vitória (Conclusão dos 48 meses de mandato)
+            // Conclusão dos 48 meses de mandato
             if (calendar != null && calendar.IsTermCompleted)
             {
                 // Rendição: o mandato termina, mas com final ruim (país virou protetorado)
                 if (warOutcome == WarOutcome.Surrendered)
                     return RunTermination.CreateDefeat(WarRules.ProtectorateReason);
+
+                // Desfecho da Campanha Eleitoral de 2029 (None = campanha desativada → comportamento legado)
+                if (electionOutcome == ElectionOutcome.SecretOverride)
+                    return RunTermination.CreateVictory(ElectionRules.SecretOverrideReason);
+
+                if (electionOutcome == ElectionOutcome.Reelected)
+                    return RunTermination.CreateVictory(ElectionRules.VictoryReason);
+
+                if (electionOutcome == ElectionOutcome.Defeated)
+                    return RunTermination.CreateDefeat(ElectionRules.DefeatReason);
 
                 return RunTermination.CreateVictory("Mandato Concluído: Você governou o país durante os 4 anos completos!");
             }

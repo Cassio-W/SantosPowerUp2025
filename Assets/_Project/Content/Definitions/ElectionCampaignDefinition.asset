@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22a253426f1de524d9757ff6ac7a163f, type: 3}
+  m_Name: ElectionCampaignDefinition
+  m_EditorClassIdentifier: Mandato.Content::Mandato.Content.ElectionCampaignDefinition
+  balance:
+    campaignEnabled: 1
+    startMonthIndex: 37
+    debateMonthIndex: 42
+    requireTutorialBeforeConversion: 1
+    economyCostPerConversion: 1
+    fundsPerConversion: 3
+    corruptionPerConversion: 1
+    minEconomyAfterConversion: 10
+    blockIfCorruptionWouldMax: 1
+    maxConversionsPerMonth: 0
+    victoryThreshold: 180
+    corruptionWeight: 1
+    bonusPerMd3Win: 20
+    md3Count: 5
+    maxDuelsPerMd3: 7
+    debateEventId: ElectionDebate
+    debateSceneName: Event_ElectionDebate
+    campaignTutorialCard: {fileID: 11400000, guid: 8fb89b44b9df5c84aa761fe0cac9faa4, type: 2}
+    campaignTutorialCardId: card_tutorial_campanha_2029
+    revealTiers:
+    - minRelation: -100
+      level: 0
+    - minRelation: -33
+      level: 1
+    - minRelation: 20
+      level: 2
+    - minRelation: 60
+      level: 3
+    rivals:
+    - npc: {fileID: 0}
+      npcId: rival_direita_liberal
+      displayNameOverride: "Senador Val\xE9rio Franco"
+      preferredQuadrant: Direita Liberal
+      baseAttackWeight: 40
+      baseDefendWeight: 35
+      baseManipulateWeight: 25
+      adaptiveness: 0.35
+      attackLine: "Seu governo quebrou promessas e o povo est\xE1 pagando a conta!"
+      defendLine: "Meus n\xFAmeros s\xE3o t\xE9cnicos, auditados e falam por si s\xF3."
+      manipulateLine: "Quem assiste em casa sabe de que lado est\xE1 a verdade."
+    - npc: {fileID: 0}
+      npcId: rival_esquerda_autoritaria
+      displayNameOverride: Comandante Helena Moura
+      preferredQuadrant: "Esquerda Autorit\xE1ria"
+      baseAttackWeight: 45
+      baseDefendWeight: 20
+      baseManipulateWeight: 35
+      adaptiveness: 0.4
+      attackLine: "Seu governo quebrou promessas e o povo est\xE1 pagando a conta!"
+      defendLine: "Meus n\xFAmeros s\xE3o t\xE9cnicos, auditados e falam por si s\xF3."
+      manipulateLine: "Quem assiste em casa sabe de que lado est\xE1 a verdade."
+    - npc: {fileID: 0}
+      npcId: rival_direita_autoritaria
+      displayNameOverride: General Augusto Braga
+      preferredQuadrant: "Direita Autorit\xE1ria"
+      baseAttackWeight: 50
+      baseDefendWeight: 30
+      baseManipulateWeight: 20
+      adaptiveness: 0.3
+      attackLine: "Seu governo quebrou promessas e o povo est\xE1 pagando a conta!"
+      defendLine: "Meus n\xFAmeros s\xE3o t\xE9cnicos, auditados e falam por si s\xF3."
+      manipulateLine: "Quem assiste em casa sabe de que lado est\xE1 a verdade."
+    - npc: {fileID: 0}
+      npcId: rival_esquerda_libertaria
+      displayNameOverride: Deputada Clara Tavares
+      preferredQuadrant: "Esquerda Libert\xE1ria"
+      baseAttackWeight: 25
+      baseDefendWeight: 35
+      baseManipulateWeight: 40
+      adaptiveness: 0.35
+      attackLine: "Seu governo quebrou promessas e o povo est\xE1 pagando a conta!"
+      defendLine: "Meus n\xFAmeros s\xE3o t\xE9cnicos, auditados e falam por si s\xF3."
+      manipulateLine: "Quem assiste em casa sabe de que lado est\xE1 a verdade."
+    secretOverrideQuests: []
+    secretOverrideQuestIds: []

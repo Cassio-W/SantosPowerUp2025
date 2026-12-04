@@ -488,6 +488,19 @@ namespace Mandato.Infrastructure
             eventsAndWar.pendingWarLevel = runState.pendingWarLevel.ToString();
             eventsAndWar.pendingWarTargetId = runState.pendingWarTargetId ?? string.Empty;
 
+            if (runState.election != null)
+            {
+                eventsAndWar.isElectionActive = runState.election.isActive;
+                eventsAndWar.isConversionUnlocked = runState.election.isConversionUnlocked;
+                eventsAndWar.campaignFunds = runState.election.campaignFunds;
+                eventsAndWar.electionVisibleScore = ElectionRules.ComputeVisibleScore(runState);
+                eventsAndWar.electionRivalNpcId = runState.election.rivalNpcId ?? string.Empty;
+                eventsAndWar.debateCompleted = runState.election.debateCompleted;
+                eventsAndWar.debatePerformanceHidden = runState.election.debatePerformance;
+                eventsAndWar.electionOutcome = runState.election.outcome.ToString();
+                eventsAndWar.electionFinalScore = runState.election.finalScore;
+            }
+
             // 7. NPCs e Relações
             npcRelations.Clear();
             if (runState.npcStates != null)
@@ -663,6 +676,17 @@ namespace Mandato.Infrastructure
         public bool investedThisMonth = false;
         public string pendingWarLevel = "None";
         public string pendingWarTargetId = string.Empty;
+
+        [Header("Campanha Eleitoral (2029)")]
+        public bool isElectionActive = false;
+        public bool isConversionUnlocked = false;
+        public int campaignFunds = 0;
+        public int electionVisibleScore = 0;
+        public string electionRivalNpcId = string.Empty;
+        public bool debateCompleted = false;
+        public int debatePerformanceHidden = 0;
+        public string electionOutcome = "None";
+        public int electionFinalScore = 0;
     }
 
     [Serializable]

@@ -1,0 +1,375 @@
+/* ============================================================
+   DEBATE PRESIDENCIAL 2029 — HUD DE ESTÚDIO DE TV (PALETA NEUTRA)
+   Screen-space UI Toolkit para o minigame do mês 6 (Junho/2029)
+   ============================================================ */
+
+.debate-root {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 28px;
+    background-color: rgba(18, 20, 24, 0.30);
+}
+
+.hidden {
+    display: none;
+}
+
+/* ---------- BARRA SUPERIOR DE TRANSMISSÃO ---------- */
+.debate-topbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(24, 27, 32, 0.94);
+    border-width: 2px;
+    border-color: #4b5563;
+    padding: 10px 18px;
+}
+
+.debate-brand-box {
+    flex-direction: row;
+    align-items: center;
+}
+
+.debate-live-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background-color: #dc2626;
+    margin-right: 10px;
+}
+
+.debate-brand-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: #f3f4f6;
+    letter-spacing: 1px;
+}
+
+.debate-md3-pips {
+    flex-direction: row;
+    align-items: center;
+}
+
+.md3-pip {
+    width: 34px;
+    height: 34px;
+    margin: 0 5px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-width: 2px;
+    color: #d1d5db;
+}
+
+.pip-pending {
+    background-color: #1f242c;
+    border-color: #4b5563;
+    color: #9ca3af;
+}
+
+.pip-active {
+    background-color: #374151;
+    border-color: #e5e7eb;
+    color: #ffffff;
+}
+
+.pip-won {
+    background-color: #14532d;
+    border-color: #4ade80;
+    color: #dcfce7;
+}
+
+.pip-lost {
+    background-color: #7f1d1d;
+    border-color: #f87171;
+    color: #fee2e2;
+}
+
+.debate-rival-badge {
+    align-items: flex-end;
+}
+
+.debate-rival-name {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: #f9fafb;
+}
+
+.debate-relation-label {
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+/* ---------- ÁREA CENTRAL ---------- */
+.debate-center-area {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-top: 16px;
+    flex-grow: 1;
+}
+
+.debate-scoreboard {
+    width: 270px;
+    background-color: rgba(24, 27, 32, 0.92);
+    border-width: 2px;
+    border-color: #4b5563;
+    padding: 14px 16px;
+    align-items: center;
+}
+
+.debate-round-label {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #cbd5e1;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.debate-score-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+}
+
+.debate-score-side {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: #f9fafb;
+}
+
+.score-player {
+    color: #e5e7eb;
+}
+
+.score-rival {
+    color: #d1d5db;
+}
+
+.debate-score-x {
+    font-size: 20px;
+    color: #9ca3af;
+    margin: 0 12px;
+}
+
+.debate-duel-counter {
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+/* ---------- PAINEL TÁTICO DE PROBABILIDADES ---------- */
+.debate-prob-panel {
+    width: 360px;
+    background-color: rgba(24, 27, 32, 0.94);
+    border-width: 2px;
+    border-color: #6b7280;
+    padding: 14px 16px;
+}
+
+.debate-prob-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: #4b5563;
+    padding-bottom: 6px;
+}
+
+.debate-prob-title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #f3f4f6;
+}
+
+.debate-reveal-tier {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: #cbd5e1;
+    background-color: #374151;
+    padding: 2px 8px;
+}
+
+.debate-prob-rows {
+    flex-direction: column;
+}
+
+.debate-prob-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.prob-action-name {
+    width: 96px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #e5e7eb;
+}
+
+.prob-bar-track {
+    flex-grow: 1;
+    height: 16px;
+    background-color: #111318;
+    border-width: 1px;
+    border-color: #4b5563;
+    margin: 0 10px;
+}
+
+.prob-bar-fill {
+    height: 100%;
+    width: 0%;
+}
+
+.fill-attack { background-color: #b91c1c; }
+.fill-defend { background-color: #475569; }
+.fill-manipulate { background-color: #92400e; }
+
+.prob-val-label {
+    width: 82px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    color: #f9fafb;
+}
+
+.prob-highlight .prob-val-label {
+    color: #fde047;
+}
+
+/* ---------- DOCK INFERIOR: TELEPROMPTER + 3 INPUTS ---------- */
+.debate-bottom-dock {
+    flex-direction: column;
+    width: 100%;
+}
+
+.debate-feedback-box {
+    background-color: rgba(24, 27, 32, 0.94);
+    border-width: 2px;
+    border-color: #4b5563;
+    padding: 12px 18px;
+    margin-bottom: 12px;
+}
+
+.debate-outcome-banner {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #f3f4f6;
+    margin-bottom: 4px;
+}
+
+.banner-win { color: #86efac; }
+.banner-lose { color: #fca5a5; }
+.banner-tie { color: #fde68a; }
+
+.debate-rival-line {
+    font-size: 15px;
+    color: #d1d5db;
+    white-space: normal;
+}
+
+.debate-actions-row {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.debate-action-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 76px;
+    margin: 0 8px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #272b33;
+    border-width: 2px;
+    border-color: #6b7280;
+    padding: 8px 12px;
+}
+
+.debate-action-btn:hover {
+    background-color: #374151;
+    border-color: #f3f4f6;
+}
+
+.debate-action-btn:disabled {
+    opacity: 0.45;
+}
+
+.btn-attack { border-bottom-width: 4px; border-bottom-color: #b91c1c; }
+.btn-defend { border-bottom-width: 4px; border-bottom-color: #94a3b8; }
+.btn-manipulate { border-bottom-width: 4px; border-bottom-color: #b45309; }
+
+.action-btn-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: #f9fafb;
+}
+
+.action-btn-hint {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-top: 2px;
+}
+
+/* ---------- RESUMO FINAL ---------- */
+.debate-summary-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(15, 17, 21, 0.86);
+    align-items: center;
+    justify-content: center;
+}
+
+.debate-summary-card {
+    width: 520px;
+    background-color: #1f242c;
+    border-width: 2px;
+    border-color: #9ca3af;
+    padding: 28px 32px;
+    align-items: center;
+}
+
+.summary-kicker {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #9ca3af;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+}
+
+.summary-title {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: #f9fafb;
+    margin-bottom: 14px;
+}
+
+.summary-body {
+    font-size: 16px;
+    color: #d1d5db;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 24px;
+}
+
+.debate-continue-btn {
+    width: 100%;
+    height: 50px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    background-color: #374151;
+    color: #ffffff;
+    border-width: 2px;
+    border-color: #d1d5db;
+}
+
+.debate-continue-btn:hover {
+    background-color: #4b5563;
+}

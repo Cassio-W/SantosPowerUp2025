@@ -30,6 +30,7 @@ namespace Mandato.Infrastructure
         public IReadOnlyDictionary<string, CharacterDefinition> Characters => characters;
         public IReadOnlyDictionary<string, NpcDefinition> Npcs => npcs;
         public IReadOnlyDictionary<string, LongTermInvestmentDefinition> Investments => investments;
+        public ElectionCampaignDefinition ElectionCampaign { get; private set; }
 
         public IReadOnlyList<string> TutorialCardIds => tutorialCardIds;
         public IReadOnlyList<string> MainDeckCardIds => mainDeckCardIds;
@@ -58,8 +59,10 @@ namespace Mandato.Infrastructure
             bool playTutorial = true,
             IEnumerable<CharacterDefinition> charactersList = null,
             IEnumerable<NpcDefinition> npcsList = null,
-            IEnumerable<LongTermInvestmentDefinition> investmentsList = null)
+            IEnumerable<LongTermInvestmentDefinition> investmentsList = null,
+            ElectionCampaignDefinition electionCampaign = null)
         {
+            ElectionCampaign = electionCampaign;
             cards.Clear();
             perks.Clear();
             events.Clear();
@@ -218,6 +221,25 @@ namespace Mandato.Infrastructure
                 foreach (var inv in investmentsList)
                 {
                     if (inv != null && !string.IsNullOrEmpty(inv.id)) investments[inv.id] = inv;
+                }
+            }
+
+            // 12. Campanha Eleitoral: registra carta-tutorial e NPCs rivais quando uma definição explícita é fornecida
+            if (electionCampaign != null && electionCampaign.balance != null && electionCampaign.balance.campaignEnabled)
+            {
+                var electionBalance = electionCampaign.balance;
+                CardDefinition campaignTutCard = electionBalance.campaignTutorialCard;
+                if (campaignTutCard != null && !string.IsNullOrEmpty(campaignTutCard.id))
+                {
+                    cards[campaignTutCard.id] = campaignTutCard;
+                }
+
+                if (electionBalance.rivals != null)
+                {
+                    foreach (var r in electionBalance.rivals)
+                    {
+                        if (r?.npc != null) RegisterNpc(r.npc);
+                    }
                 }
             }
         }

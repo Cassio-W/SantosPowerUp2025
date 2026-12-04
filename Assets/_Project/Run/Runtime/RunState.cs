@@ -61,6 +61,15 @@ namespace Mandato.Run
         /// </summary>
         [NonSerialized] public WarBalance warBalance = WarBalance.CreateDefault();
 
+        /// <summary>Estado da Campanha Eleitoral do 4º ano (2029).</summary>
+        public ElectionState election = new ElectionState();
+
+        /// <summary>
+        /// Balanceamento da Campanha Eleitoral (configuração imutável injetada pelo bootstrap).
+        /// Não é estado da partida: não é salvo e sobrevive ao Reset().
+        /// </summary>
+        [NonSerialized] public ElectionBalance electionBalance = ElectionBalance.CreateDefault();
+
         /// <summary>
         /// ID do evento interativo agendado para o próximo turno disponível.
         /// Quando preenchido, o próximo DrawAndPresentProposal será substituído pelo evento.
@@ -111,6 +120,7 @@ namespace Mandato.Run
             war = new WarState();
             pendingWarLevel = WarLevel.None;
             pendingWarTargetId = string.Empty;
+            election = new ElectionState();
         }
 
         public void RecordMonthDecision(MonthDecisionRecord record)
@@ -861,7 +871,12 @@ namespace Mandato.Run
 
         public void UpdateTermination()
         {
-            termination = RunRules.Evaluate(stats, calendar, war != null ? war.outcome : WarOutcome.None);
+            termination = RunRules.Evaluate(
+                stats,
+                calendar,
+                war != null ? war.outcome : WarOutcome.None,
+                election != null ? election.outcome : ElectionOutcome.None
+            );
         }
 
         public RunSnapshot GetSnapshot()
@@ -875,7 +890,8 @@ namespace Mandato.Run
                 termination.IsDefeat,
                 termination.IsVictory,
                 termination.reason,
-                WarRules.CreateSnapshot(this)
+                WarRules.CreateSnapshot(this),
+                ElectionRules.CreateSnapshot(this)
             );
         }
     }

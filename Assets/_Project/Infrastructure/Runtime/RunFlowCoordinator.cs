@@ -249,6 +249,8 @@ namespace Mandato.Infrastructure
                 bindings.RetroMonitorPresenter.OnWarInvestmentRequested += SubmitWarInvestment;
                 bindings.RetroMonitorPresenter.OnWarSurrenderRequested -= SurrenderWar;
                 bindings.RetroMonitorPresenter.OnWarSurrenderRequested += SurrenderWar;
+                bindings.RetroMonitorPresenter.OnCampaignConversionRequested -= SubmitCampaignConversion;
+                bindings.RetroMonitorPresenter.OnCampaignConversionRequested += SubmitCampaignConversion;
             }
         }
 
@@ -285,6 +287,7 @@ namespace Mandato.Infrastructure
             {
                 bindings.RetroMonitorPresenter.OnWarInvestmentRequested -= SubmitWarInvestment;
                 bindings.RetroMonitorPresenter.OnWarSurrenderRequested -= SurrenderWar;
+                bindings.RetroMonitorPresenter.OnCampaignConversionRequested -= SubmitCampaignConversion;
             }
         }
 
@@ -1088,7 +1091,18 @@ namespace Mandato.Infrastructure
                 }
                 else
                 {
-                    Debug.LogWarning($"[RunFlowCoordinator] Evento '{pendingEventId}' agendado mas não encontrado no registry. Sorteando proposta normal.");
+                    var electionBalance = ElectionRules.BalanceOf(stateMachine.RunState);
+                    if (string.Equals(pendingEventId, electionBalance.debateEventId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Debug.LogError($"[RunFlowCoordinator] Evento de debate '{pendingEventId}' agendado mas não encontrado no registry! Aplicando fallback explícito (0/{electionBalance.md3Count} MD3).");
+                        ElectionRules.ApplyDebateResult(stateMachine.RunState, new bool[Math.Max(1, electionBalance.md3Count)]);
+                        SyncPresenters();
+                        SaveCurrentRunState();
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[RunFlowCoordinator] Evento '{pendingEventId}' agendado mas não encontrado no registry. Sorteando proposta normal.");
+                    }
                 }
             }
 
@@ -1124,6 +1138,22 @@ namespace Mandato.Infrastructure
 
                 if (!string.IsNullOrEmpty(result.scheduleNextEventId))
                     runState.ScheduleEvent(result.scheduleNextEventId);
+
+                if (result.debateMd3Results != null)
+                {
+                    ElectionRules.ApplyDebateResult(runState, result.debateMd3Results);
+                    int md3Wins = 0;
+                    for (int i = 0; i < result.debateMd3Results.Length; i++)
+                    {
+                        if (result.debateMd3Results[i]) md3Wins++;
+                    }
+                    if (bindings?.RetroMonitorPresenter != null)
+                    {
+                        bindings.RetroMonitorPresenter.SetLogVariantClass("log-system");
+                        bindings.RetroMonitorPresenter.LogMessage(
+                            $"> [ELEICAO 2029] Debate Presidencial concluido! {md3Wins}/{result.debateMd3Results.Length} rodadas MD3 vencidas.");
+                    }
+                }
 
                 // injectCardIds e removeCardIds são processados pelo DeckState
                 if (stateMachine.DeckState != null)
@@ -1180,7 +1210,7 @@ namespace Mandato.Infrastructure
                     monthIndex = eventMonth,
                     cardId = string.Empty,
                     title = evTitle,
-                    npcName = "Lideranças & Empresários",
+                    npcName = !string.IsNullOrEmpty(result.historyNpcName) ? result.historyNpcName : "Lideranças & Empresários",
                     isApproved = result.wasCompleted,
                     choiceLabel = result.wasCompleted ? "Participação Concluída" : "Evento Encerrado",
                     stat1Text = stat1Txt,
@@ -1189,8 +1219,10 @@ namespace Mandato.Infrastructure
                     stat2Positive = stat2Pos,
                     perkText = perkSum,
                     isEvent = true,
-                    eventId = result.eventId ?? "FestaCorporativa",
-                    eventDetails = "Interações e negociações com lideranças políticas e empresariais."
+                    eventId = !string.IsNullOrEmpty(result.eventId) ? result.eventId : "FestaCorporativa",
+                    eventDetails = !string.IsNullOrEmpty(result.historyDetails)
+                        ? result.historyDetails
+                        : "Interações e negociações com lideranças políticas e empresariais."
                 };
                 stateMachine.RunState.RecordMonthDecision(eventRecord);
             }
@@ -1248,18 +1280,39 @@ namespace Mandato.Infrastructure
             bindings?.PaperPresenter?.SetPaperInteractable(false);
             bindings?.PresentationCoordinator?.DismissCurrentProposal();
 
-            StartRunEndingSequence(termination, finalSnapshot);
+            StartRunEndingSequence(termination, finalSnapshot, evaluatedEnding);
         }
 
-        public void StartRunEndingSequence(RunTermination termination, RunSnapshot finalSnapshot)
+        public void StartRunEndingSequence(RunTermination termination, RunSnapshot finalSnapshot, EndingDefinition evaluatedEnding = null)
         {
+            bool isElectionDefeat = !termination.IsVictory &&
+                                    finalSnapshot?.Election != null &&
+                                    finalSnapshot.Election.Outcome == ElectionOutcome.Defeated;
+
             if (!termination.IsVictory)
             {
                 var defeatSpeechBubble = bindings?.SpeechBubblePresenter ?? FindFirstObjectByType<NpcSpeechBubblePresenter>(FindObjectsInactive.Include);
-                defeatSpeechBubble?.Hide();
-
                 var defeatEndScreen = bindings?.EndScreenPresenter ?? FindFirstObjectByType<EndScreenPresenter>(FindObjectsInactive.Include);
-                defeatEndScreen?.ShowEndScreen(termination, finalSnapshot);
+
+                if (isElectionDefeat && defeatSpeechBubble != null)
+                {
+                    string speaker = !string.IsNullOrWhiteSpace(endDialogueSpeaker)
+                        ? endDialogueSpeaker
+                        : (!string.IsNullOrWhiteSpace(tutorialManager?.TutorialNpcName) ? tutorialManager.TutorialNpcName : "CHEFE DE CAMPANHA");
+                    string defeatText =
+                        $"As urnas de 2029 foram apuradas, Presidente. Com saldo de {finalSnapshot.Election.FinalScore} pontos (meta: >{finalSnapshot.Election.Threshold}), " +
+                        "nossa chapa não conseguiu a reeleição.";
+
+                    defeatSpeechBubble.Show(speaker, defeatText, useTypewriter: false, onComplete: () =>
+                    {
+                        defeatSpeechBubble.Hide();
+                        defeatEndScreen?.ShowEndScreen(termination, finalSnapshot, evaluatedEnding);
+                    });
+                    return;
+                }
+
+                defeatSpeechBubble?.Hide();
+                defeatEndScreen?.ShowEndScreen(termination, finalSnapshot, evaluatedEnding);
                 return;
             }
 
@@ -1301,13 +1354,13 @@ namespace Mandato.Infrastructure
                     // 4. Ao clicar em continuar, fecha o diálogo e abre o relatório com as palmas no fundo
                     speechBubble.Hide();
                     var endScreen = bindings?.EndScreenPresenter ?? FindFirstObjectByType<EndScreenPresenter>(FindObjectsInactive.Include);
-                    endScreen?.ShowEndScreen(termination, finalSnapshot);
+                    endScreen?.ShowEndScreen(termination, finalSnapshot, evaluatedEnding);
                 });
             }
             else
             {
                 var endScreen = bindings?.EndScreenPresenter ?? FindFirstObjectByType<EndScreenPresenter>(FindObjectsInactive.Include);
-                endScreen?.ShowEndScreen(termination, finalSnapshot);
+                endScreen?.ShowEndScreen(termination, finalSnapshot, evaluatedEnding);
             }
         }
 
@@ -1406,8 +1459,9 @@ namespace Mandato.Infrastructure
 
         public bool IsTutorialCard(CardDefinition card)
         {
-            if (tutorialManager != null) return tutorialManager.IsTutorialCard(card);
             if (card == null) return false;
+            if (ElectionRules.IsCampaignTutorialCard(card, stateMachine?.RunState)) return false;
+            if (tutorialManager != null) return tutorialManager.IsTutorialCard(card);
             if (card.isTutorial) return true;
             return (catalog != null && catalog.IsTutorialCardId(card.id)) ||
                    card.categoryTag.IndexOf("Tutorial", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -1477,6 +1531,78 @@ namespace Mandato.Infrastructure
                 SyncPresenters();
                 SaveCurrentRunState();
             }
+        }
+
+        /// <summary>
+        /// Intenção da UI: converte Economia em Fundos de Campanha (+ Corrupção) durante a Campanha Eleitoral de 2029.
+        /// </summary>
+        public void SubmitCampaignConversion()
+        {
+            if (stateMachine?.RunState == null) return;
+
+            var result = ElectionRules.Convert(stateMachine.RunState);
+            if (result.success)
+            {
+                if (bindings?.RetroMonitorPresenter != null)
+                {
+                    bindings.RetroMonitorPresenter.SetLogVariantClass("log-positive");
+                    bindings.RetroMonitorPresenter.LogMessage(
+                        $"> [ELEICAO 2029] Fundo +{result.fundsGained} (-{result.economySpent}% Eco, +{result.corruptionGained}% Corr). Total: {result.totalFunds}");
+                }
+                SyncPresenters();
+                SaveCurrentRunState();
+            }
+            else if (bindings?.RetroMonitorPresenter != null && !string.IsNullOrEmpty(result.failReason))
+            {
+                bindings.RetroMonitorPresenter.LogMessage($"> [ELEICAO 2029] {result.failReason}", "log-warning");
+            }
+        }
+
+        public void DebugJumpToCampaignStart()
+        {
+            if (stateMachine?.RunState == null) return;
+            var balance = ElectionRules.BalanceOf(stateMachine.RunState);
+            SetCalendarMonth(balance.startMonthIndex);
+            if (ElectionRules.TryStartCampaign(stateMachine.RunState))
+            {
+                string tutId = balance.GetTutorialCardId();
+                if (balance.requireTutorialBeforeConversion && !string.IsNullOrEmpty(tutId))
+                {
+                    stateMachine.DeckState?.InjectCard(tutId, onTop: true, forceRestore: true);
+                }
+            }
+            SyncPresenters();
+            SaveCurrentRunState();
+        }
+
+        public void DebugJumpToDebate()
+        {
+            if (stateMachine?.RunState == null) return;
+            var balance = ElectionRules.BalanceOf(stateMachine.RunState);
+            if (!stateMachine.RunState.election.HasStarted)
+                ElectionRules.TryStartCampaign(stateMachine.RunState);
+            ElectionRules.UnlockConversion(stateMachine.RunState);
+            SetCalendarMonth(balance.debateMonthIndex);
+            stateMachine.RunState.ScheduleEventForMonth(balance.debateEventId, balance.debateMonthIndex);
+            SyncPresenters();
+            SaveCurrentRunState();
+        }
+
+        public void DebugSetCampaignFunds(int funds)
+        {
+            if (stateMachine?.RunState?.election == null) return;
+            stateMachine.RunState.election.campaignFunds = Math.Max(0, funds);
+            SyncPresenters();
+            SaveCurrentRunState();
+        }
+
+        public void DebugForceElectionOutcome(ElectionOutcome outcome)
+        {
+            if (stateMachine?.RunState?.election == null) return;
+            stateMachine.RunState.election.outcome = outcome;
+            stateMachine.RunState.calendar.currentMonthIndex = stateMachine.RunState.calendar.totalMonths + 1;
+            stateMachine.RunState.UpdateTermination();
+            SyncPresenters();
         }
     }
 }

@@ -43,7 +43,8 @@ namespace Mandato.Infrastructure
             CharacterDefinition selectedCharacter = null,
             IEnumerable<NpcDefinition> npcs = null,
             IEnumerable<LongTermInvestmentDefinition> investments = null,
-            WarEventDefinition warDefinition = null)
+            WarEventDefinition warDefinition = null,
+            ElectionCampaignDefinition electionDefinition = null)
         {
             var catalog = new RunCatalog();
             catalog.Build(
@@ -58,7 +59,8 @@ namespace Mandato.Infrastructure
                 playTutorial,
                 selectedCharacter != null ? new[] { selectedCharacter } : null,
                 npcs,
-                investments
+                investments,
+                electionDefinition
             );
 
             var profileService = new RunProfileService();
@@ -80,6 +82,17 @@ namespace Mandato.Infrastructure
                         $"WarEventDefinition '{warDefinition.name}' inválido: {string.Join("; ", warErrors)}");
                 }
                 stateMachine.RunState.warBalance = warDefinition.balance;
+            }
+
+            // Balanceamento da Campanha Eleitoral (2029): asset opcional (sem ele vale o padrão do código).
+            if (electionDefinition != null && electionDefinition.balance != null)
+            {
+                if (!electionDefinition.balance.Validate(out var electionErrors))
+                {
+                    throw new InvalidOperationException(
+                        $"ElectionCampaignDefinition '{electionDefinition.name}' inválido: {string.Join("; ", electionErrors)}");
+                }
+                stateMachine.RunState.electionBalance = electionDefinition.balance;
             }
 
             // Aplica overrides do personagem escolhido após a inicialização padrão

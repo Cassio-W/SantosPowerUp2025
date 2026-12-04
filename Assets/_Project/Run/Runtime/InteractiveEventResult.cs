@@ -44,5 +44,14 @@ namespace Mandato.Run
 
         /// <summary>Cue narrativa opcional para a camada de apresentação.</summary>
         public string narrativeCue = string.Empty;
+
+        /// <summary>Resultado das 5 MD3 do Debate na TV (null = evento não é o debate eleitoral).</summary>
+        public bool[] debateMd3Results = null;
+
+        /// <summary>Nome do interlocutor exibido no histórico do calendário (vazio = fallback do coordenador).</summary>
+        public string historyNpcName = string.Empty;
+
+        /// <summary>Descrição detalhada exibida no histórico do calendário (vazio = fallback do coordenador).</summary>
+        public string historyDetails = string.Empty;
     }
 }

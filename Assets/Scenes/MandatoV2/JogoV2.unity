@@ -21952,7 +21952,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 24b62a4147b5a74468caa206719c6fb8, type: 2}
   - {fileID: 11400000, guid: 5234bf1348acfc14ba5f9f206176850c, type: 2}
   - {fileID: 11400000, guid: 5d0f55a04d2c1b8428a519b0116a152a, type: 2}
-  endingsCatalog: []
+  endingsCatalog:
+  - {fileID: 11400000, guid: 5c4097754817d7e458938f5d01436e44, type: 2}
+  - {fileID: 11400000, guid: fb3ec5aff23137a4194aa71f63c08ea1, type: 2}
   perksCatalog:
   - {fileID: 11400000, guid: f2c6f1ae53de5ea44bb96c2e9dc50438, type: 2}
   - {fileID: 11400000, guid: 711fc31e114d1194ab4e9fc7984279b3, type: 2}
@@ -21976,6 +21978,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a10100038471ade47bf5fc0f3da00003, type: 2}
   - {fileID: 11400000, guid: a10100048471ade47bf5fc0f3da00004, type: 2}
   warEventDefinition: {fileID: 11400000, guid: bc778674003dffc4c95391a2c9b91584, type: 2}
+  electionCampaignDefinition: {fileID: 11400000, guid: 6ffb7f6c1a6bba3478a98419deb6554f, type: 2}
   startingActions:
   - {fileID: 11400000, guid: a11f84b68471ade47bf5fc0f3da00001, type: 2}
   - {fileID: 11400000, guid: a11f84b68471ade47bf5fc0f3da00002, type: 2}
@@ -22053,6 +22056,15 @@ MonoBehaviour:
       investedThisMonth: 0
       pendingWarLevel: None
       pendingWarTargetId: 
+      isElectionActive: 0
+      isConversionUnlocked: 0
+      campaignFunds: 0
+      electionVisibleScore: 0
+      electionRivalNpcId: 
+      debateCompleted: 0
+      debatePerformanceHidden: 0
+      electionOutcome: None
+      electionFinalScore: 0
     npcRelations: []
     overview:
       currentPhase: PreparingRun
@@ -22211,6 +22223,15 @@ MonoBehaviour:
       investedThisMonth: 0
       pendingWarLevel: None
       pendingWarTargetId: 
+      isElectionActive: 0
+      isConversionUnlocked: 0
+      campaignFunds: 0
+      electionVisibleScore: 0
+      electionRivalNpcId: 
+      debateCompleted: 0
+      debatePerformanceHidden: 0
+      electionOutcome: None
+      electionFinalScore: 0
     npcRelations: []
     overview:
       currentPhase: PreparingRun

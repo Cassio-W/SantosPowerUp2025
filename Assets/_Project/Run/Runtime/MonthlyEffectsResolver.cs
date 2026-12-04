@@ -28,6 +28,12 @@ namespace Mandato.Run
         /// <summary>Resultado da rodada mensal da guerra. Null se não havia guerra ativa.</summary>
         public WarMonthReport war;
 
+        /// <summary>Verdadeiro quando a Campanha Eleitoral de 2029 foi iniciada neste avanço de mês.</summary>
+        public bool electionStarted = false;
+
+        /// <summary>Desfecho da apuração eleitoral quando o 48º mês foi concluído.</summary>
+        public ElectionOutcome electionOutcome = ElectionOutcome.None;
+
         public int advancedToMonthIndex = 1;
         public string advancedToDisplayDate = string.Empty;
         public RunTermination resultingTermination = RunTermination.Ongoing;
@@ -384,12 +390,35 @@ namespace Mandato.Run
                 }
             }
 
-            // 9. Reset de Vantagens Mensais Temporárias
+            // 9. Reset de Vantagens Mensais Temporárias e contadores mensais da Campanha
             runState.preventStatLossThisMonth = false;
             runState.isPreviewAttributesActive = false;
+            ElectionRules.OnMonthEnd(runState);
 
             // 10. Avanço do Calendário
             runState.calendar.Advance();
+
+            // 10b. Campanha Eleitoral: início no mês configurado (padrão 37 = Jan/2029) ou apuração ao completar o mandato
+            var electionBalance = ElectionRules.BalanceOf(runState);
+            if (electionBalance.campaignEnabled)
+            {
+                if (runState.calendar.IsTermCompleted)
+                {
+                    report.electionOutcome = ElectionRules.ResolveElection(runState);
+                }
+                else if (runState.calendar.currentMonthIndex >= electionBalance.startMonthIndex &&
+                         (runState.election == null || !runState.election.HasStarted))
+                {
+                    if (ElectionRules.TryStartCampaign(runState))
+                    {
+                        report.electionStarted = true;
+                        if (!report.triggeredEventIds.Contains(CampaignEventId))
+                        {
+                            report.triggeredEventIds.Add(CampaignEventId);
+                        }
+                    }
+                }
+            }
 
             // 11. Avaliação e Aplicação de Resgate Emergencial de Perks
             runState.CheckAndApplyEmergencyRescue(perkCatalog);

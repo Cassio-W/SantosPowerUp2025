@@ -14,6 +14,7 @@ namespace Mandato.Core
         public bool IsVictory { get; }
         public string TerminationReason { get; }
         public WarSnapshot War { get; }
+        public ElectionSnapshot Election { get; }
 
         public RunSnapshot(
             StatBlock stats = null,
@@ -24,9 +25,11 @@ namespace Mandato.Core
             bool isDefeat = false,
             bool isVictory = false,
             string terminationReason = "",
-            WarSnapshot war = null)
+            WarSnapshot war = null,
+            ElectionSnapshot election = null)
         {
             War = war ?? WarSnapshot.Inactive;
+            Election = election ?? ElectionSnapshot.Inactive;
             Stats = stats?.Clone() ?? new StatBlock();
             PoliticalAxis = politicalAxis?.Clone() ?? new PoliticalAxis();
             MonthIndex = monthIndex;

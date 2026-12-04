@@ -1,4 +1,5 @@
 using System;
+using Mandato.Content;
 using Mandato.Core;
 using Mandato.Run;
 using UnityEngine;
@@ -37,6 +38,11 @@ namespace Mandato.UI
         private Label valRelations;
         private VisualElement barCorruption;
         private Label valCorruption;
+
+        // Apuração Eleitoral 2029
+        private VisualElement electionTallyCard;
+        private Label electionTallyFormula;
+        private Label electionTallySub;
 
         private Button btnRestart;
         private Button btnMainMenu;
@@ -141,6 +147,10 @@ namespace Mandato.UI
             barCorruption = root.Q<VisualElement>("bar-corruption");
             valCorruption = root.Q<Label>("val-corruption");
 
+            electionTallyCard = root.Q<VisualElement>("election-tally-card");
+            electionTallyFormula = root.Q<Label>("election-tally-formula");
+            electionTallySub = root.Q<Label>("election-tally-sub");
+
             btnRestart = root.Q<Button>("btn-restart") ?? root.Q<Button>("btn-jogar-novamente");
             btnMainMenu = root.Q<Button>("btn-main-menu") ?? root.Q<Button>("btn-menu");
 
@@ -157,7 +167,7 @@ namespace Mandato.UI
             }
         }
 
-        public void ShowEndScreen(RunTermination termination, RunSnapshot finalSnapshot)
+        public void ShowEndScreen(RunTermination termination, RunSnapshot finalSnapshot, EndingDefinition evaluatedEnding = null)
         {
             EnsureDocumentSetup();
             CacheElements();
@@ -173,11 +183,31 @@ namespace Mandato.UI
             }
 
             bool isVictory = termination.IsVictory;
+            var election = finalSnapshot?.Election;
+            bool hasElectionOutcome = election != null && election.Outcome != ElectionOutcome.None;
 
             // 1. Título & Carimbo
             if (titleLabel != null)
             {
-                titleLabel.text = isVictory ? "MANDATO CUMPRIDO!" : "FIM DE GOVERNO";
+                string headline;
+                if (evaluatedEnding != null && !string.IsNullOrEmpty(evaluatedEnding.title))
+                {
+                    headline = evaluatedEnding.title.ToUpperInvariant();
+                }
+                else if (hasElectionOutcome && election.Outcome == ElectionOutcome.Defeated)
+                {
+                    headline = "DERROTA ELEITORAL";
+                }
+                else if (hasElectionOutcome && election.Outcome == ElectionOutcome.SecretOverride)
+                {
+                    headline = "FINAL SECRETO!";
+                }
+                else
+                {
+                    headline = isVictory ? "MANDATO CUMPRIDO!" : "FIM DE GOVERNO";
+                }
+
+                titleLabel.text = headline;
                 titleLabel.RemoveFromClassList("headline-victory");
                 titleLabel.RemoveFromClassList("headline-defeat");
                 titleLabel.AddToClassList(isVictory ? "headline-victory" : "headline-defeat");
@@ -185,19 +215,72 @@ namespace Mandato.UI
 
             if (stampLabel != null)
             {
-                string stampText = isVictory ? "REELEITO" : DetermineDefeatStamp(termination.reason);
+                string stampText;
+                if (hasElectionOutcome && election.Outcome == ElectionOutcome.SecretOverride)
+                    stampText = "FINAL SECRETO";
+                else if (hasElectionOutcome && election.Outcome == ElectionOutcome.Defeated)
+                    stampText = "DERROTADO";
+                else
+                    stampText = isVictory ? "REELEITO" : DetermineDefeatStamp(termination.reason);
+
                 stampLabel.text = stampText;
                 stampLabel.RemoveFromClassList("stamp-victory");
                 stampLabel.RemoveFromClassList("stamp-defeat");
                 stampLabel.AddToClassList(isVictory ? "stamp-victory" : "stamp-defeat");
             }
 
-            // 2. Causa / Motivo
+            // 2. Causa / Motivo (usa epílogo do EndingDefinition se houver)
             if (reasonLabel != null)
             {
-                reasonLabel.text = !string.IsNullOrEmpty(termination.reason)
-                    ? termination.reason
-                    : (isVictory ? "Você governou o Brasil por 4 anos completos e conduziu a nação através de grandes reformas." : "O governo ruiu diante de fortes crises institucionais.");
+                if (evaluatedEnding != null && !string.IsNullOrEmpty(evaluatedEnding.epilogueText))
+                {
+                    reasonLabel.text = evaluatedEnding.epilogueText;
+                }
+                else
+                {
+                    reasonLabel.text = !string.IsNullOrEmpty(termination.reason)
+                        ? termination.reason
+                        : (isVictory ? "Você governou o Brasil por 4 anos completos e conduziu a nação através de grandes reformas." : "O governo ruiu diante de fortes crises institucionais.");
+                }
+            }
+
+            // 2b. Apuração Eleitoral 2029 (revela Desempenho no Debate apenas aqui!)
+            var stats = finalSnapshot?.Stats ?? new StatBlock();
+            if (electionTallyCard != null)
+            {
+                if (hasElectionOutcome)
+                {
+                    electionTallyCard.RemoveFromClassList("hidden");
+                    electionTallyCard.style.display = DisplayStyle.Flex;
+
+                    if (electionTallyFormula != null)
+                    {
+                        electionTallyFormula.text =
+                            $"Popularidade ({stats.popularApproval}) + Fundos ({election.CampaignFunds}) + " +
+                            $"Debate ({election.DebatePerformance}) − Corrupção ({stats.corruption}) = " +
+                            $"{election.FinalScore}  (Meta: >{election.Threshold})";
+                    }
+
+                    if (electionTallySub != null)
+                    {
+                        int totalMd3 = election.DebateMd3Results != null && election.DebateMd3Results.Length > 0
+                            ? election.DebateMd3Results.Length
+                            : 5;
+                        string outcomeTag = election.Outcome switch
+                        {
+                            ElectionOutcome.Reelected => "REELEITO",
+                            ElectionOutcome.SecretOverride => "SOBRESCRITO POR FINAL SECRETO",
+                            ElectionOutcome.Defeated => "ABAIXO DA META",
+                            _ => string.Empty
+                        };
+                        electionTallySub.text = $"Debate Presidencial: {election.DebateMd3Wins}/{totalMd3} MD3 vencidas • {outcomeTag}";
+                    }
+                }
+                else
+                {
+                    electionTallyCard.AddToClassList("hidden");
+                    electionTallyCard.style.display = DisplayStyle.None;
+                }
             }
 
             // 3. Metadados e Datas
@@ -207,7 +290,6 @@ namespace Mandato.UI
             }
 
             // 4. Barras de Atributos Finais
-            var stats = finalSnapshot?.Stats ?? new StatBlock();
             SetStatBar(barEconomy, valEconomy, stats.economy);
             SetStatBar(barApproval, valApproval, stats.popularApproval);
             SetStatBar(barClimate, valClimate, stats.climaticChanges);
@@ -241,6 +323,7 @@ namespace Mandato.UI
         {
             if (string.IsNullOrEmpty(reason)) return "CASSADO";
             string lower = reason.ToLowerInvariant();
+            if (lower.Contains("eleitoral") || lower.Contains("urnas")) return "DERROTADO";
             if (lower.Contains("impeachment") || lower.Contains("revolta")) return "IMPEACHMENT";
             if (lower.Contains("falência") || lower.Contains("econôm")) return "COLAPSO";
             if (lower.Contains("corrupção") || lower.Contains("escândalo")) return "ESCÂNDALO";

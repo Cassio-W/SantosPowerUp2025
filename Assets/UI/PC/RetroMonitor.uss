@@ -1172,3 +1172,249 @@ Button {
     border-top-width: 3px;
     border-top-color: #38bdf8;
 }
+
+/* ============================================================
+   ABA CAMPANHA ELEITORAL 2029 (ESTILO INSTITUCIONAL RETRO)
+   Regra World-Space: ZERO :hover nativo; apenas .hovered
+   Regra Tech UI: border-radius: 0, sem transition, bordas bevel
+   ============================================================ */
+.pc-tab-election {
+    border-top-color: #facc15;
+    border-left-color: #facc15;
+    border-right-color: #854d0e;
+    border-bottom-color: #854d0e;
+    color: #fde047;
+    background-color: #1c1705;
+}
+
+.pc-tab-election.active-tab {
+    background-color: #3b2f06;
+    color: #ffffff;
+    border-top-color: #fef08a;
+    border-left-color: #fef08a;
+    border-right-color: #713f12;
+    border-bottom-color: #713f12;
+}
+
+.pc-tab-election.hovered {
+    background-color: #4d3d08;
+    color: #ffffff;
+}
+
+.election-workspace {
+    flex-grow: 1;
+    width: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 10px;
+}
+
+.election-panel {
+    width: 100%;
+    background-color: #06101c;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #386087;
+    border-left-color: #386087;
+    border-right-color: #0e1e2e;
+    border-bottom-color: #0e1e2e;
+    border-radius: 0;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+}
+
+.election-header-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.election-section-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: #e2e8f0;
+    letter-spacing: 1px;
+}
+
+.election-status-chip {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #fef08a;
+    background-color: #1c1705;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #713f12;
+    border-left-color: #713f12;
+    border-right-color: #facc15;
+    border-bottom-color: #facc15;
+    border-radius: 0;
+    padding: 3px 10px;
+}
+
+.election-rival-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.election-meta-label {
+    font-size: 16px;
+    color: #94a3b8;
+    margin-right: 8px;
+}
+
+.election-rival-value {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: #38bdf8;
+}
+
+.election-score-readout {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: #fde047;
+    background-color: #02060c;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #0d2238;
+    border-left-color: #0d2238;
+    border-right-color: #386087;
+    border-bottom-color: #386087;
+    border-radius: 0;
+    padding: 4px 14px;
+    letter-spacing: 1px;
+}
+
+.election-score-track {
+    width: 100%;
+    height: 26px;
+    background-color: #02060c;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #0d2238;
+    border-left-color: #0d2238;
+    border-right-color: #386087;
+    border-bottom-color: #386087;
+    border-radius: 0;
+    margin-bottom: 10px;
+}
+
+.election-score-fill {
+    height: 100%;
+    width: 0%;
+    background-color: #eab308;
+    border-right-width: 3px;
+    border-right-color: #fef08a;
+}
+
+.election-score-fill.score-winning {
+    background-color: #22c55e;
+    border-right-color: #86efac;
+}
+
+.election-breakdown-row {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.election-metric-chip {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 6px;
+    padding: 5px 6px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    background-color: #030a14;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #0d2238;
+    border-left-color: #0d2238;
+    border-right-color: #29547d;
+    border-bottom-color: #29547d;
+    border-radius: 0;
+}
+
+.metric-pop { color: #f472b6; }
+.metric-funds { color: #facc15; }
+.metric-debate { color: #94a3b8; }
+.metric-corr { color: #ff4d5e; margin-right: 0; }
+
+.election-convert-panel {
+    margin-bottom: 0;
+    flex-direction: column;
+}
+
+.election-convert-info {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.election-convert-status {
+    font-size: 15px;
+    color: #94a3b8;
+}
+
+.election-convert-status.status-blocked {
+    color: #f87171;
+}
+
+.election-convert-btn {
+    width: 100%;
+    height: 54px;
+    font-size: 20px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    background-color: #1c3d29;
+    color: #86efac;
+    border-top-width: 3px;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-top-color: #4ade80;
+    border-left-color: #4ade80;
+    border-right-color: #0e2416;
+    border-bottom-color: #0e2416;
+    border-radius: 0;
+    margin: 0;
+    padding: 4px 10px;
+}
+
+.election-convert-btn.hovered {
+    background-color: #255739;
+    color: #ffffff;
+    border-top-color: #ffffff;
+    border-left-color: #ffffff;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
+}
+
+.election-convert-btn.pressed {
+    background-color: #0f2618;
+    color: #4ade80;
+    border-top-color: #0e2416;
+    border-left-color: #0e2416;
+    border-right-color: #4ade80;
+    border-bottom-color: #4ade80;
+}
+
+.election-convert-btn.btn-disabled {
+    background-color: #091018;
+    color: #475569;
+    border-top-color: #334a61;
+    border-left-color: #334a61;
+    border-right-color: #132230;
+    border-bottom-color: #132230;
+}

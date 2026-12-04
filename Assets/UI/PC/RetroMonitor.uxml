@@ -8,7 +8,8 @@
             </ui:VisualElement>
             <ui:VisualElement name="pc-tabs-container" picking-mode="Ignore" class="pc-tabs-container hidden">
                 <ui:Button name="btn-tab-gov" text="GOVERNO" picking-mode="Position" class="pc-tab-btn active-tab"/>
-                <ui:Button name="btn-tab-war" text="GUERRA" picking-mode="Position" class="pc-tab-btn pc-tab-war"/>
+                <ui:Button name="btn-tab-war" text="GUERRA" picking-mode="Position" class="pc-tab-btn pc-tab-war hidden"/>
+                <ui:Button name="btn-tab-election" text="CAMPANHA 2029" picking-mode="Position" class="pc-tab-btn pc-tab-election hidden"/>
             </ui:VisualElement>
             <ui:VisualElement picking-mode="Ignore" class="system-top-right-box">
                 <ui:Label name="date-label" text="01/2025" picking-mode="Ignore" class="date-compact-chip"/>
@@ -176,6 +177,40 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="election-workspace" picking-mode="Ignore" class="election-workspace hidden">
+            <ui:VisualElement name="election-header-panel" picking-mode="Ignore" class="election-panel">
+                <ui:VisualElement picking-mode="Ignore" class="election-header-row">
+                    <ui:Label text="SISTEMA ELEITORAL 2029" picking-mode="Ignore" class="election-section-title"/>
+                    <ui:Label name="election-debate-status" text="DEBATE: JUN/2029" picking-mode="Ignore" class="election-status-chip"/>
+                </ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="election-rival-row">
+                    <ui:Label text="OPONENTE PRINCIPAL:" picking-mode="Ignore" class="election-meta-label"/>
+                    <ui:Label name="election-rival-name" text="---" picking-mode="Ignore" class="election-rival-value"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="election-score-panel" picking-mode="Ignore" class="election-panel">
+                <ui:VisualElement picking-mode="Ignore" class="election-header-row">
+                    <ui:Label text="TAXA DE ELEGIBILIDADE" picking-mode="Ignore" class="election-section-title"/>
+                    <ui:Label name="election-score-label" text="0 / 180" picking-mode="Ignore" class="election-score-readout"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="election-score-track" picking-mode="Ignore" class="election-score-track">
+                    <ui:VisualElement name="election-score-fill" picking-mode="Ignore" class="election-score-fill" style="width: 0%;"/>
+                </ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="election-breakdown-row">
+                    <ui:Label name="election-pop-val" text="POP: 50" picking-mode="Ignore" class="election-metric-chip metric-pop"/>
+                    <ui:Label name="election-funds-val" text="FUNDOS: 0" picking-mode="Ignore" class="election-metric-chip metric-funds"/>
+                    <ui:Label name="election-debate-val" text="DEBATE: ??" picking-mode="Ignore" class="election-metric-chip metric-debate"/>
+                    <ui:Label name="election-corr-val" text="CORR: -0" picking-mode="Ignore" class="election-metric-chip metric-corr"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="election-convert-panel" picking-mode="Ignore" class="election-panel election-convert-panel">
+                <ui:VisualElement picking-mode="Ignore" class="election-convert-info">
+                    <ui:Label text="CONVERSAO DE FUNDO DE CAMPANHA" picking-mode="Ignore" class="election-section-title"/>
+                    <ui:Label name="election-convert-status" text="AGUARDANDO BRIEFING" picking-mode="Ignore" class="election-convert-status"/>
+                </ui:VisualElement>
+                <ui:Button name="btn-election-convert" text="CONVERTER (-1% ECO -> +3 FUNDOS / +1% CORR)" picking-mode="Position" class="election-convert-btn"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement picking-mode="Ignore" class="bottom-status-bar">

@@ -243,6 +243,11 @@ namespace Mandato.Infrastructure
         public bool IsTutorialCard(CardDefinition card)
         {
             if (card == null) return false;
+
+            // Carta-tutorial da Campanha Eleitoral (Ano 4) usa fluxo próprio de briefing na mesa
+            // e não deve reativar o tutorial inicial de gabinete.
+            if (ElectionRules.IsCampaignTutorialCard(card)) return false;
+
             if (card.isTutorial) return true;
 
             if (stepConfigurations != null)

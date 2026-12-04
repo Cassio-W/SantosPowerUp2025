@@ -29,6 +29,10 @@ namespace Mandato.Run.Tests
                 initialDeckIds.Add(id);
             }
 
+            // Registra a carta-tutorial da Campanha Eleitoral no catálogo (injetável no mês 37)
+            var campaignTutorialCard = ElectionCampaignDefinition.CreateDefaultTutorialCard();
+            catalog[campaignTutorialCard.id] = campaignTutorialCard;
+
             // 2. Inicializa máquina de estados
             var stateMachine = new RunStateMachine(seed: 42);
             stateMachine.StartRun(initialDeckIds, seed: 42);
@@ -36,9 +40,29 @@ namespace Mandato.Run.Tests
             var profile = new ProfileState();
             int turnsExecuted = 0;
 
-            // 3. Simula 48 turnos completos
+            // 3. Simula 48 meses completos (incluindo Campanha Eleitoral 2029 e Debate no mês 42)
             while (stateMachine.CurrentPhase != RunPhase.Terminated && turnsExecuted < 100)
             {
+                // Se o mês 42 chegou com o debate agendado, simula a resolução do Debate (5/5 MD3 vencidas)
+                string scheduled = stateMachine.RunState.ConsumeScheduledEvent();
+                if (string.Equals(scheduled, "ElectionDebate", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    stateMachine.BeginEventPhase();
+                    ElectionRules.ApplyDebateResult(stateMachine.RunState, new[] { true, true, true, true, true });
+                    stateMachine.CompleteTurnAndAdvance();
+                    turnsExecuted++;
+                    continue;
+                }
+
+                // Durante a campanha liberada, converte recursos para atingir a meta > 180
+                if (stateMachine.RunState.election.isActive && stateMachine.RunState.election.isConversionUnlocked)
+                {
+                    for (int c = 0; c < 4; c++)
+                    {
+                        if (!ElectionRules.Convert(stateMachine.RunState).success) break;
+                    }
+                }
+
                 bool drawn = stateMachine.DrawAndPresentProposal(catalog);
                 if (!drawn) break;
 
@@ -51,8 +75,9 @@ namespace Mandato.Run.Tests
                 turnsExecuted++;
             }
 
-            // Garante que a simulação alcançou vitória dos 48 meses
-            Assert.IsTrue(stateMachine.RunState.termination.IsVictory, "A run deveria ter sido concluída com vitória após 48 meses.");
+            // Garante que a simulação alcançou vitória (reeleição) após 48 meses
+            Assert.IsTrue(stateMachine.RunState.termination.IsVictory, "A run deveria ter sido concluída com reeleição após 48 meses.");
+            Assert.AreEqual(ElectionOutcome.Reelected, stateMachine.RunState.election.outcome);
             Assert.AreEqual(RunStatus.Victory, stateMachine.RunState.termination.status);
 
             // 4. Salva no perfil e valida integridade da persistência

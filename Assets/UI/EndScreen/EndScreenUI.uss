@@ -188,6 +188,36 @@
     line-height: 22px;
 }
 
+.election-tally-card {
+    width: 100%;
+    background-color: rgb(224, 214, 192);
+    border-radius: 6px;
+    border-width: 2px;
+    border-color: rgb(148, 126, 86);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.election-tally-formula {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(30, 24, 18);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 4px;
+}
+
+.election-tally-sub {
+    font-size: 13px;
+    color: rgb(80, 68, 52);
+    -unity-text-align: middle-center;
+}
+
+.hidden {
+    display: none;
+}
+
 /* ==========================================================================
    ESTATÍSTICAS DO MANDATO
    ========================================================================== */

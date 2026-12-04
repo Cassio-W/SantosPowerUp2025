@@ -14,23 +14,52 @@ namespace Mandato.Run.Tests
             Assert.IsTrue(run.termination.IsOngoing);
             Assert.AreEqual(1, run.calendar.currentMonthIndex);
 
-            // Simula 48 meses de mandato com decisões estáveis
+            // Simula 48 meses de mandato com decisões estáveis + campanha eleitoral no ano 4
             for (int month = 1; month <= 48; month++)
             {
                 Assert.IsTrue(run.termination.IsOngoing, $"Deveria estar em andamento no mês {month}");
-                
+
                 // Aplica pequenas variações saudáveis
                 run.ApplyStatDelta(StatId.PopularApproval, (month % 2 == 0) ? 2 : -1);
                 run.ApplyStatDelta(StatId.Economy, 1);
                 run.ApplyPoliticalDelta(1, 0);
+
+                // No ano 4 (2029), conclui o briefing, converte fundos e vence o debate no mês 42
+                if (run.election.isActive)
+                {
+                    if (!run.election.isConversionUnlocked)
+                        ElectionRules.UnlockConversion(run);
+                    if (month == 42 && !run.election.debateCompleted)
+                        ElectionRules.ApplyDebateResult(run, new[] { true, true, true, true, true }); // +100 Debate
+                    ElectionRules.Convert(run); // +2 Fundos, -1 Eco, +1 Corr
+                }
 
                 run.AdvanceMonth();
             }
 
             // Após avançar o 48º mês (chegando ao mês 49)
             Assert.AreEqual(49, run.calendar.currentMonthIndex);
+            Assert.AreEqual(ElectionOutcome.Reelected, run.election.outcome);
             Assert.IsTrue(run.termination.IsVictory);
             Assert.IsFalse(run.termination.IsOngoing);
+        }
+
+        [Test]
+        public void FullRunSimulation_48Months_WithCampaignDisabled_LeadsToLegacyVictory()
+        {
+            var run = new RunState(seed: 12345);
+            run.electionBalance = Mandato.Content.ElectionBalance.CreateDefault();
+            run.electionBalance.campaignEnabled = false;
+
+            for (int month = 1; month <= 48; month++)
+            {
+                Assert.IsTrue(run.termination.IsOngoing);
+                run.AdvanceMonth();
+            }
+
+            Assert.AreEqual(49, run.calendar.currentMonthIndex);
+            Assert.AreEqual(ElectionOutcome.None, run.election.outcome);
+            Assert.IsTrue(run.termination.IsVictory);
         }
 
         [Test]

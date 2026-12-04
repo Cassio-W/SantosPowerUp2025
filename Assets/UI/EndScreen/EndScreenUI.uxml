@@ -31,6 +31,13 @@
                 <ui:Label name="endscreen-reason" text="Você governou o Brasil por 4 anos completos e conduziu a nação através de grandes reformas." class="endscreen-reason-text" picking-mode="Ignore" />
             </ui:VisualElement>
 
+            <!-- Apuração Eleitoral 2029 (exibida ao fim do 4º ano; revela Desempenho no Debate oculto) -->
+            <ui:VisualElement name="election-tally-card" class="election-tally-card hidden" picking-mode="Ignore">
+                <ui:Label text="APURAÇÃO ELEITORAL 2029" class="stats-card-title" picking-mode="Ignore" />
+                <ui:Label name="election-tally-formula" text="Popularidade (50) + Fundos (0) + Debate (0) − Corrupção (0) = 50 / &gt;180" class="election-tally-formula" picking-mode="Ignore" />
+                <ui:Label name="election-tally-sub" text="Debate Presidencial: 0/5 MD3 vencidas" class="election-tally-sub" picking-mode="Ignore" />
+            </ui:VisualElement>
+
             <!-- Card de Estatísticas do Mandato -->
             <ui:VisualElement class="stats-card" picking-mode="Ignore">
                 <ui:Label text="BALANÇO FINAL DO MANDATO" class="stats-card-title" picking-mode="Ignore" />

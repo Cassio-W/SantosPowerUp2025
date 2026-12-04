@@ -14,8 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Mandato.Content::Mandato.Content.CharacterDefinition
   id: 1
   displayName: "Senhor Centr\xE3o"
-  title: "O Dono do Balcão"
-  biography: "Não tem ideologia, plano de governo nem vergonha na cara: seu único partido é o orçamento secreto. Começa o mandato com a base aliada comprada até os dentes, mas se o repasse atrasar, a caneta do impeachment já está no papel."
+  title: "O Dono do Balc\xE3o"
+  biography: "N\xE3o tem ideologia, plano de governo nem vergonha na cara: seu \xFAnico
+    partido \xE9 o or\xE7amento secreto. Come\xE7a o mandato com a base aliada comprada
+    at\xE9 os dentes, mas se o repasse atrasar, a caneta do impeachment j\xE1 est\xE1
+    no papel."
   portrait: {fileID: 21300000, guid: 40ea74febf0b57946a2a4319bc0ffd19, type: 3}
   modelPrefab: {fileID: 3285974473764398035, guid: d9af8c14a7526b24ba69d557da661a27, type: 3}
   overrideInitialStats: 1
@@ -25,12 +28,16 @@ MonoBehaviour:
     popularApproval: 50
     economy: 50
     corruption: 0
+    maxClimaticChangesBonus: 0
+    maxInternationalRelationsBonus: 0
+    maxPopularApprovalBonus: 0
+    maxEconomyBonus: 0
+    maxCorruptionBonus: 0
   overridePoliticalAxis: 1
   initialPoliticalX: 0
   initialPoliticalY: 0
   lockPoliticalAxis: 0
-  startingPerks:
-  - {fileID: 11400000, guid: c75c0007918319344afb84af7fcc0007, type: 2}
+  startingPerks: []
   startingPerkIds: []
   blockedPerks: []
   blockedPerkIds: []

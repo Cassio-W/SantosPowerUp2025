@@ -41,6 +41,10 @@ namespace Mandato.Infrastructure
         [Tooltip("Balanceamento do Evento de Guerra. Opcional: sem asset, vale o padrão (WarBalance.CreateDefault).")]
         [SerializeField] private WarEventDefinition warEventDefinition;
 
+        [Header("Campanha Eleitoral (2029)")]
+        [Tooltip("Configuração da Campanha Eleitoral de 2029. Opcional: sem asset, vale o padrão (ElectionBalance.CreateDefault).")]
+        [SerializeField] private ElectionCampaignDefinition electionCampaignDefinition;
+
         [Header("Flip-Phone & Ações")]
         [SerializeField] private List<FlipPhoneActionDefinition> startingActions = new List<FlipPhoneActionDefinition>();
 
@@ -82,6 +86,7 @@ namespace Mandato.Infrastructure
         public IReadOnlyDictionary<string, QuestDefinition> QuestCatalog => bootstrapResult?.Catalog.Quests;
         public IReadOnlyDictionary<string, NpcDefinition> NpcCatalog => bootstrapResult?.Catalog.Npcs;
         public IReadOnlyDictionary<string, LongTermInvestmentDefinition> InvestmentCatalog => bootstrapResult?.Catalog.Investments;
+        public ElectionCampaignDefinition ElectionCampaignDefinition => electionCampaignDefinition;
         public ProfileState CurrentProfile => bootstrapResult?.ProfileService.CurrentProfile;
         public RunProfileService ProfileService => bootstrapResult?.ProfileService;
         public RunFlowCoordinator FlowCoordinator => flowCoordinator;
@@ -129,7 +134,8 @@ namespace Mandato.Infrastructure
                 selectedCharacter,
                 npcsCatalog,
                 investmentsCatalog,
-                warEventDefinition
+                warEventDefinition,
+                electionCampaignDefinition
             );
 
             // 2. Inicializa o Coordenador do Flip-Phone
@@ -154,6 +160,13 @@ namespace Mandato.Infrastructure
                 partyLauncher = gameObject.AddComponent<CorporatePartyLauncher>();
             }
             eventRegistry.Register(partyLauncher);
+
+            var debateLauncher = GetComponent<DebateEventLauncher>() ?? FindFirstObjectByType<DebateEventLauncher>();
+            if (debateLauncher == null)
+            {
+                debateLauncher = gameObject.AddComponent<DebateEventLauncher>();
+            }
+            eventRegistry.Register(debateLauncher);
 
             // 4. Inicializa o Coordenador de Fluxo da Run
             flowCoordinator = flowCoordinatorRef != null

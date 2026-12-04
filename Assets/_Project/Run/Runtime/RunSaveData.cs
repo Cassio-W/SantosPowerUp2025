@@ -113,6 +113,11 @@ namespace Mandato.Run
         /// </summary>
         public WarState war = new WarState();
 
+        /// <summary>
+        /// Estado da Campanha Eleitoral de 2029. Saves antigos carregam com campanha inativa.
+        /// </summary>
+        public ElectionState election = new ElectionState();
+
         public RunSaveData() { }
 
         public static RunSaveData FromRuntime(RunState runState, DeckState deckState)
@@ -142,7 +147,8 @@ namespace Mandato.Run
                 scheduledEventId = runState.scheduledEventId ?? string.Empty,
                 deck = new DeckSaveData(deckState),
                 activeInvestments = new List<ActiveInvestmentState>(runState.activeInvestments ?? new List<ActiveInvestmentState>()),
-                war = runState.war != null ? runState.war.Clone() : new WarState()
+                war = runState.war != null ? runState.war.Clone() : new WarState(),
+                election = runState.election != null ? runState.election.Clone() : new ElectionState()
             };
 
             if (runState.npcStates != null)
@@ -278,6 +284,7 @@ namespace Mandato.Run
                 activeInvestments ?? new List<ActiveInvestmentState>());
 
             runState.war = war != null ? war.Clone() : new WarState();
+            runState.election = election != null ? election.Clone() : new ElectionState();
 
             deck?.ApplyTo(deckState);
         }
