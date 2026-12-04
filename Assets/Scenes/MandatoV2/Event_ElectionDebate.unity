@@ -839,7 +839,9 @@ MonoBehaviour:
   shakeAmplitude: 0.04
   shakeDuration: 0.22
   rivalSpawnAnchor: {fileID: 1620550697}
+  defaultRivalPrefab: {fileID: 3995003932205011531, guid: 9179786054c1ca64996197a586509ff2, type: 3}
   rivalAnimator: {fileID: 0}
+  idleStateName: IdleW
   attackTrigger: Attack
   defendTrigger: Defend
   manipulateTrigger: Manipulate

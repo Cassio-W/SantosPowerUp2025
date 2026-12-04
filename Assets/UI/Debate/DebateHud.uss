@@ -112,11 +112,12 @@
 }
 
 .debate-scoreboard {
-    width: 270px;
+    width: 300px;
+    flex-shrink: 0;
     background-color: rgba(24, 27, 32, 0.92);
     border-width: 2px;
     border-color: #4b5563;
-    padding: 14px 16px;
+    padding: 14px 18px;
     align-items: center;
 }
 
@@ -162,35 +163,39 @@
 
 /* ---------- PAINEL TÁTICO DE PROBABILIDADES ---------- */
 .debate-prob-panel {
-    width: 360px;
+    width: 440px;
+    flex-shrink: 0;
     background-color: rgba(24, 27, 32, 0.94);
     border-width: 2px;
     border-color: #6b7280;
-    padding: 14px 16px;
+    padding: 14px 18px;
 }
 
 .debate-prob-header {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     border-bottom-width: 1px;
     border-bottom-color: #4b5563;
-    padding-bottom: 6px;
+    padding-bottom: 8px;
 }
 
 .debate-prob-title {
-    font-size: 14px;
+    font-size: 15px;
     -unity-font-style: bold;
     color: #f3f4f6;
+    flex-shrink: 0;
+    margin-right: 10px;
 }
 
 .debate-reveal-tier {
     font-size: 12px;
     -unity-font-style: bold;
-    color: #cbd5e1;
+    color: #e5e7eb;
     background-color: #374151;
-    padding: 2px 8px;
+    padding: 3px 10px;
+    flex-shrink: 0;
 }
 
 .debate-prob-rows {
@@ -200,11 +205,16 @@
 .debate-prob-row {
     flex-direction: row;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+#prob-row-manipulate {
+    margin-bottom: 0;
 }
 
 .prob-action-name {
-    width: 96px;
+    width: 102px;
+    flex-shrink: 0;
     font-size: 14px;
     -unity-font-style: bold;
     color: #e5e7eb;
@@ -216,7 +226,7 @@
     background-color: #111318;
     border-width: 1px;
     border-color: #4b5563;
-    margin: 0 10px;
+    margin: 0 12px;
 }
 
 .prob-bar-fill {
@@ -229,7 +239,8 @@
 .fill-manipulate { background-color: #92400e; }
 
 .prob-val-label {
-    width: 82px;
+    width: 96px;
+    flex-shrink: 0;
     font-size: 14px;
     -unity-font-style: bold;
     -unity-text-align: middle-right;
@@ -280,7 +291,10 @@
     flex-grow: 1;
     flex-basis: 0;
     height: 76px;
-    margin: 0 8px;
+    margin-left: 0;
+    margin-right: 14px;
+    margin-top: 0;
+    margin-bottom: 0;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -301,7 +315,7 @@
 
 .btn-attack { border-bottom-width: 4px; border-bottom-color: #b91c1c; }
 .btn-defend { border-bottom-width: 4px; border-bottom-color: #94a3b8; }
-.btn-manipulate { border-bottom-width: 4px; border-bottom-color: #b45309; }
+.btn-manipulate { border-bottom-width: 4px; border-bottom-color: #b45309; margin-right: 0; }
 
 .action-btn-title {
     font-size: 20px;

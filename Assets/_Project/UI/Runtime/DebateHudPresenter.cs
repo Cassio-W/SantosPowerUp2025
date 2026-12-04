@@ -203,7 +203,7 @@ namespace Mandato.UI
                 playerScoreLabel.text = $"VOCÊ: {session.PlayerScoreInCurrentMd3}";
 
             if (rivalScoreLabel != null)
-                rivalScoreLabel.text = $"{session.RivalScoreInCurrentMd3} :RIVAL";
+                rivalScoreLabel.text = $"RIVAL: {session.RivalScoreInCurrentMd3}";
 
             if (duelCounterLabel != null)
                 duelCounterLabel.text = $"DUELO {Math.Min(session.CurrentDuelIndex + 1, session.MaxDuelsPerMd3)} / {session.MaxDuelsPerMd3}";

@@ -27,7 +27,7 @@
                 <ui:VisualElement class="debate-score-row">
                     <ui:Label name="debate-player-score" text="VOCÊ: 0" class="debate-score-side score-player"/>
                     <ui:Label text="×" class="debate-score-x"/>
-                    <ui:Label name="debate-rival-score" text="0 :RIVAL" class="debate-score-side score-rival"/>
+                    <ui:Label name="debate-rival-score" text="RIVAL: 0" class="debate-score-side score-rival"/>
                 </ui:VisualElement>
                 <ui:Label name="debate-duel-counter" text="DUELO 1 / 7" class="debate-duel-counter"/>
             </ui:VisualElement>
@@ -35,8 +35,8 @@
             <!-- Painel de Inteligência Tática (Probabilidades do Oponente) -->
             <ui:VisualElement name="debate-prob-panel" class="debate-prob-panel">
                 <ui:VisualElement class="debate-prob-header">
-                    <ui:Label text="LEITURA TÁTICA DO OPONENTE" class="debate-prob-title"/>
-                    <ui:Label name="debate-reveal-tier-label" text="NÍVEL: OCULTO" class="debate-reveal-tier"/>
+                    <ui:Label text="LEITURA TÁTICA" class="debate-prob-title"/>
+                    <ui:Label name="debate-reveal-tier-label" text="LEITURA: OCULTA" class="debate-reveal-tier"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="debate-prob-rows">
                     <ui:VisualElement name="prob-row-attack" class="debate-prob-row">

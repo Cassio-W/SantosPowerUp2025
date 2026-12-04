@@ -3,6 +3,7 @@ using System.Collections;
 using Mandato.Core;
 using Mandato.Run;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Mandato.Presentation
 {
@@ -20,7 +21,9 @@ namespace Mandato.Presentation
 
         [Header("Rival no Púlpito Oposto")]
         [SerializeField] private Transform rivalSpawnAnchor;
+        [SerializeField] private GameObject defaultRivalPrefab;
         [SerializeField] private Animator rivalAnimator;
+        [SerializeField] private string idleStateName = "IdleW";
         [SerializeField] private string attackTrigger = "Attack";
         [SerializeField] private string defendTrigger = "Defend";
         [SerializeField] private string manipulateTrigger = "Manipulate";
@@ -73,16 +76,62 @@ namespace Mandato.Presentation
                 spawnedRivalInstance = null;
             }
 
-            if (rivalPrefab != null && rivalSpawnAnchor != null)
+            var prefabToSpawn = rivalPrefab != null ? rivalPrefab : defaultRivalPrefab;
+            if (prefabToSpawn != null && rivalSpawnAnchor != null)
             {
-                spawnedRivalInstance = Instantiate(rivalPrefab, rivalSpawnAnchor.position, rivalSpawnAnchor.rotation, rivalSpawnAnchor);
+                spawnedRivalInstance = Instantiate(prefabToSpawn, rivalSpawnAnchor.position, rivalSpawnAnchor.rotation, rivalSpawnAnchor);
+
+                // Desativa navegação e controlador de gabinete para o NPC permanecer parado no púlpito do estúdio
+                foreach (var agent in spawnedRivalInstance.GetComponentsInChildren<NavMeshAgent>(true))
+                    agent.enabled = false;
+                foreach (var npcCtrl in spawnedRivalInstance.GetComponentsInChildren<NPCController>(true))
+                {
+                    if (!string.IsNullOrEmpty(npcCtrl.idleAnimation))
+                        idleStateName = npcCtrl.idleAnimation;
+                    npcCtrl.enabled = false;
+                }
+                foreach (var npcPres in spawnedRivalInstance.GetComponentsInChildren<NpcPresentation>(true))
+                    npcPres.enabled = false;
+
+                if (studioCamera != null)
+                {
+                    Vector3 lookDir = studioCamera.transform.position - spawnedRivalInstance.transform.position;
+                    lookDir.y = 0f;
+                    if (lookDir.sqrMagnitude > 0.001f)
+                    {
+                        spawnedRivalInstance.transform.rotation = Quaternion.LookRotation(lookDir.normalized, Vector3.up);
+                    }
+                }
+
                 var anim = spawnedRivalInstance.GetComponentInChildren<Animator>();
-                if (anim != null) rivalAnimator = anim;
+                if (anim != null)
+                {
+                    rivalAnimator = anim;
+                    PlayIdleAnimation();
+                }
             }
 
             if (studioKeyLight != null)
             {
                 studioKeyLight.color = neutralStudioColor;
+            }
+        }
+
+        private void PlayIdleAnimation()
+        {
+            if (rivalAnimator == null) return;
+
+            string[] candidates = { idleStateName, "IdleW", "Idle", "idle" };
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                string state = candidates[i];
+                if (string.IsNullOrEmpty(state)) continue;
+                int hash = Animator.StringToHash(state);
+                if (rivalAnimator.HasState(0, hash))
+                {
+                    rivalAnimator.Play(hash, 0, 0f);
+                    return;
+                }
             }
         }
 

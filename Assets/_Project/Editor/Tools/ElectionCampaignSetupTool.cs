@@ -46,12 +46,25 @@ namespace Mandato.Editor
                 campaignDef = ScriptableObject.CreateInstance<ElectionCampaignDefinition>();
                 campaignDef.balance = ElectionBalance.CreateDefault();
                 campaignDef.balance.campaignTutorialCard = tutorialCard;
+                LinkRealRivalNpcs(campaignDef.balance);
                 AssetDatabase.CreateAsset(campaignDef, ElectionAssetPath);
             }
-            else if (campaignDef.balance != null && campaignDef.balance.campaignTutorialCard == null)
+            else if (campaignDef.balance != null)
             {
-                campaignDef.balance.campaignTutorialCard = tutorialCard;
-                EditorUtility.SetDirty(campaignDef);
+                bool dirty = false;
+                if (campaignDef.balance.campaignTutorialCard == null)
+                {
+                    campaignDef.balance.campaignTutorialCard = tutorialCard;
+                    dirty = true;
+                }
+                if (LinkRealRivalNpcs(campaignDef.balance))
+                {
+                    dirty = true;
+                }
+                if (dirty)
+                {
+                    EditorUtility.SetDirty(campaignDef);
+                }
             }
 
             // 3. Finais padrão da eleição (Reeleito e Derrota Eleitoral)
@@ -76,7 +89,7 @@ namespace Mandato.Editor
             );
 
             // 4. Cena aditiva do Estúdio de TV (paleta neutra, primeira pessoa no púlpito)
-            CreateDebateSceneIfMissing();
+            CreateOrUpdateDebateScene();
 
             // 5. Registra a cena do debate no Build Settings
             EnsureSceneInBuildSettings(DebateScenePath);
@@ -84,6 +97,45 @@ namespace Mandato.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[ElectionCampaignSetupTool] ✅ Assets da Campanha 2029 e cena Event_ElectionDebate prontos.");
+        }
+
+        private static bool LinkRealRivalNpcs(ElectionBalance balance)
+        {
+            if (balance == null || balance.rivals == null) return false;
+
+            var npcMapping = new[]
+            {
+                "Assets/_Project/Content/Definitions/NPCs/DeputadoSuspeito.asset",
+                "Assets/_Project/Content/Definitions/NPCs/CandidatoPopulista.asset",
+                "Assets/_Project/Content/Definitions/NPCs/CandidatoMilitar.asset",
+                "Assets/_Project/Content/Definitions/NPCs/PoliticoInfluencer.asset"
+            };
+
+            bool changed = false;
+            int count = Mathf.Min(balance.rivals.Count, npcMapping.Length);
+            for (int i = 0; i < count; i++)
+            {
+                var rival = balance.rivals[i];
+                if (rival == null || rival.npc != null) continue;
+
+                var npcAsset = AssetDatabase.LoadAssetAtPath<NpcDefinition>(npcMapping[i]);
+                if (npcAsset != null)
+                {
+                    rival.npc = npcAsset;
+                    rival.displayNameOverride = string.Empty;
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
+        private static GameObject LoadDefaultRivalPrefab()
+        {
+            var milNpc = AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/_Project/Content/Definitions/NPCs/CandidatoMilitar.asset");
+            if (milNpc != null && milNpc.prefab != null)
+                return milNpc.prefab;
+
+            return AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Candidato Militar.prefab");
         }
 
         private static void CreateEndingIfMissing(
@@ -102,9 +154,47 @@ namespace Mandato.Editor
             AssetDatabase.CreateAsset(ending, assetPath);
         }
 
-        private static void CreateDebateSceneIfMissing()
+        private static void CreateOrUpdateDebateScene()
         {
-            if (File.Exists(DebateScenePath)) return;
+            GameObject defaultRivalPrefab = LoadDefaultRivalPrefab();
+
+            if (File.Exists(DebateScenePath))
+            {
+                Scene activeBefore = EditorSceneManager.GetActiveScene();
+                bool reopenPrev = activeBefore.IsValid() && !string.IsNullOrEmpty(activeBefore.path);
+                Scene existingScene = EditorSceneManager.OpenScene(
+                    DebateScenePath,
+                    reopenPrev ? OpenSceneMode.Additive : OpenSceneMode.Single);
+                EditorSceneManager.SetActiveScene(existingScene);
+
+                var anchor = GameObject.Find("RivalSpawnAnchor");
+                if (anchor != null)
+                {
+                    anchor.transform.position = new Vector3(0f, 0.1f, 2.35f);
+                    anchor.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                }
+
+                var pres = Object.FindFirstObjectByType<DebateStudioPresentation>(FindObjectsInactive.Include);
+                if (pres != null && defaultRivalPrefab != null)
+                {
+                    var presSoExisting = new SerializedObject(pres);
+                    var defProp = presSoExisting.FindProperty("defaultRivalPrefab");
+                    if (defProp != null)
+                    {
+                        defProp.objectReferenceValue = defaultRivalPrefab;
+                        presSoExisting.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    EditorUtility.SetDirty(pres);
+                }
+
+                EditorSceneManager.SaveScene(existingScene, DebateScenePath);
+                if (reopenPrev)
+                {
+                    EditorSceneManager.SetActiveScene(activeBefore);
+                    EditorSceneManager.CloseScene(existingScene, removeScene: true);
+                }
+                return;
+            }
 
             Scene prevScene = EditorSceneManager.GetActiveScene();
             bool useAdditive = prevScene.IsValid() && !string.IsNullOrEmpty(prevScene.path);
@@ -158,6 +248,7 @@ namespace Mandato.Editor
             var presSo = new SerializedObject(presentation);
             presSo.FindProperty("studioCamera").objectReferenceValue = cam;
             presSo.FindProperty("rivalSpawnAnchor").objectReferenceValue = rivalAnchor.transform;
+            presSo.FindProperty("defaultRivalPrefab").objectReferenceValue = defaultRivalPrefab;
             presSo.FindProperty("studioKeyLight").objectReferenceValue = keyLight;
             presSo.FindProperty("sfxSource").objectReferenceValue = audioSource;
             presSo.ApplyModifiedPropertiesWithoutUndo();

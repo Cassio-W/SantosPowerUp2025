@@ -35,6 +35,15 @@ namespace Mandato.Infrastructure
 
         public DebateSession ActiveSession => session;
 
+        private void Start()
+        {
+            // Permite testar Event_ElectionDebate.unity diretamente no Editor sem passar pelo gabinete
+            if (session == null)
+            {
+                Initialize(new RunState(seed: 2029), _ => Debug.Log("[DebateEventController] Sessão standalone concluída."));
+            }
+        }
+
         public void Initialize(RunState runState, Action<InteractiveEventResult> onCompleted)
         {
             onCompletedCallback = onCompleted;
@@ -54,7 +63,7 @@ namespace Mandato.Infrastructure
 
             if (studioPresentation != null)
             {
-                studioPresentation.SetupRival(session.Rival?.npc?.prefab);
+                studioPresentation.SetupRival(ResolveRivalPrefab(session.Rival));
             }
 
             if (hudPresenter != null)
@@ -73,6 +82,28 @@ namespace Mandato.Infrastructure
             {
                 Debug.LogError("[DebateEventController] DebateHudPresenter não encontrado na cena do debate!", this);
             }
+        }
+
+        private static GameObject ResolveRivalPrefab(DebateRivalConfig rival)
+        {
+            if (rival?.npc?.prefab != null)
+                return rival.npc.prefab;
+
+            var npcCatalog = MandatoBootstrap.Instance?.NpcCatalog;
+            if (npcCatalog != null)
+            {
+                string id = rival != null ? rival.GetNpcId() : string.Empty;
+                if (!string.IsNullOrEmpty(id) && npcCatalog.TryGetValue(id, out var exactNpc) && exactNpc?.prefab != null)
+                    return exactNpc.prefab;
+
+                foreach (var kvp in npcCatalog)
+                {
+                    if (kvp.Value?.prefab != null)
+                        return kvp.Value.prefab;
+                }
+            }
+
+            return null;
         }
 
         private void OnDestroy()

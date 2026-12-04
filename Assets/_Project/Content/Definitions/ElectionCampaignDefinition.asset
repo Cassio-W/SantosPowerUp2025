@@ -42,9 +42,9 @@ MonoBehaviour:
     - minRelation: 60
       level: 3
     rivals:
-    - npc: {fileID: 0}
+    - npc: {fileID: 11400000, guid: c1a000058471ade47bf5fc0f3da00005, type: 2}
       npcId: rival_direita_liberal
-      displayNameOverride: "Senador Val\xE9rio Franco"
+      displayNameOverride: 
       preferredQuadrant: Direita Liberal
       baseAttackWeight: 40
       baseDefendWeight: 35
@@ -53,9 +53,9 @@ MonoBehaviour:
       attackLine: "Seu governo quebrou promessas e o povo est\xE1 pagando a conta!"
       defendLine: "Meus n\xFAmeros s\xE3o t\xE9cnicos, auditados e falam por si s\xF3."
       manipulateLine: "Quem assiste em casa sabe de que lado est\xE1 a verdade."
-    - npc: {fileID: 0}
+    - npc: {fileID: 11400000, guid: c1a000118471ade47bf5fc0f3da00011, type: 2}
       npcId: rival_esquerda_autoritaria
-      displayNameOverride: Comandante Helena Moura
+      displayNameOverride: 
       preferredQuadrant: "Esquerda Autorit\xE1ria"
       baseAttackWeight: 45
       baseDefendWeight: 20
@@ -64,9 +64,9 @@ MonoBehaviour:
       attackLine: "Seu governo quebrou promessas e o povo est\xE1 pagando a conta!"
       defendLine: "Meus n\xFAmeros s\xE3o t\xE9cnicos, auditados e falam por si s\xF3."
       manipulateLine: "Quem assiste em casa sabe de que lado est\xE1 a verdade."
-    - npc: {fileID: 0}
+    - npc: {fileID: 11400000, guid: c1a000128471ade47bf5fc0f3da00012, type: 2}
       npcId: rival_direita_autoritaria
-      displayNameOverride: General Augusto Braga
+      displayNameOverride: 
       preferredQuadrant: "Direita Autorit\xE1ria"
       baseAttackWeight: 50
       baseDefendWeight: 30
@@ -75,9 +75,9 @@ MonoBehaviour:
       attackLine: "Seu governo quebrou promessas e o povo est\xE1 pagando a conta!"
       defendLine: "Meus n\xFAmeros s\xE3o t\xE9cnicos, auditados e falam por si s\xF3."
       manipulateLine: "Quem assiste em casa sabe de que lado est\xE1 a verdade."
-    - npc: {fileID: 0}
+    - npc: {fileID: 11400000, guid: c1a000068471ade47bf5fc0f3da00006, type: 2}
       npcId: rival_esquerda_libertaria
-      displayNameOverride: Deputada Clara Tavares
+      displayNameOverride: 
       preferredQuadrant: "Esquerda Libert\xE1ria"
       baseAttackWeight: 25
       baseDefendWeight: 35
