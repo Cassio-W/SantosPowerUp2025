@@ -1,216 +1,294 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/PC/RetroMonitor.uss?fileID=7433441132597879392&amp;guid=47a98b11c430489aa2ef80275819d45a&amp;type=3#RetroMonitor"/>
     <ui:VisualElement name="screen-root" picking-mode="Ignore" class="screen-root">
-        <ui:VisualElement picking-mode="Ignore" class="top-compact-bar">
-            <ui:VisualElement picking-mode="Ignore" class="system-tag-box">
-                <ui:VisualElement picking-mode="Ignore" class="system-status-led"/>
-                <ui:Label text="MANDATO" picking-mode="Ignore" class="system-compact-title"/>
-            </ui:VisualElement>
-            <ui:VisualElement name="pc-tabs-container" picking-mode="Ignore" class="pc-tabs-container hidden">
-                <ui:Button name="btn-tab-gov" text="GOVERNO" picking-mode="Position" class="pc-tab-btn active-tab"/>
-                <ui:Button name="btn-tab-war" text="GUERRA" picking-mode="Position" class="pc-tab-btn pc-tab-war hidden"/>
-                <ui:Button name="btn-tab-election" text="CAMPANHA 2029" picking-mode="Position" class="pc-tab-btn pc-tab-election hidden"/>
-            </ui:VisualElement>
-            <ui:VisualElement picking-mode="Ignore" class="system-top-right-box">
-                <ui:Label name="date-label" text="01/2025" picking-mode="Ignore" class="date-compact-chip"/>
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="main-workspace" picking-mode="Ignore" class="main-workspace">
-            <ui:VisualElement name="apps-grid-container" picking-mode="Ignore" class="apps-grid-container">
-                <ui:VisualElement picking-mode="Ignore" class="cards-row">
-                    <ui:VisualElement name="app-nature" picking-mode="Position" class="giant-card card-nature">
-                        <ui:VisualElement name="fill-nature" picking-mode="Ignore" class="card-bg-fill fill-nature-bg" style="height: 50%;"/>
-                        <ui:VisualElement name="ghost-fill-nature" picking-mode="Ignore" class="ghost-fill ghost-nature" style="height: 50%; opacity: 0;"/>
-                        <ui:VisualElement picking-mode="Ignore" class="card-foreground">
-                            <ui:VisualElement name="icon-nature" picking-mode="Ignore" class="giant-icon" style="background-image: url(&quot;project://database/Assets/Sprites/Treenew.png?fileID=21300000&amp;guid=982e87e4a34157f4eb9258069f8f341d&amp;type=3#Treenew&quot;);"/>
-                            <ui:Label name="value-nature" text="50%" picking-mode="Ignore" class="giant-value"/>
-                        </ui:VisualElement>
-                        <ui:Label name="arrow-nature" text="" picking-mode="Ignore" class="attr-arrow"/>
-                        <ui:VisualElement name="dead-overlay-nature" picking-mode="Ignore" class="dead-overlay hidden">
-                            <ui:Label text="X" picking-mode="Ignore" class="dead-x-label"/>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="app-economy" picking-mode="Position" class="giant-card card-economy">
-                        <ui:VisualElement name="fill-economy" picking-mode="Ignore" class="card-bg-fill fill-economy-bg" style="height: 50%;"/>
-                        <ui:VisualElement name="ghost-fill-economy" picking-mode="Ignore" class="ghost-fill ghost-economy" style="height: 50%; opacity: 0;"/>
-                        <ui:VisualElement picking-mode="Ignore" class="card-foreground">
-                            <ui:VisualElement name="icon-economy" picking-mode="Ignore" class="giant-icon" style="background-image: url(&quot;project://database/Assets/Sprites/moneynew.png?fileID=21300000&amp;guid=1ff9b9ecfbad1924eb51f51a6f3863ec&amp;type=3#moneynew&quot;);"/>
-                            <ui:Label name="value-economy" text="50%" picking-mode="Ignore" class="giant-value"/>
-                        </ui:VisualElement>
-                        <ui:Label name="arrow-economy" text="" picking-mode="Ignore" class="attr-arrow"/>
-                        <ui:VisualElement name="dead-overlay-economy" picking-mode="Ignore" class="dead-overlay hidden">
-                            <ui:Label text="X" picking-mode="Ignore" class="dead-x-label"/>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
+        <ui:VisualElement name="os-window" picking-mode="Ignore" class="os-window">
+            <ui:VisualElement picking-mode="Ignore" class="top-compact-bar">
+                <ui:VisualElement picking-mode="Ignore" class="system-tag-box">
+                    <ui:VisualElement picking-mode="Ignore" class="system-status-led"/>
+                    <ui:Label text="MANDATO" picking-mode="Ignore" class="system-compact-title"/>
                 </ui:VisualElement>
-                <ui:VisualElement picking-mode="Ignore" class="cards-row">
-                    <ui:VisualElement name="app-relations" picking-mode="Position" class="giant-card card-relations">
-                        <ui:VisualElement name="fill-relations" picking-mode="Ignore" class="card-bg-fill fill-relations-bg" style="height: 50%;"/>
-                        <ui:VisualElement name="ghost-fill-relations" picking-mode="Ignore" class="ghost-fill ghost-relations" style="height: 50%; opacity: 0;"/>
-                        <ui:VisualElement picking-mode="Ignore" class="card-foreground">
-                            <ui:VisualElement name="icon-relations" picking-mode="Ignore" class="giant-icon" style="background-image: url(&quot;project://database/Assets/Sprites/peaceSlider.png?fileID=21300000&amp;guid=7de11bbadd901af438bbd94d6f311438&amp;type=3#peaceSlider&quot;);"/>
-                            <ui:Label name="value-relations" text="50%" picking-mode="Ignore" class="giant-value"/>
-                        </ui:VisualElement>
-                        <ui:Label name="arrow-relations" text="" picking-mode="Ignore" class="attr-arrow"/>
-                        <ui:VisualElement name="dead-overlay-relations" picking-mode="Ignore" class="dead-overlay hidden">
-                            <ui:Label text="X" picking-mode="Ignore" class="dead-x-label"/>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="app-people" picking-mode="Position" class="giant-card card-people">
-                        <ui:VisualElement name="fill-people" picking-mode="Ignore" class="card-bg-fill fill-people-bg" style="height: 50%;"/>
-                        <ui:VisualElement name="ghost-fill-people" picking-mode="Ignore" class="ghost-fill ghost-people" style="height: 50%; opacity: 0;"/>
-                        <ui:VisualElement picking-mode="Ignore" class="card-foreground">
-                            <ui:VisualElement name="icon-people" picking-mode="Ignore" class="giant-icon" style="background-image: url(&quot;project://database/Assets/Sprites/peopleSlider.png?fileID=21300000&amp;guid=f498b99f7dc683646b439a837578e287&amp;type=3#peopleSlider&quot;);"/>
-                            <ui:Label name="value-people" text="50%" picking-mode="Ignore" class="giant-value"/>
-                        </ui:VisualElement>
-                        <ui:Label name="arrow-people" text="" picking-mode="Ignore" class="attr-arrow"/>
-                        <ui:VisualElement name="dead-overlay-people" picking-mode="Ignore" class="dead-overlay hidden">
-                            <ui:Label text="X" picking-mode="Ignore" class="dead-x-label"/>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
+                <ui:VisualElement name="pc-tabs-container" picking-mode="Ignore" class="pc-tabs-container hidden">
+                    <ui:Button name="btn-tab-gov" text="GOVERNO" picking-mode="Position" class="pc-tab-btn active-tab"/>
+                    <ui:Button name="btn-tab-war" text="GUERRA" picking-mode="Position" class="pc-tab-btn pc-tab-war hidden"/>
+                    <ui:Button name="btn-tab-election" text="CAMPANHA 2029" picking-mode="Position" class="pc-tab-btn pc-tab-election hidden"/>
+                </ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="system-top-right-box">
+                    <ui:Label name="date-label" text="01/2025" picking-mode="Ignore" class="date-compact-chip"/>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="corruption-pillar" picking-mode="Position" class="giant-corruption-pillar">
-                <ui:VisualElement name="fill-corruption" picking-mode="Ignore" class="corruption-bg-fill" style="height: 0%;"/>
-                <ui:VisualElement name="ghost-fill-corruption" picking-mode="Ignore" class="ghost-fill ghost-corruption" style="height: 0%; opacity: 0;"/>
-                <ui:VisualElement picking-mode="Ignore" class="corruption-foreground">
-                    <ui:Label name="value-corruption" text="0%" picking-mode="Ignore" class="giant-corruption-value"/>
-                    <ui:VisualElement picking-mode="Ignore" class="corruption-center-box">
-                        <ui:VisualElement name="icon-corruption" picking-mode="Ignore" class="giant-corruption-icon" style="background-image: url(&quot;project://database/Assets/Sprites/corrupcao.png?fileID=21300000&amp;guid=f217d777a72a37b48880da6bf990a435&amp;type=3#corrupcao&quot;);"/>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:Label name="arrow-corruption" text="" picking-mode="Ignore" class="attr-arrow"/>
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="war-workspace" picking-mode="Ignore" class="war-workspace hidden">
-            <ui:VisualElement name="war-general-panel" picking-mode="Ignore" class="war-general-panel">
-                <ui:VisualElement picking-mode="Ignore" class="war-hero-readout-row">
-                    <ui:VisualElement picking-mode="Ignore" class="war-side-box war-side-player">
-                        <ui:Label name="war-pc-player-name" text="BRASIL" picking-mode="Ignore" class="war-side-label war-label-player"/>
-                        <ui:Label name="war-pc-player-percent" text="50%" picking-mode="Ignore" class="war-giant-percent war-percent-player"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement picking-mode="Ignore" class="war-center-status-box">
-                        <ui:Label text="VS" picking-mode="Ignore" class="war-vs-badge"/>
-                        <ui:Button name="btn-war-surrender-pc" text="RENDER-SE" picking-mode="Position" class="war-surrender-pc-btn hidden"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement picking-mode="Ignore" class="war-side-box war-side-enemy">
-                        <ui:Label name="war-pc-enemy-percent" text="50%" picking-mode="Ignore" class="war-giant-percent war-percent-enemy"/>
-                        <ui:Label name="war-pc-enemy-name" text="INIMIGO" picking-mode="Ignore" class="war-side-label war-label-enemy"/>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement name="war-pc-bar-track" picking-mode="Ignore" class="war-pc-bar-track">
-                    <ui:VisualElement name="war-pc-player-fill" picking-mode="Ignore" class="war-pc-player-fill" style="width: 50%;"/>
-                    <ui:VisualElement name="war-pc-bar-divider" picking-mode="Ignore" class="war-pc-bar-divider"/>
-                    <ui:VisualElement name="war-pc-enemy-fill" picking-mode="Ignore" class="war-pc-enemy-fill" style="width: 50%;"/>
-                </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement name="war-lower-area" picking-mode="Ignore" class="war-lower-area">
-                <ui:VisualElement name="war-attributes-column" picking-mode="Ignore" class="war-attributes-column">
-                    <ui:VisualElement name="war-row-tech" picking-mode="Ignore" class="war-attr-row">
-                        <ui:VisualElement name="icon-war-tech" picking-mode="Ignore" class="war-attr-icon war-icon-tech"/>
-                        <ui:VisualElement name="war-bar-tech" picking-mode="Ignore" class="war-level-bar">
-                            <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-1">
-                                <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-1"/>
-                            </ui:VisualElement>
-                            <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-2">
-                                <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-2"/>
-                            </ui:VisualElement>
-                            <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-3">
-                                <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-3"/>
-                            </ui:VisualElement>
-                            <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-4">
-                                <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-4"/>
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                        <ui:Label name="arrow-war-tech" text="" picking-mode="Ignore" class="war-attr-arrow"/>
-                        <ui:VisualElement picking-mode="Ignore" class="war-btn-slot">
-                            <ui:Button name="btn-invest-tech" text="+" picking-mode="Position" class="war-invest-plus-btn"/>
-                            <ui:VisualElement name="tooltip-invest-tech" picking-mode="Ignore" class="war-invest-tooltip tooltip-economy hidden">
-                                <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-icon tooltip-icon-economy"/>
-                                <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-track">
-                                    <ui:VisualElement name="tooltip-fill-economy" picking-mode="Ignore" class="tooltip-mini-fill" style="width: 50%;"/>
+            <ui:VisualElement name="os-body" picking-mode="Ignore" class="os-body">
+                <ui:VisualElement name="main-workspace" picking-mode="Ignore" class="main-workspace">
+                    <ui:VisualElement name="apps-grid-container" picking-mode="Ignore" class="apps-grid-container">
+                        <ui:VisualElement picking-mode="Ignore" class="cards-row">
+                            <ui:VisualElement name="app-nature" picking-mode="Position" class="giant-card card-nature">
+                                <ui:VisualElement name="fill-nature" picking-mode="Ignore" class="card-bg-fill fill-nature-bg" style="height: 50%;"/>
+                                <ui:VisualElement name="ghost-fill-nature" picking-mode="Ignore" class="ghost-fill ghost-nature" style="height: 50%; opacity: 0;"/>
+                                <ui:VisualElement picking-mode="Ignore" class="card-foreground">
+                                    <ui:VisualElement name="icon-nature" picking-mode="Ignore" class="giant-icon" style="background-image: url(&quot;project://database/Assets/Sprites/Treenew.png?fileID=21300000&amp;guid=982e87e4a34157f4eb9258069f8f341d&amp;type=3#Treenew&quot;);"/>
+                                    <ui:Label name="value-nature" text="50%" picking-mode="Ignore" class="giant-value"/>
                                 </ui:VisualElement>
-                                <ui:Label name="tooltip-value-economy" text="50%" picking-mode="Ignore" class="tooltip-mini-value"/>
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="war-row-troops" picking-mode="Ignore" class="war-attr-row">
-                        <ui:VisualElement name="icon-war-troops" picking-mode="Ignore" class="war-attr-icon war-icon-troops"/>
-                        <ui:VisualElement name="war-bar-troops" picking-mode="Ignore" class="war-level-bar">
-                            <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-1">
-                                <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-1"/>
-                            </ui:VisualElement>
-                            <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-2">
-                                <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-2"/>
-                            </ui:VisualElement>
-                            <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-3">
-                                <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-3"/>
-                            </ui:VisualElement>
-                            <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-4">
-                                <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-4"/>
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                        <ui:Label name="arrow-war-troops" text="" picking-mode="Ignore" class="war-attr-arrow"/>
-                        <ui:VisualElement picking-mode="Ignore" class="war-btn-slot">
-                            <ui:Button name="btn-invest-troops" text="+" picking-mode="Position" class="war-invest-plus-btn"/>
-                            <ui:VisualElement name="tooltip-invest-troops" picking-mode="Ignore" class="war-invest-tooltip tooltip-people hidden">
-                                <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-icon tooltip-icon-people"/>
-                                <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-track">
-                                    <ui:VisualElement name="tooltip-fill-people" picking-mode="Ignore" class="tooltip-mini-fill" style="width: 50%;"/>
+                                <ui:Label name="arrow-nature" text="" picking-mode="Ignore" class="attr-arrow"/>
+                                <ui:VisualElement name="hover-tag-nature" picking-mode="Ignore" class="gov-hover-tag">
+                                    <ui:Label text="NATUREZA" picking-mode="Ignore" class="gov-hover-tag-label"/>
                                 </ui:VisualElement>
-                                <ui:Label name="tooltip-value-people" text="50%" picking-mode="Ignore" class="tooltip-mini-value"/>
+                                <ui:VisualElement name="dead-overlay-nature" picking-mode="Ignore" class="dead-overlay hidden">
+                                    <ui:Label text="X" picking-mode="Ignore" class="dead-x-label"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="app-economy" picking-mode="Position" class="giant-card card-economy">
+                                <ui:VisualElement name="fill-economy" picking-mode="Ignore" class="card-bg-fill fill-economy-bg" style="height: 50%;"/>
+                                <ui:VisualElement name="ghost-fill-economy" picking-mode="Ignore" class="ghost-fill ghost-economy" style="height: 50%; opacity: 0;"/>
+                                <ui:VisualElement picking-mode="Ignore" class="card-foreground">
+                                    <ui:VisualElement name="icon-economy" picking-mode="Ignore" class="giant-icon" style="background-image: url(&quot;project://database/Assets/Sprites/moneynew.png?fileID=21300000&amp;guid=1ff9b9ecfbad1924eb51f51a6f3863ec&amp;type=3#moneynew&quot;);"/>
+                                    <ui:Label name="value-economy" text="50%" picking-mode="Ignore" class="giant-value"/>
+                                </ui:VisualElement>
+                                <ui:Label name="arrow-economy" text="" picking-mode="Ignore" class="attr-arrow"/>
+                                <ui:VisualElement name="hover-tag-economy" picking-mode="Ignore" class="gov-hover-tag">
+                                    <ui:Label text="ECONOMIA" picking-mode="Ignore" class="gov-hover-tag-label"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="dead-overlay-economy" picking-mode="Ignore" class="dead-overlay hidden">
+                                    <ui:Label text="X" picking-mode="Ignore" class="dead-x-label"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement picking-mode="Ignore" class="cards-row">
+                            <ui:VisualElement name="app-relations" picking-mode="Position" class="giant-card card-relations">
+                                <ui:VisualElement name="fill-relations" picking-mode="Ignore" class="card-bg-fill fill-relations-bg" style="height: 50%;"/>
+                                <ui:VisualElement name="ghost-fill-relations" picking-mode="Ignore" class="ghost-fill ghost-relations" style="height: 50%; opacity: 0;"/>
+                                <ui:VisualElement picking-mode="Ignore" class="card-foreground">
+                                    <ui:VisualElement name="icon-relations" picking-mode="Ignore" class="giant-icon" style="background-image: url(&quot;project://database/Assets/Sprites/peaceSlider.png?fileID=21300000&amp;guid=7de11bbadd901af438bbd94d6f311438&amp;type=3#peaceSlider&quot;);"/>
+                                    <ui:Label name="value-relations" text="50%" picking-mode="Ignore" class="giant-value"/>
+                                </ui:VisualElement>
+                                <ui:Label name="arrow-relations" text="" picking-mode="Ignore" class="attr-arrow"/>
+                                <ui:VisualElement name="hover-tag-relations" picking-mode="Ignore" class="gov-hover-tag">
+                                    <ui:Label text="RELACOES" picking-mode="Ignore" class="gov-hover-tag-label"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="dead-overlay-relations" picking-mode="Ignore" class="dead-overlay hidden">
+                                    <ui:Label text="X" picking-mode="Ignore" class="dead-x-label"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="app-people" picking-mode="Position" class="giant-card card-people">
+                                <ui:VisualElement name="fill-people" picking-mode="Ignore" class="card-bg-fill fill-people-bg" style="height: 50%;"/>
+                                <ui:VisualElement name="ghost-fill-people" picking-mode="Ignore" class="ghost-fill ghost-people" style="height: 50%; opacity: 0;"/>
+                                <ui:VisualElement picking-mode="Ignore" class="card-foreground">
+                                    <ui:VisualElement name="icon-people" picking-mode="Ignore" class="giant-icon" style="background-image: url(&quot;project://database/Assets/Sprites/peopleSlider.png?fileID=21300000&amp;guid=f498b99f7dc683646b439a837578e287&amp;type=3#peopleSlider&quot;);"/>
+                                    <ui:Label name="value-people" text="50%" picking-mode="Ignore" class="giant-value"/>
+                                </ui:VisualElement>
+                                <ui:Label name="arrow-people" text="" picking-mode="Ignore" class="attr-arrow"/>
+                                <ui:VisualElement name="hover-tag-people" picking-mode="Ignore" class="gov-hover-tag">
+                                    <ui:Label text="POPULACAO" picking-mode="Ignore" class="gov-hover-tag-label"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="dead-overlay-people" picking-mode="Ignore" class="dead-overlay hidden">
+                                    <ui:Label text="X" picking-mode="Ignore" class="dead-x-label"/>
+                                </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement name="war-invest-column" picking-mode="Ignore" class="war-invest-column">
-                    <ui:Label text="INVESTIMENTOS" picking-mode="Ignore" class="war-invest-label"/>
-                    <ui:VisualElement name="war-invest-bar" picking-mode="Ignore" class="war-invest-bar">
-                        <ui:VisualElement picking-mode="Ignore" class="war-invest-seg">
-                            <ui:VisualElement picking-mode="Ignore" class="war-invest-seg-fill"/>
+                    <ui:VisualElement name="corruption-pillar" picking-mode="Position" class="giant-corruption-pillar">
+                        <ui:VisualElement name="fill-corruption" picking-mode="Ignore" class="corruption-bg-fill" style="height: 0%;"/>
+                        <ui:VisualElement name="ghost-fill-corruption" picking-mode="Ignore" class="ghost-fill ghost-corruption" style="height: 0%; opacity: 0;"/>
+                        <ui:VisualElement picking-mode="Ignore" class="corruption-foreground">
+                            <ui:Label name="value-corruption" text="0%" picking-mode="Ignore" class="giant-corruption-value"/>
+                            <ui:VisualElement picking-mode="Ignore" class="corruption-center-box">
+                                <ui:VisualElement name="icon-corruption" picking-mode="Ignore" class="giant-corruption-icon" style="background-image: url(&quot;project://database/Assets/Sprites/corrupcao.png?fileID=21300000&amp;guid=f217d777a72a37b48880da6bf990a435&amp;type=3#corrupcao&quot;);"/>
+                            </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:VisualElement picking-mode="Ignore" class="war-invest-seg">
-                            <ui:VisualElement picking-mode="Ignore" class="war-invest-seg-fill"/>
-                        </ui:VisualElement>
-                        <ui:VisualElement picking-mode="Ignore" class="war-invest-seg">
-                            <ui:VisualElement picking-mode="Ignore" class="war-invest-seg-fill"/>
+                        <ui:Label name="arrow-corruption" text="" picking-mode="Ignore" class="attr-arrow"/>
+                        <ui:VisualElement name="hover-tag-corruption" picking-mode="Ignore" class="gov-hover-tag">
+                            <ui:Label text="CORRUPCAO" picking-mode="Ignore" class="gov-hover-tag-label"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="election-workspace" picking-mode="Ignore" class="election-workspace hidden">
-            <ui:VisualElement name="election-header-panel" picking-mode="Ignore" class="election-panel">
-                <ui:VisualElement picking-mode="Ignore" class="election-header-row">
-                    <ui:Label text="SISTEMA ELEITORAL 2029" picking-mode="Ignore" class="election-section-title"/>
-                    <ui:Label name="election-debate-status" text="DEBATE: JUN/2029" picking-mode="Ignore" class="election-status-chip"/>
+                <ui:VisualElement name="war-workspace" picking-mode="Ignore" class="war-workspace hidden">
+                    <ui:VisualElement name="war-general-panel" picking-mode="Ignore" class="war-general-panel">
+                        <ui:VisualElement picking-mode="Ignore" class="section-meta-row">
+                            <ui:VisualElement picking-mode="Ignore" class="section-meta-left">
+                                <ui:Label text="FRENTE DE GUERRA" picking-mode="Ignore" class="section-meta-label"/>
+                                <ui:Button name="btn-war-info" text="i" picking-mode="Position" class="info-btn"/>
+                            </ui:VisualElement>
+                            <ui:Label text="DOMINIO TERRITORIAL" picking-mode="Ignore" class="section-meta-label"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement picking-mode="Ignore" class="war-hero-readout-row">
+                            <ui:VisualElement picking-mode="Ignore" class="war-side-box war-side-player">
+                                <ui:Label name="war-pc-player-name" text="BRASIL" picking-mode="Ignore" class="war-side-label war-label-player"/>
+                                <ui:Label name="war-pc-player-percent" text="50%" picking-mode="Ignore" class="war-giant-percent war-percent-player"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="war-center-status-box">
+                                <ui:Label text="VS" picking-mode="Ignore" class="war-vs-badge"/>
+                                <ui:Button name="btn-war-surrender-pc" text="RENDER-SE" picking-mode="Position" class="war-surrender-pc-btn hidden"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="war-side-box war-side-enemy">
+                                <ui:Label name="war-pc-enemy-percent" text="50%" picking-mode="Ignore" class="war-giant-percent war-percent-enemy"/>
+                                <ui:Label name="war-pc-enemy-name" text="INIMIGO" picking-mode="Ignore" class="war-side-label war-label-enemy"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="war-pc-bar-track" picking-mode="Ignore" class="war-pc-bar-track">
+                            <ui:VisualElement name="war-pc-player-fill" picking-mode="Ignore" class="war-pc-player-fill" style="width: 50%;"/>
+                            <ui:VisualElement name="war-pc-bar-divider" picking-mode="Ignore" class="war-pc-bar-divider"/>
+                            <ui:VisualElement name="war-pc-enemy-fill" picking-mode="Ignore" class="war-pc-enemy-fill" style="width: 50%;"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="war-lower-area" picking-mode="Ignore" class="war-lower-area">
+                        <ui:VisualElement name="war-attributes-panel" picking-mode="Ignore" class="war-attributes-panel">
+                            <ui:VisualElement name="war-row-tech" picking-mode="Ignore" class="war-attr-row">
+                                <ui:VisualElement name="icon-war-tech" picking-mode="Ignore" class="war-attr-icon war-icon-tech"/>
+                                <ui:VisualElement name="war-bar-tech" picking-mode="Ignore" class="war-level-bar">
+                                    <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-1">
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-1"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-preview war-fill-1 hidden"/>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-2">
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-2"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-preview war-fill-2 hidden"/>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-3">
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-3"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-preview war-fill-3 hidden"/>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-4">
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-4"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-preview war-fill-4 hidden"/>
+                                    </ui:VisualElement>
+                                    <ui:Label name="arrow-war-tech" text="" picking-mode="Ignore" class="war-attr-arrow"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement picking-mode="Ignore" class="war-btn-slot">
+                                    <ui:Button name="btn-invest-tech" text="+" picking-mode="Position" class="war-invest-plus-btn"/>
+                                    <ui:VisualElement name="tooltip-invest-tech" picking-mode="Ignore" class="war-invest-tooltip tooltip-economy hidden">
+                                        <ui:VisualElement picking-mode="Ignore" class="tooltip-bar-row">
+                                            <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-icon tooltip-icon-economy"/>
+                                            <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-track">
+                                                <ui:VisualElement name="tooltip-fill-economy" picking-mode="Ignore" class="tooltip-mini-fill" style="width: 50%;"/>
+                                                <ui:VisualElement name="tooltip-preview-economy" picking-mode="Ignore" class="tooltip-loss-preview hidden"/>
+                                            </ui:VisualElement>
+                                            <ui:Label name="tooltip-value-economy" text="50%" picking-mode="Ignore" class="tooltip-mini-value"/>
+                                        </ui:VisualElement>
+                                        <ui:Label name="tooltip-delta-economy" text="-5%" picking-mode="Ignore" class="tooltip-delta-negative"/>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="war-row-divider"/>
+                            <ui:VisualElement name="war-row-troops" picking-mode="Ignore" class="war-attr-row">
+                                <ui:VisualElement name="icon-war-troops" picking-mode="Ignore" class="war-attr-icon war-icon-troops"/>
+                                <ui:VisualElement name="war-bar-troops" picking-mode="Ignore" class="war-level-bar">
+                                    <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-1">
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-1"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-preview war-fill-1 hidden"/>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-2">
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-2"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-preview war-fill-2 hidden"/>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-3">
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-3"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-preview war-fill-3 hidden"/>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="war-level-seg war-seg-4">
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-fill war-fill-4"/>
+                                        <ui:VisualElement picking-mode="Ignore" class="war-level-seg-preview war-fill-4 hidden"/>
+                                    </ui:VisualElement>
+                                    <ui:Label name="arrow-war-troops" text="" picking-mode="Ignore" class="war-attr-arrow"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement picking-mode="Ignore" class="war-btn-slot">
+                                    <ui:Button name="btn-invest-troops" text="+" picking-mode="Position" class="war-invest-plus-btn"/>
+                                    <ui:VisualElement name="tooltip-invest-troops" picking-mode="Ignore" class="war-invest-tooltip tooltip-people hidden">
+                                        <ui:VisualElement picking-mode="Ignore" class="tooltip-bar-row">
+                                            <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-icon tooltip-icon-people"/>
+                                            <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-track">
+                                                <ui:VisualElement name="tooltip-fill-people" picking-mode="Ignore" class="tooltip-mini-fill" style="width: 50%;"/>
+                                                <ui:VisualElement name="tooltip-preview-people" picking-mode="Ignore" class="tooltip-loss-preview hidden"/>
+                                            </ui:VisualElement>
+                                            <ui:Label name="tooltip-value-people" text="50%" picking-mode="Ignore" class="tooltip-mini-value"/>
+                                        </ui:VisualElement>
+                                        <ui:Label name="tooltip-delta-people" text="-5%" picking-mode="Ignore" class="tooltip-delta-negative"/>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="war-invest-column" picking-mode="Ignore" class="war-invest-column">
+                            <ui:Label text="INVESTIR" picking-mode="Ignore" class="war-invest-label"/>
+                            <ui:VisualElement name="war-invest-bar" picking-mode="Ignore" class="war-invest-bar">
+                                <ui:VisualElement name="war-invest-fill" picking-mode="Ignore" class="war-invest-fill" style="height: 100%;"/>
+                                <ui:VisualElement name="war-invest-preview" picking-mode="Ignore" class="war-invest-preview hidden"/>
+                                <ui:VisualElement picking-mode="Ignore" class="war-invest-dividers">
+                                    <ui:VisualElement picking-mode="Ignore" class="war-invest-divider-slot war-invest-divider-slot-top"/>
+                                    <ui:VisualElement picking-mode="Ignore" class="war-invest-divider-slot"/>
+                                    <ui:VisualElement picking-mode="Ignore" class="war-invest-divider-slot"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:Label name="war-invest-counter" text="3 / 3" picking-mode="Ignore" class="war-invest-counter"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="tooltip-war-info" picking-mode="Ignore" class="info-tooltip hidden">
+                        <ui:Label name="tooltip-war-info-text" text="" picking-mode="Ignore" enable-rich-text="true" class="info-tooltip-text"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement picking-mode="Ignore" class="election-rival-row">
-                    <ui:Label text="OPONENTE PRINCIPAL:" picking-mode="Ignore" class="election-meta-label"/>
-                    <ui:Label name="election-rival-name" text="---" picking-mode="Ignore" class="election-rival-value"/>
+                <ui:VisualElement name="election-workspace" picking-mode="Ignore" class="election-workspace hidden">
+                    <ui:VisualElement name="election-hero-panel" picking-mode="Ignore" class="election-hero-panel">
+                        <ui:VisualElement picking-mode="Ignore" class="section-meta-row">
+                            <ui:VisualElement picking-mode="Ignore" class="section-meta-left">
+                                <ui:Label text="ELEGIBILIDADE" picking-mode="Ignore" class="section-meta-label"/>
+                                <ui:Button name="btn-election-info" text="i" picking-mode="Position" class="info-btn"/>
+                            </ui:VisualElement>
+                            <ui:Label text="META PARA VENCER" picking-mode="Ignore" class="section-meta-label"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement picking-mode="Ignore" class="election-hero-row">
+                            <ui:VisualElement picking-mode="Ignore" class="election-side-box election-side-player">
+                                <ui:Label text="VOCE" picking-mode="Ignore" class="election-side-label election-label-player"/>
+                                <ui:Label name="election-score-label" text="0" picking-mode="Ignore" class="election-giant-score election-score-player"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="election-side-box election-side-rival">
+                                <ui:Label name="election-threshold-label" text="180" picking-mode="Ignore" class="election-giant-score election-score-rival"/>
+                                <ui:Label name="election-rival-name" text="OPOSICAO" picking-mode="Ignore" class="election-side-label election-label-rival"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="election-score-track" picking-mode="Ignore" class="election-score-track">
+                            <ui:VisualElement name="election-score-fill" picking-mode="Ignore" class="election-score-fill" style="width: 0%;"/>
+                            <ui:VisualElement name="election-score-preview" picking-mode="Ignore" class="election-score-preview hidden"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="election-action-panel" picking-mode="Ignore" class="election-action-panel">
+                        <ui:VisualElement picking-mode="Ignore" class="election-funds-box">
+                            <ui:Label text="FUNDOS" picking-mode="Ignore" class="election-funds-label"/>
+                            <ui:VisualElement picking-mode="Ignore" class="election-funds-row">
+                                <ui:Label name="election-funds-big" text="0" picking-mode="Ignore" class="election-funds-value"/>
+                                <ui:Label name="election-funds-delta" text="+3" picking-mode="Ignore" class="election-funds-delta hidden"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement picking-mode="Ignore" class="election-convert-slot">
+                            <ui:Button name="btn-election-convert" text="CONVERTER ECO -&gt; FUNDOS" picking-mode="Position" class="election-convert-btn"/>
+                            <ui:VisualElement name="tooltip-election-convert" picking-mode="Ignore" class="election-tooltip election-convert-tooltip hidden">
+                                <ui:VisualElement picking-mode="Ignore" class="election-tooltip-stats-row">
+                                    <ui:VisualElement picking-mode="Ignore" class="election-tooltip-stat-col tooltip-economy">
+                                        <ui:VisualElement picking-mode="Ignore" class="tooltip-bar-row">
+                                            <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-icon tooltip-icon-economy"/>
+                                            <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-track">
+                                                <ui:VisualElement name="tooltip-election-fill-economy" picking-mode="Ignore" class="tooltip-mini-fill" style="width: 50%;"/>
+                                                <ui:VisualElement name="tooltip-election-preview-economy" picking-mode="Ignore" class="tooltip-loss-preview hidden"/>
+                                            </ui:VisualElement>
+                                            <ui:Label name="tooltip-election-value-economy" text="50%" picking-mode="Ignore" class="tooltip-mini-value"/>
+                                        </ui:VisualElement>
+                                        <ui:Label name="tooltip-election-delta-economy" text="-1%" picking-mode="Ignore" class="tooltip-delta-negative"/>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement picking-mode="Ignore" class="election-tooltip-stat-col tooltip-corruption">
+                                        <ui:VisualElement picking-mode="Ignore" class="tooltip-bar-row">
+                                            <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-icon tooltip-icon-corruption"/>
+                                            <ui:VisualElement picking-mode="Ignore" class="tooltip-mini-track">
+                                                <ui:VisualElement name="tooltip-election-fill-corruption" picking-mode="Ignore" class="tooltip-mini-fill" style="width: 0%;"/>
+                                                <ui:VisualElement name="tooltip-election-preview-corruption" picking-mode="Ignore" class="tooltip-loss-preview hidden"/>
+                                            </ui:VisualElement>
+                                            <ui:Label name="tooltip-election-value-corruption" text="0%" picking-mode="Ignore" class="tooltip-mini-value"/>
+                                        </ui:VisualElement>
+                                        <ui:Label name="tooltip-election-delta-corruption" text="+1%" picking-mode="Ignore" class="tooltip-delta-negative"/>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:Label name="election-convert-status" text="AGUARDANDO BRIEFING" picking-mode="Ignore" class="election-convert-status hidden"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="tooltip-election-info" picking-mode="Ignore" class="info-tooltip hidden">
+                        <ui:Label name="tooltip-election-info-text" text="" picking-mode="Ignore" enable-rich-text="true" class="info-tooltip-text"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement name="election-score-panel" picking-mode="Ignore" class="election-panel">
-                <ui:VisualElement picking-mode="Ignore" class="election-header-row">
-                    <ui:Label text="TAXA DE ELEGIBILIDADE" picking-mode="Ignore" class="election-section-title"/>
-                    <ui:Label name="election-score-label" text="0 / 180" picking-mode="Ignore" class="election-score-readout"/>
-                </ui:VisualElement>
-                <ui:VisualElement name="election-score-track" picking-mode="Ignore" class="election-score-track">
-                    <ui:VisualElement name="election-score-fill" picking-mode="Ignore" class="election-score-fill" style="width: 0%;"/>
-                </ui:VisualElement>
-                <ui:VisualElement picking-mode="Ignore" class="election-breakdown-row">
-                    <ui:Label name="election-pop-val" text="POP: 50" picking-mode="Ignore" class="election-metric-chip metric-pop"/>
-                    <ui:Label name="election-funds-val" text="FUNDOS: 0" picking-mode="Ignore" class="election-metric-chip metric-funds"/>
-                    <ui:Label name="election-debate-val" text="DEBATE: ??" picking-mode="Ignore" class="election-metric-chip metric-debate"/>
-                    <ui:Label name="election-corr-val" text="CORR: -0" picking-mode="Ignore" class="election-metric-chip metric-corr"/>
-                </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement name="election-convert-panel" picking-mode="Ignore" class="election-panel election-convert-panel">
-                <ui:VisualElement picking-mode="Ignore" class="election-convert-info">
-                    <ui:Label text="CONVERSAO DE FUNDO DE CAMPANHA" picking-mode="Ignore" class="election-section-title"/>
-                    <ui:Label name="election-convert-status" text="AGUARDANDO BRIEFING" picking-mode="Ignore" class="election-convert-status"/>
-                </ui:VisualElement>
-                <ui:Button name="btn-election-convert" text="CONVERTER (-1% ECO -> +3 FUNDOS / +1% CORR)" picking-mode="Position" class="election-convert-btn"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement picking-mode="Ignore" class="bottom-status-bar">

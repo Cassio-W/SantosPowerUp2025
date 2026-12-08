@@ -808,6 +808,36 @@ namespace Mandato.Infrastructure
             }
         }
 
+        [ContextMenu("Debug/Guerra: Iniciar Nível 1 (Vizinho)")]
+        public void DebugStartWarLevel1() => DebugStartWar(WarLevel.Neighbor);
+
+        [ContextMenu("Debug/Guerra: Iniciar Nível 2 (Dominante)")]
+        public void DebugStartWarLevel2() => DebugStartWar(WarLevel.Dominant);
+
+        [ContextMenu("Debug/Guerra: Iniciar Nível 3 (Dominação Mundial)")]
+        public void DebugStartWarLevel3() => DebugStartWar(WarLevel.WorldDomination);
+
+        public bool DebugStartWar(WarLevel level)
+        {
+            if (stateMachine?.RunState == null) return false;
+
+            if (!WarRules.StartWar(stateMachine.RunState, level, "DEBUG_WAR"))
+            {
+                Debug.LogWarning($"[RunFlowCoordinator] Não foi possível iniciar a guerra ({level}): a partida já terminou ou já houve uma guerra nesta run.");
+                return false;
+            }
+
+            if (bindings?.RetroMonitorPresenter != null)
+            {
+                bindings.RetroMonitorPresenter.SetLogVariantClass("log-alert");
+                bindings.RetroMonitorPresenter.LogMessage($"> [DEFESA] Conflito bélico deflagrado! {stateMachine.RunState.war.level.DisplayName()}");
+            }
+
+            SyncPresenters(applyCameraEffects: true, instantCamera: false);
+            Debug.Log($"[RunFlowCoordinator] Guerra iniciada via Debug: {level}");
+            return true;
+        }
+
         public void StartFlow()
         {
             SyncPresenters(applyCameraEffects: true, instantCamera: true);

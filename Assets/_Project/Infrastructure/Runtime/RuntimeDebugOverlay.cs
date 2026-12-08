@@ -171,6 +171,10 @@ namespace Mandato.Infrastructure
                 stateMachine = MandatoBootstrap.Instance.StateMachine;
                 catalog = MandatoBootstrap.Instance.Catalog;
             }
+            if (flowCoordinator == null)
+            {
+                flowCoordinator = FindFirstObjectByType<RunFlowCoordinator>();
+            }
         }
 
         private void OnGUI()
@@ -287,6 +291,8 @@ namespace Mandato.Infrastructure
                     run.ScheduleEventForMonth("FestaCorporativa", curMonth + 1);
                 }
                 GUILayout.EndHorizontal();
+
+                DrawWarDebugSection(run);
             }
             GUILayout.EndVertical();
 
@@ -399,6 +405,51 @@ namespace Mandato.Infrastructure
 
             // Torna a janela arrastável pela barra de cabeçalho
             GUI.DragWindow(new Rect(0, 0, 10000, 25));
+        }
+
+        private void DrawWarDebugSection(RunState run)
+        {
+            if (run.war != null && run.war.isActive)
+            {
+                GUILayout.Label($"⚔️ <b>Guerra Ativa:</b> <color=#ff4d4d>{run.war.level}</color> | Prog: <b>{run.war.progress}%</b> | Tec: <b>{run.war.technology}</b> | Tropas: <b>{run.war.troops}</b>", valueStyle);
+                return;
+            }
+
+            if (run.war != null && run.war.HasStarted)
+            {
+                GUILayout.Label($"⚔️ <b>Guerra Encerrada:</b> {run.war.outcome}", valueStyle);
+                return;
+            }
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("⚔️ Guerra Nv.1"))
+            {
+                TriggerWarDebug(WarLevel.Neighbor);
+            }
+            if (GUILayout.Button("⚔️ Guerra Nv.2"))
+            {
+                TriggerWarDebug(WarLevel.Dominant);
+            }
+            if (GUILayout.Button("⚔️ Guerra Nv.3"))
+            {
+                TriggerWarDebug(WarLevel.WorldDomination);
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        private void TriggerWarDebug(WarLevel level)
+        {
+            if (flowCoordinator != null)
+            {
+                flowCoordinator.DebugStartWar(level);
+                return;
+            }
+
+            var run = GetCurrentRunState();
+            if (run != null)
+            {
+                WarRules.StartWar(run, level, "DEBUG_WAR");
+            }
         }
 
         private string FormatStat(int val)

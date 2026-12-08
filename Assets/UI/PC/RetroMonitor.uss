@@ -11,7 +11,7 @@
 
     width: 100%;
     height: 100%;
-    background-color: #03070b;
+    background-color: #020904;
     padding: 10px;
     justify-content: space-between;
 }
@@ -19,7 +19,7 @@
 .screen-root {
     width: 100%;
     height: 100%;
-    background-color: #03070b;
+    background-color: #020904;
     padding: 10px;
     justify-content: space-between;
 }
@@ -32,36 +32,57 @@ Label {
 }
 
 /* ========================================================================= */
-/* TOP SYSTEM BAR                                                            */
+/* INTEGRATED OS WINDOW & TOP HEADER BAR                                     */
 /* ========================================================================= */
 
-.top-compact-bar {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #0a1622;
-    height: 38px;
-    min-height: 38px;
-
-    /* Raised Bevel Border */
+.os-window {
+    flex-grow: 1;
+    flex-direction: column;
+    background-color: #041008;
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #3b658d;
-    border-left-color: #3b658d;
-    border-right-color: #102436;
-    border-bottom-color: #102436;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
+    border-radius: 0;
+    overflow: visible;
+}
+
+.os-body {
+    flex-grow: 1;
+    padding: 8px;
+    flex-direction: column;
+    overflow: visible;
+}
+
+.top-compact-bar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: stretch;
+    background-color: #06180c;
+    height: 36px;
+    min-height: 36px;
+
+    border-width: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: #166534;
     border-radius: 0;
 
-    padding: 0 14px;
-    margin-bottom: 8px;
+    padding: 0;
+    margin-bottom: 0;
     flex-shrink: 0;
 }
 
 .system-tag-box {
     flex-direction: row;
     align-items: center;
+    padding: 0 12px;
+    border-right-width: 2px;
+    border-right-color: #166534;
+    flex-shrink: 0;
 }
 
 .system-status-led {
@@ -84,7 +105,7 @@ Label {
 .system-compact-title {
     font-size: 22px;
     -unity-font-style: bold;
-    color: #38bdf8;
+    color: #bbf7d0;
     letter-spacing: 1px;
 }
 
@@ -92,11 +113,19 @@ Label {
 .system-top-right-box {
     flex-direction: row;
     align-items: center;
+    justify-content: flex-start;
+    width: 152px;
+    min-width: 152px;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 0 12px;
+    border-left-width: 2px;
+    border-left-color: #166534;
 }
 
 .date-compact-chip {
     font-size: 19px;
-    color: #99f6e4;
+    color: #4ade80;
     -unity-font-style: bold;
     letter-spacing: 1px;
 }
@@ -137,9 +166,16 @@ Label {
     width: 48.8%;
     height: 100%;
     position: relative;
-    background-color: #09131c;
+    background-color: #05140a;
 
-    border-width: 2px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
     border-radius: 0;
     overflow: hidden;
     justify-content: flex-end; /* Preenchimento cresce de baixo para cima */
@@ -155,27 +191,27 @@ Label {
 }
 
 .fill-nature-bg {
-    background-color: rgba(34, 197, 94, 0.42);
+    background-color: rgba(34, 197, 94, 0.28);
     border-top-width: 4px;
-    border-top-color: #4ade80;
+    border-top-color: #22c55e;
 }
 
 .fill-economy-bg {
-    background-color: rgba(234, 179, 8, 0.42);
+    background-color: rgba(34, 197, 94, 0.28);
     border-top-width: 4px;
-    border-top-color: #facc15;
+    border-top-color: #22c55e;
 }
 
 .fill-relations-bg {
-    background-color: rgba(56, 189, 248, 0.42);
+    background-color: rgba(34, 197, 94, 0.28);
     border-top-width: 4px;
-    border-top-color: #7dd3fc;
+    border-top-color: #22c55e;
 }
 
 .fill-people-bg {
-    background-color: rgba(244, 114, 182, 0.42);
+    background-color: rgba(34, 197, 94, 0.28);
     border-top-width: 4px;
-    border-top-color: #f472b6;
+    border-top-color: #22c55e;
 }
 
 /* Conteúdo sobreposto (Ícone + Porcentagem Lado a Lado) */
@@ -189,88 +225,71 @@ Label {
 }
 
 .giant-icon {
-    width: 120px;
-    height: 120px;
+    width: 112px;
+    height: 112px;
     -unity-background-scale-mode: scale-to-fit;
-    -unity-background-image-tint-color: #ffffff;
+    -unity-background-image-tint-color: #4ade80;
 }
 
 .giant-value {
     font-size: 50px;
-    color: #ffffff;
-    background-color: #03080e;
+    color: #22c55e;
+    background-color: #020804;
 
     /* Sunken LCD Readout Bevel */
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #102436;
-    border-left-color: #102436;
-    border-right-color: #2f567c;
-    border-bottom-color: #2f567c;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
     border-radius: 0;
 
-    padding: 8px 22px;
+    padding: 3px 10px;
     letter-spacing: 2px;
     -unity-font-style: bold;
 }
 
-/* Cores específicas de bordas e valores por setor */
 .card-nature {
-    border-top-color: #4ade80;
-    border-left-color: #4ade80;
-    border-right-color: #166534;
-    border-bottom-color: #166534;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
 }
 .card-nature .giant-value {
-    color: #4ade80;
-    border-top-color: #14532d;
-    border-left-color: #14532d;
-    border-right-color: #4ade80;
-    border-bottom-color: #4ade80;
+    color: #22c55e;
 }
 
 .card-economy {
-    border-top-color: #facc15;
-    border-left-color: #facc15;
-    border-right-color: #854d0e;
-    border-bottom-color: #854d0e;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
 }
 .card-economy .giant-value {
-    color: #facc15;
-    border-top-color: #713f12;
-    border-left-color: #713f12;
-    border-right-color: #facc15;
-    border-bottom-color: #facc15;
+    color: #22c55e;
 }
 
 .card-relations {
-    border-top-color: #7dd3fc;
-    border-left-color: #7dd3fc;
-    border-right-color: #0369a1;
-    border-bottom-color: #0369a1;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
 }
 .card-relations .giant-value {
-    color: #7dd3fc;
-    border-top-color: #075985;
-    border-left-color: #075985;
-    border-right-color: #7dd3fc;
-    border-bottom-color: #7dd3fc;
+    color: #22c55e;
 }
 
 .card-people {
-    border-top-color: #f472b6;
-    border-left-color: #f472b6;
-    border-right-color: #9d174d;
-    border-bottom-color: #9d174d;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
 }
 .card-people .giant-value {
-    color: #f472b6;
-    border-top-color: #831843;
-    border-left-color: #831843;
-    border-right-color: #f472b6;
-    border-bottom-color: #f472b6;
+    color: #22c55e;
 }
 
 /* ============================================================
@@ -280,16 +299,16 @@ Label {
     width: 21.5%;
     height: 100%;
     position: relative;
-    background-color: #1a0609;
+    background-color: #05140a;
 
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #ff3344;
-    border-left-color: #ff3344;
-    border-right-color: #881337;
-    border-bottom-color: #881337;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
     border-radius: 0;
 
     overflow: hidden;
@@ -302,9 +321,9 @@ Label {
     bottom: 0;
     left: 0;
     right: 0;
-    background-color: rgba(220, 38, 38, 0.65);
+    background-color: rgba(34, 197, 94, 0.28);
     border-top-width: 5px;
-    border-top-color: #ff2244;
+    border-top-color: #22c55e;
 }
 
 .corruption-foreground {
@@ -317,21 +336,21 @@ Label {
 
 .giant-corruption-value {
     font-size: 46px;
-    color: #ff3344;
-    background-color: #0a0204;
+    color: #22c55e;
+    background-color: #020804;
 
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #881337;
-    border-left-color: #881337;
-    border-right-color: #ff4d5e;
-    border-bottom-color: #ff4d5e;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
     border-radius: 0;
 
-    padding: 6px 18px;
-    margin-top: 4px;
+    padding: 3px 10px;
+    margin-top: 0;
     letter-spacing: 2px;
     -unity-font-style: bold;
 }
@@ -347,7 +366,33 @@ Label {
     width: 95px;
     height: 95px;
     -unity-background-scale-mode: scale-to-fit;
-    -unity-background-image-tint-color: #ffffff;
+    -unity-background-image-tint-color: #4ade80;
+}
+
+.gov-hover-tag {
+    display: none;
+    position: absolute;
+    left: 5px;
+    bottom: 5px;
+    background-color: #041008;
+    border-top-width: 1px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
+    border-radius: 0;
+    padding: 1px 5px;
+}
+
+.gov-hover-tag-label {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #bbf7d0;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
 }
 
 /* ============================================================
@@ -357,18 +402,10 @@ Label {
     position: absolute;
     top: 6px;
     right: 6px;
-    width: 46px;
-    height: 46px;
-    background-color: #060b12;
-
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: #3b5670;
-    border-left-color: #3b5670;
-    border-right-color: #102436;
-    border-bottom-color: #102436;
+    width: 32px;
+    height: 32px;
+    background-color: transparent;
+    border-width: 0;
     border-radius: 0;
 
     -unity-background-scale-mode: scale-to-fit;
@@ -379,28 +416,24 @@ Label {
 .war-attr-arrow.arrow-up {
     background-image: url('project://database/Assets/Sprites/retro-arrow-up.png?fileID=21300000&guid=b8f41e0a293845a7b6c5d1e2f3a4b5c6&type=3#retro-arrow-up');
     -unity-background-image-tint-color: #22c55e;
-    border-color: #22c55e;
 }
 
 .attr-arrow.arrow-down,
 .war-attr-arrow.arrow-down {
     background-image: url('project://database/Assets/Sprites/retro-arrow-down.png?fileID=21300000&guid=c9a52f1b304956b8c7d6e2f3a4b5c6d7&type=3#retro-arrow-down');
-    -unity-background-image-tint-color: #ef4444;
-    border-color: #ef4444;
+    -unity-background-image-tint-color: #16a34a;
 }
 
 .attr-arrow.arrow-up-bad,
 .war-attr-arrow.arrow-up-bad {
     background-image: url('project://database/Assets/Sprites/retro-arrow-up.png?fileID=21300000&guid=b8f41e0a293845a7b6c5d1e2f3a4b5c6&type=3#retro-arrow-up');
-    -unity-background-image-tint-color: #ef4444;
-    border-color: #ef4444;
+    -unity-background-image-tint-color: #16a34a;
 }
 
 .attr-arrow.arrow-down-good,
 .war-attr-arrow.arrow-down-good {
     background-image: url('project://database/Assets/Sprites/retro-arrow-down.png?fileID=21300000&guid=c9a52f1b304956b8c7d6e2f3a4b5c6d7&type=3#retro-arrow-down');
     -unity-background-image-tint-color: #22c55e;
-    border-color: #22c55e;
 }
 
 /* ============================================================
@@ -415,33 +448,33 @@ Label {
 }
 
 .ghost-nature {
-    background-color: rgba(34, 197, 94, 0.22);
+    background-color: rgba(34, 197, 94, 0.20);
     border-top-width: 3px;
-    border-top-color: rgba(74, 222, 128, 0.65);
+    border-top-color: rgba(34, 197, 94, 0.65);
 }
 
 .ghost-economy {
-    background-color: rgba(234, 179, 8, 0.22);
+    background-color: rgba(34, 197, 94, 0.20);
     border-top-width: 3px;
-    border-top-color: rgba(250, 204, 21, 0.65);
+    border-top-color: rgba(34, 197, 94, 0.65);
 }
 
 .ghost-relations {
-    background-color: rgba(56, 189, 248, 0.22);
+    background-color: rgba(34, 197, 94, 0.20);
     border-top-width: 3px;
-    border-top-color: rgba(125, 211, 252, 0.65);
+    border-top-color: rgba(34, 197, 94, 0.65);
 }
 
 .ghost-people {
-    background-color: rgba(244, 114, 182, 0.22);
+    background-color: rgba(34, 197, 94, 0.20);
     border-top-width: 3px;
-    border-top-color: rgba(244, 114, 182, 0.65);
+    border-top-color: rgba(34, 197, 94, 0.65);
 }
 
 .ghost-corruption {
-    background-color: rgba(220, 38, 38, 0.22);
+    background-color: rgba(34, 197, 94, 0.20);
     border-top-width: 3px;
-    border-top-color: rgba(255, 34, 68, 0.65);
+    border-top-color: rgba(34, 197, 94, 0.65);
 }
 
 /* ============================================================
@@ -453,9 +486,9 @@ Label {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(15, 2, 4, 0.9);
+    background-color: rgba(2, 11, 5, 0.92);
     border-width: 2px;
-    border-color: #ef4444;
+    border-color: #16a34a;
     border-radius: 0;
     justify-content: center;
     align-items: center;
@@ -463,7 +496,7 @@ Label {
 
 .dead-x-label {
     font-size: 68px;
-    color: #ef4444;
+    color: #16a34a;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
@@ -475,7 +508,7 @@ Label {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    background-color: #08121a;
+    background-color: #041008;
     height: 28px;
     min-height: 28px;
 
@@ -484,10 +517,10 @@ Label {
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #102436;
-    border-left-color: #102436;
-    border-right-color: #2f567c;
-    border-bottom-color: #2f567c;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
     border-radius: 0;
 
     padding: 0 12px;
@@ -510,21 +543,21 @@ Label {
 }
 
 .dynamic-log-label.log-dispatch {
-    color: #38bdf8;
+    color: #86efac;
 }
 
 .dynamic-log-label.log-warning {
-    color: #facc15;
+    color: #86efac;
 }
 
 .dynamic-log-label.log-alert {
-    color: #ef4444;
+    color: #4ade80;
 }
 
 .system-version-label {
     font-size: 15px;
     -unity-font-style: bold;
-    color: #94a3b8;
+    color: #16a34a;
     letter-spacing: 0.5px;
     margin-left: 12px;
 }
@@ -533,19 +566,19 @@ Label {
    ESTADOS AUXILIARES & SHAKE
    ============================================================ */
 .card-dead {
-    border-color: #5a0000;
+    border-color: #092914;
 }
 
 .card-dead .card-bg-fill {
-    background-color: rgba(100, 0, 0, 0.55);
+    background-color: rgba(20, 83, 45, 0.55);
 }
 
 .card-full {
-    border-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(187, 247, 208, 0.85);
 }
 
 .card-full-glow {
-    border-color: rgba(255, 255, 255, 0.35);
+    border-color: rgba(187, 247, 208, 0.35);
 }
 
 .hidden {
@@ -561,101 +594,31 @@ Label {
 /* ============================================================
    FEEDBACK DE HOVER 3D (WorldSpaceUIInteraction)
    ============================================================ */
-.giant-card.hovered {
-    border-top-color: #ffffff;
-    border-left-color: #ffffff;
-    border-right-color: #386087;
-    border-bottom-color: #386087;
-    background-color: #0f1e2c;
-}
-
-.giant-card.hovered .giant-value {
-    background-color: #050f18;
-    border-top-color: #102436;
-    border-left-color: #102436;
-    border-right-color: #ffffff;
-    border-bottom-color: #ffffff;
-}
-
-/* Hover específico para cada setor com 4 bordas nítidas */
-.card-nature.hovered {
-    border-top-color: #86efac;
-    border-left-color: #86efac;
-    border-right-color: #15803d;
-    border-bottom-color: #15803d;
-    background-color: #0a1f13;
-}
-.card-nature.hovered .giant-value {
-    background-color: #04120a;
-    border-top-color: #166534;
-    border-left-color: #166534;
-    border-right-color: #86efac;
-    border-bottom-color: #86efac;
-}
-
-.card-economy.hovered {
-    border-top-color: #fef08a;
-    border-left-color: #fef08a;
-    border-right-color: #a16207;
-    border-bottom-color: #a16207;
-    background-color: #211603;
-}
-.card-economy.hovered .giant-value {
-    background-color: #120c02;
-    border-top-color: #854d0e;
-    border-left-color: #854d0e;
-    border-right-color: #fef08a;
-    border-bottom-color: #fef08a;
-}
-
-.card-relations.hovered {
-    border-top-color: #bae6fd;
-    border-left-color: #bae6fd;
-    border-right-color: #0284c7;
-    border-bottom-color: #0284c7;
-    background-color: #061826;
-}
-.card-relations.hovered .giant-value {
-    background-color: #030d17;
-    border-top-color: #0369a1;
-    border-left-color: #0369a1;
-    border-right-color: #bae6fd;
-    border-bottom-color: #bae6fd;
-}
-
-.card-people.hovered {
-    border-top-color: #fbcfe8;
-    border-left-color: #fbcfe8;
-    border-right-color: #be185d;
-    border-bottom-color: #be185d;
-    background-color: #240716;
-}
-.card-people.hovered .giant-value {
-    background-color: #12030c;
-    border-top-color: #9d174d;
-    border-left-color: #9d174d;
-    border-right-color: #fbcfe8;
-    border-bottom-color: #fbcfe8;
-}
-
+.giant-card.hovered,
 .giant-corruption-pillar.hovered {
-    border-top-color: #fda4af;
-    border-left-color: #fda4af;
-    border-right-color: #9f1239;
-    border-bottom-color: #9f1239;
-    background-color: #2b080c;
+    border-top-color: #bbf7d0;
+    border-left-color: #bbf7d0;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
+    background-color: #092914;
 }
 
+.giant-card.hovered .giant-value,
 .giant-corruption-pillar.hovered .giant-corruption-value {
-    background-color: #120306;
-    border-top-color: #881337;
-    border-left-color: #881337;
-    border-right-color: #fda4af;
-    border-bottom-color: #fda4af;
+    background-color: #020804;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #bbf7d0;
+    border-bottom-color: #bbf7d0;
+}
+
+.giant-card.hovered .gov-hover-tag,
+.giant-corruption-pillar.hovered .gov-hover-tag {
+    display: flex;
 }
 
 /* ============================================================
-   TABS DE NAVEGAÇÃO NO TOPO (GOVERNO / GUERRA)
+   TABS INTEGRATED INTO TOP HEADER BAR
    ============================================================ */
 Button {
     -unity-font: url('project://database/Assets/VT323-Regular.ttf?fileID=12800000&guid=67f3d5d09c281554b8893d9ec2c141a2&type=3#VT323-Regular');
@@ -664,58 +627,130 @@ Button {
 
 .pc-tabs-container {
     flex-direction: row;
-    align-items: center;
+    flex-grow: 1;
+    align-items: stretch;
     justify-content: center;
+    margin: 0;
 }
 
 .pc-tab-btn {
     flex-grow: 1;
-    height: 30px;
-    background-color: #163047;
-    color: #93c5fd;
+    flex-basis: 0;
+    background-color: transparent;
+    color: #22c55e;
 
+    border-width: 0;
     border-top-width: 2px;
-    border-left-width: 2px;
+    border-top-color: transparent;
     border-right-width: 2px;
-    border-bottom-width: 0;
-    border-top-color: #3b82f6;
-    border-left-color: #3b82f6;
-    border-right-color: #0c1a24;
-    border-bottom-color: #0c1a24;
+    border-right-color: #14532d;
     border-radius: 0;
 
     font-size: 17px;
     -unity-font-style: bold;
     letter-spacing: 0.5px;
     -unity-text-align: middle-center;
-    padding: 0 4px;
+    padding: 0 6px;
     margin: 0;
 }
 
+.pc-tab-btn.hovered {
+    background-color: #0b2916;
+    color: #bbf7d0;
+}
+
 .pc-tab-btn.active-tab {
-    background-color: #0c2538;
-    color: #38bdf8;
-    border-top-color: #38bdf8;
-    border-left-color: #38bdf8;
-    border-right-color: #075985;
-    border-bottom-color: #075985;
+    background-color: #86efac;
+    color: #020b05;
+    border-top-color: #bbf7d0;
+    margin-bottom: -2px;
+    padding-bottom: 2px;
 }
 
 .pc-tab-war.active-tab {
-    background-color: #31090e;
-    color: #ff4d5e;
-    border-top-color: #ff3344;
-    border-left-color: #ff3344;
-    border-right-color: #7f1d1d;
-    border-bottom-color: #7f1d1d;
+    background-color: #86efac;
+    color: #020b05;
+    border-top-color: #bbf7d0;
+    margin-bottom: -2px;
+    padding-bottom: 2px;
 }
 
-.pc-tab-btn.hovered {
-    color: #ffffff;
-    border-top-color: #ffffff;
-    border-left-color: #ffffff;
-    border-right-color: #38bdf8;
-    border-bottom-color: #38bdf8;
+/* ============================================================
+   CABECALHO DE SECAO COMPARTILHADO + INFO TOOLTIP [i]
+   ============================================================ */
+.section-meta-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.section-meta-left {
+    flex-direction: row;
+    align-items: center;
+}
+
+.section-meta-label {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #22c55e;
+    letter-spacing: 1px;
+}
+
+.info-btn {
+    width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    padding: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    background-color: #0b2916;
+    color: #4ade80;
+    border-top-width: 1px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
+    border-radius: 0;
+}
+
+.info-btn.hovered {
+    background-color: #14532d;
+    color: #bbf7d0;
+    border-top-color: #bbf7d0;
+    border-left-color: #bbf7d0;
+    border-right-color: #bbf7d0;
+    border-bottom-color: #bbf7d0;
+}
+
+.info-tooltip {
+    position: absolute;
+    top: 30px;
+    left: 12px;
+    width: 390px;
+    background-color: #041008;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
+    border-radius: 0;
+    padding: 8px 10px;
+}
+
+.info-tooltip-text {
+    font-size: 16px;
+    color: #4ade80;
+    white-space: normal;
 }
 
 /* ============================================================
@@ -731,11 +766,11 @@ Button {
 /* ---------- BARRA GERAL ---------- */
 .war-general-panel {
     width: 100%;
-    height: 96px;
-    min-height: 96px;
-    max-height: 96px;
-    background-color: #081119;
-    padding: 4px 12px;
+    height: 112px;
+    min-height: 112px;
+    max-height: 112px;
+    background-color: #05140a;
+    padding: 6px 12px;
     margin-bottom: 8px;
     flex-shrink: 0;
     justify-content: space-between;
@@ -744,10 +779,10 @@ Button {
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #386087;
-    border-left-color: #386087;
-    border-right-color: #102436;
-    border-bottom-color: #102436;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
     border-radius: 0;
 }
 
@@ -756,8 +791,8 @@ Button {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    height: 42px;
-    padding: 0 8px;
+    height: 40px;
+    padding: 0 4px;
 }
 
 .war-side-box {
@@ -774,23 +809,22 @@ Button {
 }
 
 .war-side-label {
-    font-size: 20px;
+    font-size: 19px;
     -unity-font-style: bold;
     letter-spacing: 1px;
+    color: #4ade80;
 }
 
 .war-label-player {
-    color: #4ade80;
     margin-right: 10px;
 }
 
 .war-label-enemy {
-    color: #f87171;
     margin-left: 10px;
 }
 
 .war-giant-percent {
-    font-size: 38px;
+    font-size: 36px;
     -unity-font-style: bold;
     letter-spacing: 1px;
 }
@@ -800,7 +834,7 @@ Button {
 }
 
 .war-percent-enemy {
-    color: #ef4444;
+    color: #16a34a;
 }
 
 .war-center-status-box {
@@ -810,52 +844,53 @@ Button {
 }
 
 .war-vs-badge {
-    font-size: 20px;
+    font-size: 18px;
     -unity-font-style: bold;
-    color: #facc15;
-    background-color: #1e1b4b;
+    color: #86efac;
+    background-color: #0b2916;
     padding: 2px 8px;
     border-width: 1px;
-    border-color: #4338ca;
+    border-color: #22c55e;
+    border-radius: 0;
 }
 
 .war-surrender-pc-btn {
     height: 24px;
-    background-color: #991b1b;
-    color: #ffffff;
-    border-top-color: #f87171;
-    border-left-color: #f87171;
-    border-right-color: #450a0a;
-    border-bottom-color: #450a0a;
+    background-color: #14532d;
+    color: #bbf7d0;
+    border-top-color: #4ade80;
+    border-left-color: #4ade80;
+    border-right-color: #041008;
+    border-bottom-color: #041008;
     font-size: 14px;
     -unity-font-style: bold;
     padding: 0 8px;
-    margin-top: 4px;
+    margin-left: 8px;
 }
 
 .war-surrender-pc-btn.hovered {
-    background-color: #5c101b;
-    color: #ffffff;
-    border-top-color: #ffffff;
-    border-left-color: #ffffff;
-    border-right-color: #ff4d5e;
-    border-bottom-color: #ff4d5e;
+    background-color: #092914;
+    color: #bbf7d0;
+    border-top-color: #bbf7d0;
+    border-left-color: #bbf7d0;
+    border-right-color: #4ade80;
+    border-bottom-color: #4ade80;
 }
 
 .war-pc-bar-track {
     flex-direction: row;
     width: 100%;
-    height: 32px;
-    background-color: #020508;
+    height: 26px;
+    background-color: #020804;
 
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #102436;
-    border-left-color: #102436;
-    border-right-color: #2f567c;
-    border-bottom-color: #2f567c;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
     border-radius: 0;
 }
 
@@ -870,7 +905,7 @@ Button {
     width: 6px;
     height: 100%;
     flex-shrink: 0;
-    background-color: #ffffff;
+    background-color: #bbf7d0;
 }
 
 .war-pc-enemy-fill {
@@ -878,7 +913,7 @@ Button {
     width: 50%;
     flex-grow: 1;
     flex-shrink: 1;
-    background-color: #dc2626;
+    background-color: #14532d;
 }
 
 /* ---------- AREA INFERIOR ---------- */
@@ -889,12 +924,31 @@ Button {
     overflow: visible;
 }
 
-.war-attributes-column {
+.war-attributes-panel {
     flex-direction: column;
     flex-grow: 1;
-    justify-content: space-between;
-    margin-bottom: -8px;
+    justify-content: space-around;
+    background-color: #05140a;
+    padding: 6px 12px;
     overflow: visible;
+
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
+    border-radius: 0;
+}
+
+.war-row-divider {
+    height: 1px;
+    width: 100%;
+    background-color: #14532d;
+    margin: 4px 0;
+    flex-shrink: 0;
 }
 
 .war-attr-row {
@@ -902,27 +956,26 @@ Button {
     align-items: center;
     flex-grow: 1;
     flex-basis: 0;
-    margin-bottom: 8px;
     overflow: visible;
 }
 
-/* Icone ao lado esquerdo da barra (placeholder: icones de Economia e Povo) */
 .war-attr-icon {
-    width: 60px;
-    height: 60px;
+    width: 48px;
+    height: 48px;
     flex-shrink: 0;
     margin-right: 12px;
-    background-color: #060d14;
+    background-color: #020804;
     -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: #4ade80;
 
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #102436;
-    border-left-color: #102436;
-    border-right-color: #2f567c;
-    border-bottom-color: #2f567c;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
     border-radius: 0;
 }
 
@@ -934,33 +987,41 @@ Button {
     background-image: url('project://database/Assets/Sprites/peopleSlider.png?fileID=1537655665&guid=f498b99f7dc683646b439a837578e287&type=3#peopleSlider');
 }
 
-/* Barra fina horizontal de 4 niveis: critico (vermelho), baixo (laranja), medio (amarelo), alto (verde) */
+/* Barra continua horizontal com 4 divisoes de nivel */
 .war-level-bar {
+    position: relative;
     flex-direction: row;
     flex-grow: 1;
-    height: 40px;
+    height: 34px;
+    margin-right: 10px;
+    background-color: #020804;
+
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
+    border-radius: 0;
 }
 
 .war-level-seg {
     flex-grow: 1;
     flex-basis: 0;
     height: 100%;
-    margin-right: 5px;
-    background-color: #050d17;
-
-    border-top-width: 2px;
-    border-left-width: 2px;
+    margin-right: 0;
+    background-color: transparent;
+    border-width: 0;
     border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: #102436;
-    border-left-color: #102436;
-    border-right-color: #2f567c;
-    border-bottom-color: #2f567c;
+    border-right-color: #166534;
     border-radius: 0;
+    position: relative;
 }
 
 .war-level-seg.war-seg-4 {
-    margin-right: 0;
+    border-right-width: 0;
 }
 
 .war-level-seg-fill {
@@ -968,107 +1029,112 @@ Button {
     width: 0%;
 }
 
-.war-fill-1 { background-color: #ef4444; }
-.war-fill-2 { background-color: #f97316; }
-.war-fill-3 { background-color: #facc15; }
-.war-fill-4 { background-color: #22c55e; }
+.war-level-seg-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+}
 
-/* Seta de variacao (aparece entre a barra e o botao) */
+.war-fill-1 { background-color: #15803d; }
+.war-fill-2 { background-color: #22c55e; }
+.war-fill-3 { background-color: #4ade80; }
+.war-fill-4 { background-color: #bbf7d0; }
+
+/* Seta de variacao (canto direito interno da barra, sem caixa) */
 .war-attr-arrow {
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    margin: 0 8px;
-    background-color: #060b12;
-
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: #386087;
-    border-left-color: #386087;
-    border-right-color: #102436;
-    border-bottom-color: #102436;
+    position: absolute;
+    right: 4px;
+    top: 3px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    background-color: transparent;
+    border-width: 0;
     border-radius: 0;
 
     -unity-background-scale-mode: scale-to-fit;
     opacity: 0;
 }
 
-/* ---------- BOTAO DE INVESTIR (+) ---------- */
+/* ---------- BOTAO DE INVESTIR (+) EM AZUL ---------- */
 .war-btn-slot {
-    width: 60px;
-    height: 60px;
+    width: 52px;
+    height: 52px;
     flex-shrink: 0;
     overflow: visible;
 }
 
 .war-invest-plus-btn {
-    width: 60px;
-    height: 60px;
-    font-size: 36px;
+    width: 52px;
+    height: 52px;
+    font-size: 32px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    background-color: #0d2b1d;
-    color: #4ade80;
+    background-color: #062110;
+    color: #86efac;
     padding: 0;
     margin: 0;
 
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
+    border-top-width: 3px;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
     border-top-color: #4ade80;
     border-left-color: #4ade80;
-    border-right-color: #166534;
-    border-bottom-color: #166534;
+    border-right-color: #14532d;
+    border-bottom-color: #14532d;
     border-radius: 0;
 }
 
 .war-invest-plus-btn.hovered {
-    background-color: #194d34;
-    color: #ffffff;
-    border-top-color: #ffffff;
-    border-left-color: #ffffff;
+    background-color: #86efac;
+    color: #020b05;
+    border-top-color: #bbf7d0;
+    border-left-color: #bbf7d0;
     border-right-color: #22c55e;
     border-bottom-color: #22c55e;
 }
 
 .war-invest-plus-btn.btn-disabled {
-    background-color: #070d12;
-    color: #475569;
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: #334a61;
-    border-left-color: #334a61;
-    border-right-color: #132230;
-    border-bottom-color: #132230;
+    background-color: #020804;
+    color: #22c55e;
+    border-top-width: 3px;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-top-color: #166534;
+    border-left-color: #166534;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
 }
 
-/* ---------- TOOLTIP DISCRETO SOBRE O BOTAO (ICONE + BARRA + %) ---------- */
+/* ---------- TOOLTIP VISUAL SOBRE O BOTAO (ICONE + BARRA PISCANTE + DELTA) ---------- */
 .war-invest-tooltip {
     position: absolute;
     bottom: 100%;
     right: 0;
-    margin-bottom: 4px;
-    width: 150px;
-    height: 30px;
-    flex-direction: row;
-    align-items: center;
-    padding: 2px 5px;
-    background-color: #060d14;
-    border-width: 2px;
+    margin-bottom: 6px;
+    width: 190px;
+    flex-direction: column;
+    padding: 6px 8px;
+    background-color: #041008;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
     border-radius: 0;
 }
 
-.tooltip-economy {
-    border-color: #eab308;
-}
-
-.tooltip-people {
-    border-color: #f472b6;
+.tooltip-bar-row {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
 }
 
 .tooltip-mini-icon {
@@ -1076,6 +1142,7 @@ Button {
     height: 20px;
     flex-shrink: 0;
     -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: #4ade80;
 }
 
 .tooltip-icon-economy {
@@ -1088,17 +1155,19 @@ Button {
 
 .tooltip-mini-track {
     flex-grow: 1;
-    height: 10px;
-    margin: 0 5px;
-    background-color: #020508;
+    height: 12px;
+    margin: 0 6px;
+    position: relative;
+    overflow: hidden;
+    background-color: #020904;
     border-top-width: 1px;
     border-left-width: 1px;
     border-right-width: 1px;
     border-bottom-width: 1px;
-    border-top-color: #0d2238;
-    border-left-color: #0d2238;
-    border-right-color: #2b5278;
-    border-bottom-color: #2b5278;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
 }
 
 .tooltip-mini-fill {
@@ -1106,225 +1175,251 @@ Button {
     width: 50%;
 }
 
+.tooltip-loss-preview {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: #86efac;
+}
+
 .tooltip-economy .tooltip-mini-fill {
-    background-color: #facc15;
+    background-color: #22c55e;
 }
 
 .tooltip-people .tooltip-mini-fill {
-    background-color: #f472b6;
+    background-color: #22c55e;
 }
 
 .tooltip-mini-value {
-    font-size: 17px;
+    font-size: 16px;
     -unity-font-style: bold;
-    color: #ffffff;
+    color: #86efac;
 }
 
-/* ---------- BARRA DE INVESTIMENTOS DISPONIVEIS (VERTICAL, DISCRETA) ---------- */
+.tooltip-delta-negative {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #4ade80;
+    -unity-text-align: middle-right;
+    margin-top: 2px;
+}
+
+/* ---------- BARRA DE INVESTIMENTOS DISPONIVEIS (VERTICAL, AZUL) ---------- */
 .war-invest-column {
-    width: 120px;
+    width: 108px;
     flex-shrink: 0;
-    margin-left: 14px;
+    margin-left: 10px;
+    padding: 6px 8px;
     flex-direction: column;
     align-items: center;
+    background-color: #05140a;
+
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
+    border-radius: 0;
 }
 
 .war-invest-label {
     font-size: 14px;
     -unity-font-style: bold;
-    color: #cbd5e1;
+    color: #22c55e;
     letter-spacing: 0.5px;
+    margin-bottom: 4px;
 }
 
 .war-invest-bar {
-    flex-direction: column-reverse;
+    position: relative;
+    overflow: hidden;
     flex-grow: 1;
-    width: 78px;
-    margin-top: -3px;
-}
-
-.war-invest-seg {
-    flex-grow: 1;
-    flex-basis: 0;
     width: 100%;
-    margin-top: 4px;
-    background-color: #051321;
+    background-color: #020804;
 
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #0d2238;
-    border-left-color: #0d2238;
-    border-right-color: #29547d;
-    border-bottom-color: #29547d;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
     border-radius: 0;
 }
 
-.war-invest-seg-fill {
+.war-invest-fill {
     width: 100%;
-    height: 0%;
+    height: 100%;
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    background-color: #0284c7;
+    background-color: #16a34a;
     border-top-width: 3px;
-    border-top-color: #38bdf8;
+    border-top-color: #4ade80;
+}
+
+.war-invest-preview {
+    width: 100%;
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: #86efac;
+    border-top-width: 2px;
+    border-top-color: #bbf7d0;
+}
+
+.war-invest-dividers {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+}
+
+.war-invest-divider-slot {
+    flex-grow: 1;
+    flex-basis: 0;
+    width: 100%;
+    border-top-width: 2px;
+    border-top-color: #166534;
+}
+
+.war-invest-divider-slot-top {
+    border-top-width: 0;
+}
+
+.war-invest-counter {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #4ade80;
+    margin-top: 4px;
 }
 
 /* ============================================================
-   ABA CAMPANHA ELEITORAL 2029 (ESTILO INSTITUCIONAL RETRO)
+   ABA CAMPANHA ELEITORAL 2029 (ESTILO UNIFICADO SISGOV)
    Regra World-Space: ZERO :hover nativo; apenas .hovered
    Regra Tech UI: border-radius: 0, sem transition, bordas bevel
    ============================================================ */
-.pc-tab-election {
-    border-top-color: #facc15;
-    border-left-color: #facc15;
-    border-right-color: #854d0e;
-    border-bottom-color: #854d0e;
-    color: #fde047;
-    background-color: #1c1705;
-}
-
 .pc-tab-election.active-tab {
-    background-color: #3b2f06;
-    color: #ffffff;
-    border-top-color: #fef08a;
-    border-left-color: #fef08a;
-    border-right-color: #713f12;
-    border-bottom-color: #713f12;
-}
-
-.pc-tab-election.hovered {
-    background-color: #4d3d08;
-    color: #ffffff;
+    background-color: #86efac;
+    color: #020b05;
+    border-top-color: #bbf7d0;
+    margin-bottom: -2px;
+    padding-bottom: 2px;
 }
 
 .election-workspace {
-    flex-grow: 1;
-    width: 100%;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 4px 6px;
-    overflow: hidden;
+    flex-grow: 1;
+    justify-content: flex-start;
+    overflow: visible;
 }
 
-.election-panel {
+.election-hero-panel {
     width: 100%;
+    height: 112px;
+    min-height: 112px;
+    max-height: 112px;
+    background-color: #05140a;
+    padding: 6px 12px;
+    margin-bottom: 8px;
     flex-shrink: 0;
-    background-color: #06101c;
+    justify-content: space-between;
+    overflow: visible;
+
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #386087;
-    border-left-color: #386087;
-    border-right-color: #0e1e2e;
-    border-bottom-color: #0e1e2e;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
     border-radius: 0;
-    padding: 8px 12px;
-    margin-bottom: 6px;
 }
 
-.election-header-row {
+.election-hero-row {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    flex-shrink: 0;
-    margin-bottom: 6px;
+    width: 100%;
+    height: 40px;
+    padding: 0 4px;
 }
 
-.election-section-title {
-    font-size: 20px;
-    -unity-font-style: bold;
-    color: #e2e8f0;
-    letter-spacing: 1px;
-    flex-shrink: 0;
-}
-
-.election-status-chip {
-    font-size: 16px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    color: #fef08a;
-    background-color: #1c1705;
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: #713f12;
-    border-left-color: #713f12;
-    border-right-color: #facc15;
-    border-bottom-color: #facc15;
-    border-radius: 0;
-    padding: 5px 12px 7px 12px;
-    flex-shrink: 0;
-}
-
-.election-rival-row {
+.election-side-box {
     flex-direction: row;
     align-items: center;
-    flex-shrink: 0;
 }
 
-.election-meta-label {
-    font-size: 16px;
-    color: #94a3b8;
-    margin-right: 8px;
-    flex-shrink: 0;
+.election-side-player {
+    justify-content: flex-start;
 }
 
-.election-rival-value {
-    font-size: 18px;
+.election-side-rival {
+    justify-content: flex-end;
+}
+
+.election-side-label {
+    font-size: 19px;
     -unity-font-style: bold;
-    color: #38bdf8;
-    flex-shrink: 1;
-}
-
-.election-score-readout {
-    font-size: 26px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    color: #fde047;
-    background-color: #02060c;
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: #0d2238;
-    border-left-color: #0d2238;
-    border-right-color: #386087;
-    border-bottom-color: #386087;
-    border-radius: 0;
-    padding: 5px 14px 7px 14px;
     letter-spacing: 1px;
-    flex-shrink: 0;
+    color: #4ade80;
+}
+
+.election-label-player {
+    margin-right: 10px;
+}
+
+.election-label-rival {
+    margin-left: 10px;
+}
+
+.election-giant-score {
+    font-size: 36px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+.election-score-player {
+    color: #4ade80;
+}
+
+.election-score-rival {
+    color: #16a34a;
 }
 
 .election-score-track {
     width: 100%;
-    height: 22px;
+    height: 26px;
     flex-shrink: 0;
-    background-color: #02060c;
+    position: relative;
+    overflow: hidden;
+    background-color: #020804;
+
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #0d2238;
-    border-left-color: #0d2238;
-    border-right-color: #386087;
-    border-bottom-color: #386087;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
     border-radius: 0;
-    margin-bottom: 8px;
 }
 
 .election-score-fill {
     height: 100%;
     width: 0%;
-    background-color: #eab308;
+    background-color: #4ade80;
     border-right-width: 3px;
-    border-right-color: #fef08a;
+    border-right-color: #bbf7d0;
 }
 
 .election-score-fill.score-winning {
@@ -1332,69 +1427,84 @@ Button {
     border-right-color: #86efac;
 }
 
-.election-breakdown-row {
-    flex-direction: row;
-    justify-content: space-between;
-    flex-shrink: 0;
+.election-score-preview {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: #4ade80;
 }
 
-.election-metric-chip {
+/* ---------- FAIXA DE ACAO (FUNDOS + CONVERSAO) ---------- */
+.election-action-panel {
+    width: 100%;
     flex-grow: 1;
-    flex-basis: 0;
-    margin-right: 6px;
-    padding: 5px 6px 7px 6px;
-    font-size: 16px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    background-color: #030a14;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #05140a;
+    padding: 10px 14px;
+    overflow: visible;
+
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: #0d2238;
-    border-left-color: #0d2238;
-    border-right-color: #29547d;
-    border-bottom-color: #29547d;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
     border-radius: 0;
 }
 
-.metric-pop { color: #f472b6; }
-.metric-funds { color: #facc15; }
-.metric-debate { color: #94a3b8; }
-.metric-corr { color: #ff4d5e; margin-right: 0; }
-
-.election-convert-panel {
-    margin-bottom: 0;
-    flex-direction: column;
-    flex-shrink: 0;
-}
-
-.election-convert-info {
+.election-funds-box {
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     flex-shrink: 0;
-    margin-bottom: 8px;
+    margin-right: 16px;
+    min-width: 96px;
 }
 
-.election-convert-status {
-    font-size: 15px;
-    color: #94a3b8;
-    margin-top: 2px;
-    white-space: normal;
+.election-funds-label {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #22c55e;
+    letter-spacing: 1px;
 }
 
-.election-convert-status.status-blocked {
-    color: #f87171;
+.election-funds-row {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.election-funds-value {
+    font-size: 34px;
+    -unity-font-style: bold;
+    color: #86efac;
+    letter-spacing: 1px;
+}
+
+.election-funds-delta {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: #4ade80;
+    margin-left: 8px;
+}
+
+.election-convert-slot {
+    flex-grow: 1;
+    position: relative;
+    overflow: visible;
 }
 
 .election-convert-btn {
     width: 100%;
-    height: 46px;
+    height: 48px;
     flex-shrink: 0;
-    font-size: 19px;
+    font-size: 20px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    background-color: #1c3d29;
+    background-color: #062110;
     color: #86efac;
     border-top-width: 3px;
     border-left-width: 3px;
@@ -1402,36 +1512,94 @@ Button {
     border-bottom-width: 3px;
     border-top-color: #4ade80;
     border-left-color: #4ade80;
-    border-right-color: #0e2416;
-    border-bottom-color: #0e2416;
+    border-right-color: #14532d;
+    border-bottom-color: #14532d;
     border-radius: 0;
     margin: 0;
     padding: 4px 10px 6px 10px;
 }
 
 .election-convert-btn.hovered {
-    background-color: #255739;
-    color: #ffffff;
-    border-top-color: #ffffff;
-    border-left-color: #ffffff;
-    border-right-color: #166534;
-    border-bottom-color: #166534;
+    background-color: #86efac;
+    color: #020b05;
+    border-top-color: #bbf7d0;
+    border-left-color: #bbf7d0;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
 }
 
 .election-convert-btn.pressed {
-    background-color: #0f2618;
+    background-color: #030d06;
     color: #4ade80;
-    border-top-color: #0e2416;
-    border-left-color: #0e2416;
+    border-top-color: #14532d;
+    border-left-color: #14532d;
     border-right-color: #4ade80;
     border-bottom-color: #4ade80;
 }
 
 .election-convert-btn.btn-disabled {
-    background-color: #091018;
-    color: #475569;
-    border-top-color: #334a61;
-    border-left-color: #334a61;
-    border-right-color: #132230;
-    border-bottom-color: #132230;
+    background-color: #020804;
+    color: #22c55e;
+    border-top-color: #166534;
+    border-left-color: #166534;
+    border-right-color: #092914;
+    border-bottom-color: #092914;
+}
+
+/* ---------- TOOLTIP VISUAL DE CONVERSAO ---------- */
+.election-tooltip {
+    position: absolute;
+    background-color: #041008;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #22c55e;
+    border-left-color: #22c55e;
+    border-right-color: #22c55e;
+    border-bottom-color: #22c55e;
+    border-radius: 0;
+    padding: 8px 10px;
+}
+
+.election-convert-tooltip {
+    bottom: 100%;
+    right: 0;
+    left: 0;
+    margin-bottom: 6px;
+    flex-direction: column;
+}
+
+.election-tooltip-stats-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.election-tooltip-stat-col {
+    flex-direction: column;
+    width: 48%;
+}
+
+.tooltip-icon-corruption {
+    background-image: url('project://database/Assets/Sprites/corrupcao.png?fileID=21300000&guid=f217d777a72a37b48880da6bf990a435&type=3#corrupcao');
+}
+
+.tooltip-corruption .tooltip-mini-fill {
+    background-color: #16a34a;
+}
+
+.election-convert-status {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #4ade80;
+    margin-top: 4px;
+    border-top-width: 1px;
+    border-top-color: #14532d;
+    padding-top: 4px;
+    white-space: normal;
+}
+
+.election-convert-status.status-blocked {
+    color: #4ade80;
 }
