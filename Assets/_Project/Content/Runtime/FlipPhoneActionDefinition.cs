@@ -47,7 +47,7 @@ namespace Mandato.Content
         [Header("Alvo por ID Legado / Fallback")]
         public string targetId = string.Empty; // cardId, npcId, perkId, eventId (ou país-alvo em TriggerWar)
         public int duration = 0;
-        public bool injectOnTop = true;
+        public bool injectOnTop = false;
 
         [Header("Evento de Guerra (apenas TriggerWar)")]
         public WarLevel warLevel = WarLevel.None;
@@ -65,7 +65,7 @@ namespace Mandato.Content
 
         public static FlipPhoneEffect CreateStatImpact(StatBlock stats) => new FlipPhoneEffect { effectType = FlipPhoneEffectType.StatImpact, statImpacts = stats };
         public static FlipPhoneEffect CreatePoliticalImpact(int dx, int dy) => new FlipPhoneEffect { effectType = FlipPhoneEffectType.PoliticalImpact, deltaPoliticalX = dx, deltaPoliticalY = dy };
-        public static FlipPhoneEffect CreateInjectCard(string cardId, bool onTop = true) => new FlipPhoneEffect { effectType = FlipPhoneEffectType.InjectCard, targetId = cardId, injectOnTop = onTop };
+        public static FlipPhoneEffect CreateInjectCard(string cardId, bool onTop = false) => new FlipPhoneEffect { effectType = FlipPhoneEffectType.InjectCard, targetId = cardId, injectOnTop = onTop };
         public static FlipPhoneEffect CreateRemoveCard(string cardId) => new FlipPhoneEffect { effectType = FlipPhoneEffectType.RemoveCard, targetId = cardId };
         public static FlipPhoneEffect CreateRemoveNpc(string npcId) => new FlipPhoneEffect { effectType = FlipPhoneEffectType.RemoveNpcFromGame, targetId = npcId };
         public static FlipPhoneEffect CreateRemoveNpcFromGame(string npcId = "") => new FlipPhoneEffect { effectType = FlipPhoneEffectType.RemoveNpcFromGame, targetId = npcId };

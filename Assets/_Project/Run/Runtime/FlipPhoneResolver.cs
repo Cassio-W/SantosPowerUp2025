@@ -184,7 +184,7 @@ namespace Mandato.Run
                         case FlipPhoneEffectType.InjectCard:
                             if (!string.IsNullOrEmpty(effTargetId) && deckState != null)
                             {
-                                deckState.InjectCard(effTargetId, effect.injectOnTop);
+                                deckState.InjectCard(effTargetId, onTop: false);
                                 report.injectedCardIds.Add(effTargetId);
                             }
                             break;

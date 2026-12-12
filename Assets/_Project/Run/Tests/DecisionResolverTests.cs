@@ -58,7 +58,8 @@ namespace Mandato.Run.Tests
             Assert.AreEqual(1, run.decisionHistory.Count);
 
             // Injeção de carta e concessão de perk
-            Assert.IsTrue(deck.priorityDrawPile.Contains("card_consequence_1") || deck.drawPile.Contains("card_consequence_1"));
+            Assert.IsTrue(deck.drawPile.Contains("card_consequence_1"));
+            Assert.IsFalse(deck.priorityDrawPile.Contains("card_consequence_1"));
             Assert.Contains("card_consequence_1", report.injectedCardIds);
             Assert.IsTrue(run.activePerkIds.Contains("perk_reformista"));
         }

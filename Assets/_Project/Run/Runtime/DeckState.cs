@@ -178,7 +178,7 @@ namespace Mandato.Run
             return catalog[chosenId];
         }
 
-        public void InjectCard(string cardId, bool onTop = true, bool forceRestore = false)
+        public void InjectCard(string cardId, bool onTop = false, bool forceRestore = false)
         {
             if (string.IsNullOrEmpty(cardId)) return;
 

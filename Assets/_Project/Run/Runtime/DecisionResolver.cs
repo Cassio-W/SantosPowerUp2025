@@ -216,7 +216,7 @@ namespace Mandato.Run
                 {
                     if (!string.IsNullOrEmpty(id))
                     {
-                        deckState.InjectCard(id, onTop: true);
+                        deckState.InjectCard(id, onTop: false);
                         report.injectedCardIds.Add(id);
                     }
                 }

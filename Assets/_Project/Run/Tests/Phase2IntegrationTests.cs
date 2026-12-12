@@ -200,10 +200,12 @@ namespace Mandato.Run.Tests
             Assert.IsTrue(drawn1);
             Assert.AreEqual(mainCard.id, stateMachine.CurrentCard.id);
 
-            // 2. Escolhe a opção que injeta a NonStarting no topo
+            // 2. Escolhe a opção que injeta a NonStarting no baralho normal
             var report1 = stateMachine.SubmitChoice(0);
             Assert.IsNotNull(report1);
             Assert.IsTrue(report1.injectedCardIds.Contains(nonStartingCard.id));
+            Assert.IsTrue(stateMachine.DeckState.drawPile.Contains(nonStartingCard.id));
+            Assert.IsFalse(stateMachine.DeckState.priorityDrawPile.Contains(nonStartingCard.id));
             stateMachine.CompleteTurnAndAdvance();
 
             // 3. Próxima carta DEVE ser a carta injetada NonStarting

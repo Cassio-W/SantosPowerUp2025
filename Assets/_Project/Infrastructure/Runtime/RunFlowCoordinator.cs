@@ -1189,7 +1189,7 @@ namespace Mandato.Infrastructure
                 if (stateMachine.DeckState != null)
                 {
                     foreach (var cardId in result.injectCardIds ?? new System.Collections.Generic.List<string>())
-                        stateMachine.DeckState.InjectCard(cardId, onTop: true);
+                        stateMachine.DeckState.InjectCard(cardId, onTop: false);
 
                     foreach (var cardId in result.removeCardIds ?? new System.Collections.Generic.List<string>())
                         stateMachine.DeckState.RemoveCard(cardId);

@@ -72,8 +72,14 @@ namespace Mandato.Run.Tests
         {
             var deck = new DeckState(new[] { "c1" });
 
-            deck.InjectCard("c_injected", onTop: true);
-            Assert.IsTrue(deck.priorityDrawPile.Contains("c_injected"));
+            // Por padrão, cartas injetadas entram no baralho comum (sem prioridade)
+            deck.InjectCard("c_injected");
+            Assert.IsTrue(deck.drawPile.Contains("c_injected"));
+            Assert.IsFalse(deck.priorityDrawPile.Contains("c_injected"));
+
+            // onTop: true fica reservado para cartas prioritárias (ex: tutorial)
+            deck.InjectCard("c_priority", onTop: true);
+            Assert.IsTrue(deck.priorityDrawPile.Contains("c_priority"));
 
             deck.RemoveCard("c1");
             Assert.IsFalse(deck.drawPile.Contains("c1"));
