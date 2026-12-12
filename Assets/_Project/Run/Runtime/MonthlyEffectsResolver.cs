@@ -87,6 +87,48 @@ namespace Mandato.Run
                 return report;
             }
 
+            // 0. Período congelado (Feriadão Prolongado): atributos não mudam, mas cooldowns/calendário avançam
+            if (runState.freezeMonthsRemaining > 0)
+            {
+                runState.freezeMonthsRemaining--;
+                runState.TickActionCooldowns();
+
+                runState.preventStatLossThisMonth = false;
+                runState.preventCorruptionChangeThisMonth = false;
+                runState.isPreviewAttributesActive = false;
+                ElectionRules.OnMonthEnd(runState);
+
+                runState.calendar.Advance();
+
+                var frozenElectionBalance = ElectionRules.BalanceOf(runState);
+                if (frozenElectionBalance.campaignEnabled)
+                {
+                    if (runState.calendar.IsTermCompleted)
+                    {
+                        report.electionOutcome = ElectionRules.ResolveElection(runState);
+                    }
+                    else if (runState.calendar.currentMonthIndex >= frozenElectionBalance.startMonthIndex &&
+                             (runState.election == null || !runState.election.HasStarted))
+                    {
+                        if (ElectionRules.TryStartCampaign(runState))
+                        {
+                            report.electionStarted = true;
+                            if (!report.triggeredEventIds.Contains(CampaignEventId))
+                            {
+                                report.triggeredEventIds.Add(CampaignEventId);
+                            }
+                        }
+                    }
+                }
+
+                runState.UpdateTermination();
+                report.statsAfter = runState.stats.Clone();
+                report.advancedToMonthIndex = runState.calendar.currentMonthIndex;
+                report.advancedToDisplayDate = runState.calendar.DisplayDate;
+                report.resultingTermination = runState.termination;
+                return report;
+            }
+
             // 1. Efeitos Mensais de Perks Ativos
             if (runState.activePerks != null)
             {
@@ -392,6 +434,7 @@ namespace Mandato.Run
 
             // 9. Reset de Vantagens Mensais Temporárias e contadores mensais da Campanha
             runState.preventStatLossThisMonth = false;
+            runState.preventCorruptionChangeThisMonth = false;
             runState.isPreviewAttributesActive = false;
             ElectionRules.OnMonthEnd(runState);
 

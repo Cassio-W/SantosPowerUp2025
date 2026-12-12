@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fe2724653a99254d92eeefcbe807e47, type: 3}
+  m_Name: CandidatoOpositor
+  m_EditorClassIdentifier: Mandato.Content::Mandato.Content.NpcDefinition
+  id: "Candidato Opositor"
+  displayName: "Candidato Opositor"
+  role: "L\xedder da Oposi\xe7\xe3o no Congresso"
+  prefab: {fileID: 3995003932205011531, guid: 9179786054c1ca64996197a586509ff2, type: 3}
+  portrait: {fileID: 0}
+  visualModelId: 
+  politicalBiasX: 4
+  politicalBiasY: 3
+  bio: "Fiscaliza cada passo do Planalto pronto para pedir uma CPI na primeira oportunidade."
+  isForeignLeader: 0
+  warLevelIfAssassinated: 1
+  approachDeltas:
+  - -1
+  - 1
+  - 2
+  - -2

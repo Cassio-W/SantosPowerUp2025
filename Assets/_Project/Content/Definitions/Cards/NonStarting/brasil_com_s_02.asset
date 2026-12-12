@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244f3de4bec46614db5e71d119057e6a, type: 3}
+  m_Name: brasil_com_s_02
+  m_EditorClassIdentifier: Mandato.Content::Mandato.Content.CardDefinition
+  id: brasil_com_s_02
+  title: "Brasil com S (2/3)"
+  description: "Queremos comprar uma mina de Ni\xf3bio, prometo uns bilh\xf5es pro seu governo."
+  npc: {fileID: 11400000, guid: a20f9b3ea1298a7ed132c0dfb48ebae1, type: 2}
+  npcId: 
+  npcPrefab: {fileID: 0}
+  sourceLegacyAsset: {fileID: 0}
+  categoryTag: Quest
+  isTutorial: 0
+  baseWeight: 100
+  leftChoice:
+    label: "Aceitar"
+    statImpacts:
+      climaticChanges: -15
+      internationalRelations: -20
+      popularApproval: -10
+      economy: 35
+      corruption: 10
+    deltaPoliticalX: 0
+    deltaPoliticalY: 0
+    hasCorruptionMods: 0
+    deltaNpcRelation: 0
+    injectCards: []
+    injectCardIds: []
+    removeCards:
+    - {fileID: 11400000, guid: dd59d42e627f1323e17e66e3b9d99ab1, type: 2}
+    removeCardIds: []
+    grantPerk: {fileID: 0}
+    grantPerkId: 
+    presentationCue: 
+    cityPropPrefab: {fileID: 0}
+    scheduleEventId: 
+    startInvestment: {fileID: 0}
+    startInvestmentId: 
+    triggersWar: 0
+    warTargetId: 
+  rightChoice:
+    label: "Recusar"
+    statImpacts:
+      climaticChanges: 0
+      internationalRelations: 25
+      popularApproval: 15
+      economy: 0
+      corruption: -5
+    deltaPoliticalX: 0
+    deltaPoliticalY: 0
+    hasCorruptionMods: 0
+    deltaNpcRelation: 0
+    injectCards:
+    - {fileID: 11400000, guid: 61964eab1dc4fa897324d3423a59d406, type: 2}
+    injectCardIds: []
+    removeCards:
+    - {fileID: 11400000, guid: dd59d42e627f1323e17e66e3b9d99ab1, type: 2}
+    removeCardIds: []
+    grantPerk: {fileID: 0}
+    grantPerkId: 
+    presentationCue: 
+    cityPropPrefab: {fileID: 0}
+    scheduleEventId: 
+    startInvestment: {fileID: 0}
+    startInvestmentId: 
+    triggersWar: 0
+    warTargetId: 
+  conditions:
+  - minMonth: 1
+    maxMonth: 48
+    checkStat: 0
+    requiredStat: 3
+    minStatValue: 0
+    maxStatValue: 100
+    requiredPerk: {fileID: 0}
+    requiredPerkId: 
+    requiredQuest: {fileID: 11400000, guid: 096225568e7755ba235ed9bb03ef9ca5, type: 2}
+    requiredQuestId: quest_brasil_com_s
+    requiredQuestStepIndex: 1
+    requireQuestCompleted: 0
+    targetNpc: {fileID: 0}
+    targetNpcId: 
+    checkNpcRelation: 0
+    minNpcRelation: -100
+    maxNpcRelation: 100
+    requiredPoliticalQuadrant: 
+    checkPoliticalRange: 0
+    minPoliticalX: -10
+    maxPoliticalX: 10
+    minPoliticalY: -10
+    maxPoliticalY: 10

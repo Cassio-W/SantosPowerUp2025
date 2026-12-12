@@ -46,6 +46,9 @@ namespace Mandato.Infrastructure
         [Header("8. Estado Geral e Fluxo")]
         [SerializeField] private DebugRunOverviewInspector overview = new DebugRunOverviewInspector();
 
+        [Header("9. Questlines (Debug)")]
+        [SerializeField] private List<DebugQuestEntry> quests = new List<DebugQuestEntry>();
+
         public DebugStatsInspector Stats => stats;
         public DebugCalendarInspector Calendar => calendar;
         public DebugCardInspector CurrentCard => currentCard;
@@ -54,6 +57,7 @@ namespace Mandato.Infrastructure
         public DebugEventsAndWarInspector EventsAndWar => eventsAndWar;
         public List<DebugNpcEntry> NpcRelations => npcRelations;
         public DebugRunOverviewInspector Overview => overview;
+        public List<DebugQuestEntry> Quests => quests;
 
         [NonSerialized] private int _lastKnownMonth = -1;
         [NonSerialized] private int _lastKnownStartYear = -1;
@@ -552,6 +556,150 @@ namespace Mandato.Infrastructure
             {
                 overview.lastDecisionSummary = "(Nenhuma decisão tomada ainda)";
             }
+
+            // 9. Questlines (Debug in-place para preservar foldouts e checkboxes no Inspector)
+            SyncQuestDebugEntries(stateMachine, catalog, onStatsModified);
+        }
+
+        private void SyncQuestDebugEntries(RunStateMachine stateMachine, RunCatalog catalog, Action onStatsModified)
+        {
+            if (catalog?.Quests == null || stateMachine?.RunState == null)
+            {
+                quests.Clear();
+                return;
+            }
+
+            var runState = stateMachine.RunState;
+            var deckState = stateMachine.DeckState;
+
+            var existingById = new Dictionary<string, DebugQuestEntry>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in quests)
+            {
+                if (entry != null && !string.IsNullOrEmpty(entry.questId))
+                    existingById[entry.questId] = entry;
+            }
+
+            var ordered = new List<DebugQuestEntry>(catalog.Quests.Count);
+            foreach (var kvp in catalog.Quests)
+            {
+                string qId = kvp.Key;
+                QuestDefinition qDef = kvp.Value;
+                if (qDef == null) continue;
+
+                if (!existingById.TryGetValue(qId, out var entry) || entry == null)
+                {
+                    entry = new DebugQuestEntry { questId = qId };
+                }
+
+                var qState = runState.GetOrCreateQuestState(qId);
+                int totalSteps = qDef.steps != null ? qDef.steps.Count : 0;
+
+                // Executa ações disparadas pelo checkbox no Inspector
+                if (entry.resetQuest)
+                {
+                    entry.resetQuest = false;
+                    if (qState != null)
+                    {
+                        qState.currentStepIndex = 0;
+                        qState.isCompleted = false;
+                        qState.isFailed = false;
+                    }
+                    Debug.Log($"[RunInspectorDebug] Quest '{qId}' resetada para etapa 1.");
+                }
+
+                if (entry.completeNow)
+                {
+                    entry.completeNow = false;
+                    if (qState != null && !qState.isCompleted)
+                    {
+                        qState.currentStepIndex = totalSteps;
+                        qState.isCompleted = true;
+                        qState.isFailed = false;
+
+                        string perkId = qDef.GetRewardPerkId();
+                        if (!string.IsNullOrEmpty(perkId))
+                        {
+                            int dur = 0;
+                            if (catalog.Perks != null && catalog.Perks.TryGetValue(perkId, out var pDef) && pDef != null)
+                                dur = pDef.durationMonths;
+                            runState.GrantPerk(perkId, dur, catalog.Perks);
+                        }
+
+                        string actionId = qDef.GetRewardActionId();
+                        if (!string.IsNullOrEmpty(actionId))
+                        {
+                            runState.UnlockAction(actionId);
+                        }
+
+                        onStatsModified?.Invoke();
+                        Debug.Log($"[RunInspectorDebug] Quest '{qId}' concluída manualmente (Perk='{perkId}', Action='{actionId}').");
+                    }
+                }
+
+                if (entry.queueNextStepCard)
+                {
+                    entry.queueNextStepCard = false;
+                    if (qState != null && !qState.isCompleted && !qState.isFailed &&
+                        qDef.steps != null && qState.currentStepIndex < qDef.steps.Count)
+                    {
+                        var step = qDef.steps[qState.currentStepIndex];
+                        string nextId = step?.GetTriggerCardId();
+                        if (!string.IsNullOrEmpty(nextId) && deckState != null)
+                        {
+                            deckState.InjectCard(nextId, onTop: true, forceRestore: true);
+                            Debug.Log($"[RunInspectorDebug] Carta '{nextId}' da quest '{qId}' (etapa {qState.currentStepIndex + 1}/{totalSteps}) colocada no topo da fila prioritária.");
+                        }
+                    }
+                }
+
+                // Atualiza campos de leitura
+                entry.questId = qId;
+                entry.title = string.IsNullOrEmpty(qDef.title) ? qId : qDef.title;
+
+                if (qState == null)
+                {
+                    entry.status = "Indisponível";
+                    entry.nextCardId = string.Empty;
+                    entry.expectedChoice = string.Empty;
+                }
+                else if (qState.isCompleted)
+                {
+                    entry.status = $"Concluída ({totalSteps}/{totalSteps})";
+                    entry.nextCardId = "-";
+                    entry.expectedChoice = "-";
+                }
+                else if (qState.isFailed)
+                {
+                    entry.status = $"Falhada (etapa {qState.currentStepIndex + 1}/{totalSteps})";
+                    entry.nextCardId = "-";
+                    entry.expectedChoice = "-";
+                }
+                else if (qDef.steps != null && qState.currentStepIndex < qDef.steps.Count)
+                {
+                    var step = qDef.steps[qState.currentStepIndex];
+                    entry.status = $"Etapa {qState.currentStepIndex + 1}/{totalSteps}";
+                    entry.nextCardId = step != null ? step.GetTriggerCardId() : string.Empty;
+                    entry.expectedChoice = step == null ? "-" :
+                        step.requiredChoiceIndex == 0 ? "Aceitar (0)" :
+                        step.requiredChoiceIndex == 1 ? "Recusar (1)" : "Qualquer (-1)";
+                }
+                else
+                {
+                    entry.status = $"Etapa {qState.currentStepIndex}/{totalSteps}";
+                    entry.nextCardId = string.Empty;
+                    entry.expectedChoice = "-";
+                }
+
+                string rPerk = qDef.GetRewardPerkId();
+                string rAct = qDef.GetRewardActionId();
+                entry.reward = !string.IsNullOrEmpty(rPerk) ? $"Perk: {rPerk}"
+                             : !string.IsNullOrEmpty(rAct) ? $"Consumível: {rAct}"
+                             : "-";
+
+                ordered.Add(entry);
+            }
+
+            quests = ordered;
         }
     }
 
@@ -716,5 +864,24 @@ namespace Mandato.Infrastructure
         public bool isAwaitingSpaceForNextNpc = false;
         public int pastDecisionsCount = 0;
         public string lastDecisionSummary = string.Empty;
+    }
+
+    [Serializable]
+    public class DebugQuestEntry
+    {
+        public string questId = string.Empty;
+        public string title = string.Empty;
+        public string status = string.Empty;
+        public string nextCardId = string.Empty;
+        public string expectedChoice = string.Empty;
+        public string reward = string.Empty;
+
+        [Header("Ações Rápidas (marque em Play Mode)")]
+        [Tooltip("Coloca a carta da etapa atual no topo da fila prioritária para aparecer na próxima compra.")]
+        public bool queueNextStepCard = false;
+        [Tooltip("Conclui a quest imediatamente e concede o Perk ou Consumível de recompensa.")]
+        public bool completeNow = false;
+        [Tooltip("Reseta o progresso da quest (volta para etapa 1, limpa concluída/falhada).")]
+        public bool resetQuest = false;
     }
 }

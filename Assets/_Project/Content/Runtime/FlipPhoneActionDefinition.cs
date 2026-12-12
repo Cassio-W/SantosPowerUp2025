@@ -26,7 +26,10 @@ namespace Mandato.Content
         PeekStatImpacts,
         PreventStatLoss,
         ModifyNpcRelation,
-        TriggerWar
+        TriggerWar,
+        PreventCorruptionChange,
+        UndoLastDecisionStats,
+        SkipProposalsFreezeStats
     }
 
     [Serializable]

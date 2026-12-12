@@ -34,6 +34,8 @@ MonoBehaviour:
     deltaPoliticalX: 0
     deltaPoliticalY: 0
     hasCorruptionMods: 0
+    injectCards:
+    - {fileID: 11400000, guid: 8d32cb773d72b5c88c115b891fabd747, type: 2}
     injectCardIds: []
     removeCardIds: []
     grantPerkId: 

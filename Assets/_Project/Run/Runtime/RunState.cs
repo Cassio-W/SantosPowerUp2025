@@ -45,6 +45,10 @@ namespace Mandato.Run
         public List<string> consumedSingleUseActions = new List<string>();
         public string activeCharacterId = string.Empty;
         public bool preventStatLossThisMonth = false;
+        public bool preventCorruptionChangeThisMonth = false;
+        public int freezeMonthsRemaining = 0;
+        public StatBlock lastDecisionStatsBefore = new StatBlock();
+        public bool hasLastDecisionStats = false;
         public bool isPreviewAttributesActive = false;
         public int seed;
 
@@ -113,6 +117,10 @@ namespace Mandato.Run
             consumedSingleUseActions.Clear();
             activeCharacterId = string.Empty;
             preventStatLossThisMonth = false;
+            preventCorruptionChangeThisMonth = false;
+            freezeMonthsRemaining = 0;
+            lastDecisionStatsBefore = new StatBlock();
+            hasLastDecisionStats = false;
             isPreviewAttributesActive = false;
             scheduledEventId = string.Empty;
             scheduledEventsByMonth.Clear();
@@ -630,12 +638,60 @@ namespace Mandato.Run
             if (activePerkIds == null || activePerkIds.Count == 0) return false;
             foreach (var perkId in activePerkIds)
             {
-                if (string.Equals(perkId, "GrandeIrmao", StringComparison.OrdinalIgnoreCase))
-                    return true;
                 if (perkCatalog != null && perkCatalog.TryGetValue(perkId, out var def) && def != null && def.convertPopularityLossToRelations)
                     return true;
             }
             return false;
+        }
+
+        public float GetPopularityAndRelationsLossReduction(IReadOnlyDictionary<string, PerkDefinition> perkCatalog = null)
+        {
+            if (activePerkIds == null || activePerkIds.Count == 0) return 0f;
+
+            float maxReduction = 0f;
+            foreach (var perkId in activePerkIds)
+            {
+                if (string.IsNullOrEmpty(perkId)) continue;
+                var state = GetActivePerkState(perkId);
+                if (state != null && state.IsOnCooldown) continue;
+
+                if (perkCatalog != null && perkCatalog.TryGetValue(perkId, out var def) && def != null && def.popularityAndRelationsLossReduction > 0f)
+                {
+                    if (def.popularityAndRelationsLossReduction > maxReduction)
+                        maxReduction = def.popularityAndRelationsLossReduction;
+                }
+                else if (string.Equals(perkId, "GrandeIrmao", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (0.20f > maxReduction)
+                        maxReduction = 0.20f;
+                }
+            }
+            return UnityEngine.Mathf.Clamp01(maxReduction);
+        }
+
+        public float GetCampaignPopularityLossReduction(IReadOnlyDictionary<string, PerkDefinition> perkCatalog = null)
+        {
+            if (activePerkIds == null || activePerkIds.Count == 0) return 0f;
+
+            float maxReduction = 0f;
+            foreach (var perkId in activePerkIds)
+            {
+                if (string.IsNullOrEmpty(perkId)) continue;
+                var state = GetActivePerkState(perkId);
+                if (state != null && state.IsOnCooldown) continue;
+
+                if (perkCatalog != null && perkCatalog.TryGetValue(perkId, out var def) && def != null && def.campaignPopularityLossReduction > 0f)
+                {
+                    if (def.campaignPopularityLossReduction > maxReduction)
+                        maxReduction = def.campaignPopularityLossReduction;
+                }
+                else if (string.Equals(perkId, "UrnaAbencoada", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (0.50f > maxReduction)
+                        maxReduction = 0.50f;
+                }
+            }
+            return UnityEngine.Mathf.Clamp01(maxReduction);
         }
 
         public void ApplyStatDelta(StatId id, int delta, IReadOnlyDictionary<string, PerkDefinition> perkCatalog = null)
@@ -647,15 +703,31 @@ namespace Mandato.Run
                 return;
             }
 
-            stats.ApplyDelta(id, delta);
+            if ((id == StatId.PopularApproval || id == StatId.InternationalRelations) && delta < 0)
+            {
+                float lossReduction = GetPopularityAndRelationsLossReduction(perkCatalog);
+                if (lossReduction > 0f)
+                {
+                    delta = UnityEngine.Mathf.RoundToInt(delta * (1f - lossReduction));
+                }
+            }
+
+            if (id == StatId.PopularApproval && delta < 0 && election != null && election.isActive)
+            {
+                float reduction = GetCampaignPopularityLossReduction(perkCatalog);
+                if (reduction > 0f)
+                {
+                    delta = UnityEngine.Mathf.RoundToInt(delta * (1f - reduction));
+                }
+            }
 
             if (id == StatId.PopularApproval && delta < 0 && HasPopularityLossToRelationsConversion(perkCatalog))
             {
-                int relationsGain = Math.Abs(delta) / 2;
-                if (relationsGain > 0)
-                {
-                    stats.ApplyDelta(StatId.InternationalRelations, relationsGain);
-                }
+                stats.ApplyDelta(StatId.InternationalRelations, delta);
+            }
+            else
+            {
+                stats.ApplyDelta(id, delta);
             }
 
             UpdateTermination();
@@ -665,36 +737,53 @@ namespace Mandato.Run
         {
             if (!termination.IsOngoing || impacts == null) return;
 
-            int popDeltaApplied = impacts.popularApproval;
-            if (hasCorruptionMods)
-            {
-                popDeltaApplied += UnityEngine.Mathf.RoundToInt(impacts.corruption * 0.2f);
-            }
+            var effective = impacts.Clone();
 
             if (preventStatLossThisMonth)
             {
-                var safeImpacts = impacts.Clone();
-                if (safeImpacts.climaticChanges < 0) safeImpacts.climaticChanges = 0;
-                if (safeImpacts.economy < 0) safeImpacts.economy = 0;
-                if (safeImpacts.internationalRelations < 0) safeImpacts.internationalRelations = 0;
-                if (safeImpacts.popularApproval < 0) safeImpacts.popularApproval = 0;
-                stats.ApplyImpacts(safeImpacts, hasCorruptionMods);
-                popDeltaApplied = Math.Max(0, popDeltaApplied);
-            }
-            else
-            {
-                stats.ApplyImpacts(impacts, hasCorruptionMods);
+                if (effective.climaticChanges < 0) effective.climaticChanges = 0;
+                if (effective.economy < 0) effective.economy = 0;
+                if (effective.internationalRelations < 0) effective.internationalRelations = 0;
+                if (effective.popularApproval < 0) effective.popularApproval = 0;
             }
 
-            // O Grande Irmão / Vigiar e Punir: metade da Popularidade perdida é obtida em Relação Internacional
-            if (popDeltaApplied < 0 && HasPopularityLossToRelationsConversion(perkCatalog))
+            if (preventCorruptionChangeThisMonth)
             {
-                int relationsGain = Math.Abs(popDeltaApplied) / 2;
-                if (relationsGain > 0)
+                effective.corruption = 0;
+            }
+
+            if (effective.popularApproval < 0 || effective.internationalRelations < 0)
+            {
+                float lossReduction = GetPopularityAndRelationsLossReduction(perkCatalog);
+                if (lossReduction > 0f)
                 {
-                    stats.ApplyDelta(StatId.InternationalRelations, relationsGain);
+                    if (effective.popularApproval < 0)
+                        effective.popularApproval = UnityEngine.Mathf.RoundToInt(effective.popularApproval * (1f - lossReduction));
+                    if (effective.internationalRelations < 0)
+                        effective.internationalRelations = UnityEngine.Mathf.RoundToInt(effective.internationalRelations * (1f - lossReduction));
                 }
             }
+
+            if (effective.popularApproval < 0 && election != null && election.isActive)
+            {
+                float reduction = GetCampaignPopularityLossReduction(perkCatalog);
+                if (reduction > 0f)
+                {
+                    effective.popularApproval = UnityEngine.Mathf.RoundToInt(effective.popularApproval * (1f - reduction));
+                }
+            }
+
+            int corruptionBonus = hasCorruptionMods ? UnityEngine.Mathf.RoundToInt(effective.corruption * 0.2f) : 0;
+            int totalPopDelta = effective.popularApproval + corruptionBonus;
+
+            // O Grande Irmão / Vigiar e Punir: impede queda de Popularidade e converte a perda em queda de Relações Internacionais
+            if (totalPopDelta < 0 && HasPopularityLossToRelationsConversion(perkCatalog))
+            {
+                effective.popularApproval = -corruptionBonus;
+                effective.internationalRelations += totalPopDelta;
+            }
+
+            stats.ApplyImpacts(effective, hasCorruptionMods);
 
             UpdateTermination();
         }

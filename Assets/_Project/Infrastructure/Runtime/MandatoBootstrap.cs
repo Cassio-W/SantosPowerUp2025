@@ -241,58 +241,54 @@ namespace Mandato.Infrastructure
 
         private void EnsureCatalogsPopulated()
         {
-            if (startingActions == null || startingActions.Count == 0)
-            {
-                startingActions = new List<FlipPhoneActionDefinition>();
-                var loadedActions = Resources.LoadAll<FlipPhoneActionDefinition>("");
-                if (loadedActions != null && loadedActions.Length > 0)
-                {
-                    startingActions.AddRange(loadedActions);
-                }
+            PopulateFromResourcesOrEditor(ref startingActions);
+            PopulateFromResourcesOrEditor(ref perksCatalog);
+            PopulateFromResourcesOrEditor(ref questsCatalog);
+            PopulateFromResourcesOrEditor(ref npcsCatalog);
 
 #if UNITY_EDITOR
-                if (startingActions.Count == 0)
-                {
-                    string[] guids = UnityEditor.AssetDatabase.FindAssets("t:FlipPhoneActionDefinition");
-                    foreach (var g in guids)
-                    {
-                        string path = UnityEditor.AssetDatabase.GUIDToAssetPath(g);
-                        var act = UnityEditor.AssetDatabase.LoadAssetAtPath<FlipPhoneActionDefinition>(path);
-                        if (act != null && !startingActions.Contains(act))
-                        {
-                            startingActions.Add(act);
-                        }
-                    }
-                }
+            MergeEditorAssets(startingCards, "t:CardDefinition", new[] { "Assets/_Project/Content/Definitions/Cards/Main" });
+            MergeEditorAssets(catalogCards, "t:CardDefinition", new[] { "Assets/_Project/Content/Definitions/Cards/NonStarting" });
 #endif
+        }
+
+        private static void PopulateFromResourcesOrEditor<T>(ref List<T> targetList) where T : UnityEngine.Object
+        {
+            if (targetList == null)
+                targetList = new List<T>();
+
+            if (targetList.Count == 0)
+            {
+                var loaded = Resources.LoadAll<T>("");
+                if (loaded != null && loaded.Length > 0)
+                {
+                    targetList.AddRange(loaded);
+                }
             }
 
-            if (perksCatalog == null || perksCatalog.Count == 0)
-            {
-                perksCatalog = new List<PerkDefinition>();
-                var loadedPerks = Resources.LoadAll<PerkDefinition>("");
-                if (loadedPerks != null && loadedPerks.Length > 0)
-                {
-                    perksCatalog.AddRange(loadedPerks);
-                }
+#if UNITY_EDITOR
+            MergeEditorAssets(targetList, $"t:{typeof(T).Name}");
+#endif
+        }
 
 #if UNITY_EDITOR
-                if (perksCatalog.Count == 0)
+        private static void MergeEditorAssets<T>(List<T> targetList, string filter, string[] searchFolders = null) where T : UnityEngine.Object
+        {
+            if (targetList == null) return;
+            string[] guids = (searchFolders != null && searchFolders.Length > 0)
+                ? UnityEditor.AssetDatabase.FindAssets(filter, searchFolders)
+                : UnityEditor.AssetDatabase.FindAssets(filter);
+            foreach (var g in guids)
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(g);
+                var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<T>(path);
+                if (asset != null && !targetList.Contains(asset))
                 {
-                    string[] guids = UnityEditor.AssetDatabase.FindAssets("t:PerkDefinition");
-                    foreach (var g in guids)
-                    {
-                        string path = UnityEditor.AssetDatabase.GUIDToAssetPath(g);
-                        var p = UnityEditor.AssetDatabase.LoadAssetAtPath<PerkDefinition>(path);
-                        if (p != null && !perksCatalog.Contains(p))
-                        {
-                            perksCatalog.Add(p);
-                        }
-                    }
+                    targetList.Add(asset);
                 }
-#endif
             }
         }
+#endif
 
         /// <summary>
         /// Resolve a CharacterDefinition com base no id salvo via CharacterSelectionPersistence.

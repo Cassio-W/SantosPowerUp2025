@@ -192,17 +192,17 @@ namespace Mandato.Run.Tests
         }
 
         [Test]
-        public void Perk_GrandeIrmao_ConvertsPopularityLossToInternationalRelationsLoss()
+        public void Perk_GrandeIrmao_ReducesPopularityAndRelationsLossBy20Percent()
         {
             var runState = new RunState();
             runState.stats.popularApproval = 60;
             runState.stats.internationalRelations = 50;
             runState.GrantPerk("GrandeIrmao");
 
-            runState.ApplyStatImpacts(new StatBlock(0, 0, -15, 0, 0));
+            runState.ApplyStatImpacts(new StatBlock(0, -20, -15, 0, 0));
 
-            Assert.AreEqual(60, runState.stats.popularApproval, "Não pode perder popularidade");
-            Assert.AreEqual(35, runState.stats.internationalRelations, "Perda convertida em Relações Internacionais");
+            Assert.AreEqual(48, runState.stats.popularApproval, "Perda de popularidade reduzida em 20% (-15 -> -12)");
+            Assert.AreEqual(34, runState.stats.internationalRelations, "Perda de relações internacionais reduzida em 20% (-20 -> -16)");
         }
 
         [Test]

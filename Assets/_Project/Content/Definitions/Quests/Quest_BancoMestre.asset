@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 329e3ff76a8827b46923937edbefde47, type: 3}
+  m_Name: Quest_BancoMestre
+  m_EditorClassIdentifier: Mandato.Content::Mandato.Content.QuestDefinition
+  id: quest_banco_mestre
+  npc: {fileID: 0}
+  rewardPerk: {fileID: 0}
+  rewardAction: {fileID: 11400000, guid: d7169992fd7d9b1711ccbd9ce3e043bf, type: 2}
+  npcId: 
+  rewardPerkId: 
+  rewardActionId: action_relatorio_engavetado
+  title: "Banco Mestre"
+  description: "Questline Banco Mestre (5 etapas)."
+  steps:
+  - stepIndex: 0
+    description: "Etapa 1: Senhor Presidente! O que acha de implementar drones policiai"
+    triggerCard: {fileID: 11400000, guid: 54b320b656e6cf54b935bee876a1b589, type: 2}
+    triggerCardId: "Drones"
+    requiredChoiceIndex: 0
+  - stepIndex: 1
+    description: "Etapa 2: O chefe da PF afastou dois delegados que citaram ministros d"
+    triggerCard: {fileID: 11400000, guid: 8d32cb773d72b5c88c115b891fabd747, type: 2}
+    triggerCardId: "banco_mestre_02"
+    requiredChoiceIndex: 1
+  - stepIndex: 2
+    description: "Etapa 3: Convidamos o chefe da PF e o ministro pra explicar. Convite "
+    triggerCard: {fileID: 11400000, guid: 4e7b7d4d39db735e592adf4c5a7ea829, type: 2}
+    triggerCardId: "banco_mestre_03"
+    requiredChoiceIndex: 0
+  - stepIndex: 3
+    description: "Etapa 4: Exijo uma CPI do Banco Mestre! Quero ver quem sacou o cofre "
+    triggerCard: {fileID: 11400000, guid: b236f3a53cedd24a89168ab2a496ebb3, type: 2}
+    triggerCardId: "banco_mestre_04"
+    requiredChoiceIndex: 0
+  - stepIndex: 4
+    description: "Etapa 5: Criamos o Minist\xe9rio da Seguran\xe7a P\xfablica. Preciso de verba,"
+    triggerCard: {fileID: 11400000, guid: b269e34208d4c4723b9f6b56cba1364c, type: 2}
+    triggerCardId: "banco_mestre_05"
+    requiredChoiceIndex: 0

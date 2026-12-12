@@ -575,6 +575,7 @@ namespace Mandato.Infrastructure
 
                 if (report.dismissedCurrentProposal)
                 {
+                    pendingFrozenMonthsToAdvance = report.skippedFrozenMonths;
                     DismissCurrentProposal();
                 }
                 else
@@ -585,6 +586,7 @@ namespace Mandato.Infrastructure
         }
 
         private bool advanceMonthOnCurrentDismissal = true;
+        private int pendingFrozenMonthsToAdvance = 0;
 
         public void DismissCurrentProposal(bool advanceMonth = true)
         {
@@ -625,6 +627,15 @@ namespace Mandato.Infrastructure
             if (stateMachine == null) return;
 
             stateMachine.DismissCurrentProposal(advanceMonthOnCurrentDismissal, catalog.Perks, catalog.Events, catalog.Investments);
+
+            while (pendingFrozenMonthsToAdvance > 1 &&
+                   stateMachine.RunState.termination.IsOngoing)
+            {
+                pendingFrozenMonthsToAdvance--;
+                var frozenReport = stateMachine.RunState.AdvanceMonth(catalog.Perks, catalog.Events, catalog.Investments);
+                stateMachine.TriggerMonthAdvanced(frozenReport);
+            }
+            pendingFrozenMonthsToAdvance = 0;
 
             if (stateMachine.RunState.termination.IsDefeat || stateMachine.RunState.termination.IsVictory)
                 return;

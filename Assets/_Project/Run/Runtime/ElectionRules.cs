@@ -402,6 +402,11 @@ namespace Mandato.Run
             if (run.election.outcome != ElectionOutcome.None)
                 return run.election.outcome;
 
+            if (run.HasPerk("UrnaAbencoada"))
+            {
+                run.stats.ApplyDelta(StatId.PopularApproval, 10);
+            }
+
             int score = ComputeFinalScore(run);
             run.election.finalScore = score;
             run.election.isActive = false;

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 329e3ff76a8827b46923937edbefde47, type: 3}
+  m_Name: Quest_BrasilComS
+  m_EditorClassIdentifier: Mandato.Content::Mandato.Content.QuestDefinition
+  id: quest_brasil_com_s
+  npc: {fileID: 0}
+  rewardPerk: {fileID: 11400000, guid: c75c0008918319344afb84af7fcc0008, type: 2}
+  rewardAction: {fileID: 0}
+  npcId: 
+  rewardPerkId: ThisIsBrasil
+  rewardActionId: 
+  title: "Brasil com S"
+  description: "Questline Brasil com S (3 etapas)."
+  steps:
+  - stepIndex: 0
+    description: "Etapa 1: Venda-me algumas terras petrol\xedferas na divisa entre nossos "
+    triggerCard: {fileID: 11400000, guid: cab3ec2ddd08134e82be46b4d63172ae, type: 2}
+    triggerCardId: "brasil_com_s_01"
+    requiredChoiceIndex: 1
+  - stepIndex: 1
+    description: "Etapa 2: Queremos comprar uma mina de Ni\xf3bio, prometo uns bilh\xf5es pro"
+    triggerCard: {fileID: 11400000, guid: dd59d42e627f1323e17e66e3b9d99ab1, type: 2}
+    triggerCardId: "brasil_com_s_02"
+    requiredChoiceIndex: 1
+  - stepIndex: 2
+    description: "Etapa 3: Deixe-me abrir uma f\xe1brica automotiva no seu pa\xeds, prometo g"
+    triggerCard: {fileID: 11400000, guid: 61964eab1dc4fa897324d3423a59d406, type: 2}
+    triggerCardId: "brasil_com_s_03"
+    requiredChoiceIndex: 1

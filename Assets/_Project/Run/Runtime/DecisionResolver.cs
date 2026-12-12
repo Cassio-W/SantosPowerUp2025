@@ -55,7 +55,9 @@ namespace Mandato.Run
         // Quests
         public List<string> advancedQuestIds = new List<string>();
         public List<string> completedQuestIds = new List<string>();
+        public List<string> failedQuestIds = new List<string>();
         public List<string> grantedRewardPerkIds = new List<string>();
+        public List<string> grantedRewardActionIds = new List<string>();
         public List<string> rescuedByPerkIds = new List<string>();
 
         public RunTermination resultingTermination;
@@ -99,6 +101,63 @@ namespace Mandato.Run
                 }
             }
             return maxChance;
+        }
+
+        private static float GetResponseEconomyLossReduction(RunState runState, IReadOnlyDictionary<string, PerkDefinition> perkCatalog)
+        {
+            if (runState == null || runState.activePerkIds == null) return 0f;
+            float maxReduction = 0f;
+            foreach (var perkId in runState.activePerkIds)
+            {
+                if (string.IsNullOrEmpty(perkId)) continue;
+                if (perkCatalog != null && perkCatalog.TryGetValue(perkId, out var def) && def != null && def.responseEconomyLossReduction > 0f)
+                {
+                    if (def.responseEconomyLossReduction > maxReduction) maxReduction = def.responseEconomyLossReduction;
+                }
+                else if (string.Equals(perkId, "TesouraDeOuro", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (0.25f > maxReduction) maxReduction = 0.25f;
+                }
+            }
+            return UnityEngine.Mathf.Clamp01(maxReduction);
+        }
+
+        private static int GetEconomyBonusOnCorruptionGain(RunState runState, IReadOnlyDictionary<string, PerkDefinition> perkCatalog)
+        {
+            if (runState == null || runState.activePerkIds == null) return 0;
+            int totalBonus = 0;
+            foreach (var perkId in runState.activePerkIds)
+            {
+                if (string.IsNullOrEmpty(perkId)) continue;
+                if (perkCatalog != null && perkCatalog.TryGetValue(perkId, out var def) && def != null && def.economyBonusOnCorruptionGain > 0)
+                {
+                    totalBonus += def.economyBonusOnCorruptionGain;
+                }
+                else if (string.Equals(perkId, "ACasaSempreGanha", StringComparison.OrdinalIgnoreCase))
+                {
+                    totalBonus += 5;
+                }
+            }
+            return totalBonus;
+        }
+
+        private static float GetForeignLeaderRelationsLossReduction(RunState runState, IReadOnlyDictionary<string, PerkDefinition> perkCatalog)
+        {
+            if (runState == null || runState.activePerkIds == null) return 0f;
+            float maxReduction = 0f;
+            foreach (var perkId in runState.activePerkIds)
+            {
+                if (string.IsNullOrEmpty(perkId)) continue;
+                if (perkCatalog != null && perkCatalog.TryGetValue(perkId, out var def) && def != null && def.foreignLeaderRelationsLossReduction > 0f)
+                {
+                    if (def.foreignLeaderRelationsLossReduction > maxReduction) maxReduction = def.foreignLeaderRelationsLossReduction;
+                }
+                else if (string.Equals(perkId, "OBrasilNaoSeCurvou", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (0.30f > maxReduction) maxReduction = 0.30f;
+                }
+            }
+            return UnityEngine.Mathf.Clamp01(maxReduction);
         }
 
         public static ResolutionReport Resolve(
@@ -158,6 +217,16 @@ namespace Mandato.Run
                 }
             }
 
+            NpcDefinition resolvedNpc = card.npc;
+            if (resolvedNpc == null && !string.IsNullOrEmpty(resolvedNpcId) && npcCatalog != null)
+            {
+                npcCatalog.TryGetValue(resolvedNpcId, out resolvedNpc);
+            }
+
+            // Salva snapshot pré-decisão para consumível Deepfake de Emergência
+            runState.lastDecisionStatsBefore = runState.stats.Clone();
+            runState.hasLastDecisionStats = true;
+
             if (ignoreImpacts)
             {
                 report.statsAfter = runState.stats.Clone();
@@ -169,10 +238,44 @@ namespace Mandato.Run
             }
             else
             {
-                // 1. Aplica impactos em atributos
-                runState.ApplyStatImpacts(choice.statImpacts, choice.hasCorruptionMods, perkCatalog);
+                // 1. Aplica impactos em atributos (com modificadores de perks e consumíveis ativos)
+                StatBlock effectiveImpacts = choice.statImpacts?.Clone() ?? new StatBlock(0, 0, 0, 0, 0);
+
+                if (runState.preventCorruptionChangeThisMonth)
+                {
+                    effectiveImpacts.corruption = 0;
+                }
+
+                if (effectiveImpacts.economy < 0)
+                {
+                    float econLossReduction = GetResponseEconomyLossReduction(runState, perkCatalog);
+                    if (econLossReduction > 0f)
+                    {
+                        effectiveImpacts.economy = UnityEngine.Mathf.RoundToInt(effectiveImpacts.economy * (1f - econLossReduction));
+                    }
+                }
+
+                if (effectiveImpacts.corruption > 0)
+                {
+                    int corruptionEconBonus = GetEconomyBonusOnCorruptionGain(runState, perkCatalog);
+                    if (corruptionEconBonus > 0)
+                    {
+                        effectiveImpacts.economy += corruptionEconBonus;
+                    }
+                }
+
+                if (resolvedNpc != null && resolvedNpc.isForeignLeader && effectiveImpacts.internationalRelations < 0)
+                {
+                    float relLossReduction = GetForeignLeaderRelationsLossReduction(runState, perkCatalog);
+                    if (relLossReduction > 0f)
+                    {
+                        effectiveImpacts.internationalRelations = UnityEngine.Mathf.RoundToInt(effectiveImpacts.internationalRelations * (1f - relLossReduction));
+                    }
+                }
+
+                runState.ApplyStatImpacts(effectiveImpacts, choice.hasCorruptionMods, perkCatalog);
                 report.statsAfter = runState.stats.Clone();
-                report.impactsApplied = choice.statImpacts?.Clone() ?? new StatBlock(0, 0, 0, 0, 0);
+                report.impactsApplied = effectiveImpacts.Clone();
 
                 // 2. Aplica deslocamento do eixo político da escolha
                 if (choice.deltaPoliticalX != 0 || choice.deltaPoliticalY != 0)
@@ -185,12 +288,6 @@ namespace Mandato.Run
                 int npcPolDeltaY = 0;
                 if (choiceIndex == 0) // Apenas aceitar proposta desloca em direção ao viés do NPC
                 {
-                    NpcDefinition resolvedNpc = card.npc;
-                    if (resolvedNpc == null && !string.IsNullOrEmpty(resolvedNpcId) && npcCatalog != null)
-                    {
-                        npcCatalog.TryGetValue(resolvedNpcId, out resolvedNpc);
-                    }
-
                     if (resolvedNpc != null)
                     {
                         var (pDx, pDy) = runState.MovePoliticalAxisTowards(
@@ -319,11 +416,23 @@ namespace Mandato.Run
                                             {
                                                 rewardDuration = rewardDef.durationMonths;
                                             }
-                                            runState.GrantPerk(rewardPerk, rewardDuration);
+                                            runState.GrantPerk(rewardPerk, rewardDuration, perkCatalog);
                                             report.grantedRewardPerkIds.Add(rewardPerk);
+                                        }
+
+                                        string rewardAction = qDef.GetRewardActionId();
+                                        if (!string.IsNullOrEmpty(rewardAction))
+                                        {
+                                            runState.UnlockAction(rewardAction);
+                                            report.grantedRewardActionIds.Add(rewardAction);
                                         }
                                     }
                                 }
+                            }
+                            else
+                            {
+                                qState.FailQuest();
+                                report.failedQuestIds.Add(qId);
                             }
                         }
                     }

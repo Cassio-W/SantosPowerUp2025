@@ -35,7 +35,11 @@ MonoBehaviour:
     deltaPoliticalX: 0
     deltaPoliticalY: 0
     hasCorruptionMods: 0
+    injectCards:
+    - {fileID: 11400000, guid: db668c3b20f154212d38748ef63d45e8, type: 2}
     injectCardIds: []
+    removeCards:
+    - {fileID: 11400000, guid: a6dd096c11794aa4aab71b295c1aba95, type: 2}
     removeCardIds: []
     grantPerkId: 
     presentationCue: 
@@ -51,8 +55,32 @@ MonoBehaviour:
     deltaPoliticalY: 0
     hasCorruptionMods: 0
     injectCardIds: []
+    removeCards:
+    - {fileID: 11400000, guid: a6dd096c11794aa4aab71b295c1aba95, type: 2}
     removeCardIds: []
     grantPerkId: 
     presentationCue: 
-  conditions: []
-
+  conditions:
+  - minMonth: 1
+    maxMonth: 48
+    checkStat: 0
+    requiredStat: 3
+    minStatValue: 0
+    maxStatValue: 100
+    requiredPerk: {fileID: 0}
+    requiredPerkId: 
+    requiredQuest: {fileID: 11400000, guid: 773d2682ab5a3fa7d76ec573b4189249, type: 2}
+    requiredQuestId: quest_tigrinho_fiscal
+    requiredQuestStepIndex: 1
+    requireQuestCompleted: 0
+    targetNpc: {fileID: 0}
+    targetNpcId: 
+    checkNpcRelation: 0
+    minNpcRelation: -100
+    maxNpcRelation: 100
+    requiredPoliticalQuadrant: 
+    checkPoliticalRange: 0
+    minPoliticalX: -10
+    maxPoliticalX: 10
+    minPoliticalY: -10
+    maxPoliticalY: 10

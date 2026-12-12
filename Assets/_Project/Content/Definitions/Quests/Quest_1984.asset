@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 329e3ff76a8827b46923937edbefde47, type: 3}
+  m_Name: Quest_1984
+  m_EditorClassIdentifier: Mandato.Content::Mandato.Content.QuestDefinition
+  id: quest_1984
+  npc: {fileID: 0}
+  rewardPerk: {fileID: 11400000, guid: c75c0004918319344afb84af7fcc0004, type: 2}
+  rewardAction: {fileID: 0}
+  npcId: 
+  rewardPerkId: GrandeIrmao
+  rewardActionId: 
+  title: "1984"
+  description: "Questline 1984 (3 etapas)."
+  steps:
+  - stepIndex: 0
+    description: "Etapa 1: Que tal financiar um data center pro seu sistema de vigil\xe2nc"
+    triggerCard: {fileID: 11400000, guid: 1552dab5110d18850af964a5ddf2af31, type: 2}
+    triggerCardId: "quest1984_01"
+    requiredChoiceIndex: 0
+  - stepIndex: 1
+    description: "Etapa 2: Senhor Presidente, precisamos aprovar o monitoramento de met"
+    triggerCard: {fileID: 11400000, guid: 56f279648732997b470a85a9b82786b1, type: 2}
+    triggerCardId: "quest1984_02"
+    requiredChoiceIndex: 0
+  - stepIndex: 2
+    description: "Etapa 3: Descobrimos que o governo usa dados privados para manipular "
+    triggerCard: {fileID: 11400000, guid: 0cc3e4f487b02d4dfab84ff42404afa7, type: 2}
+    triggerCardId: "quest1984_03"
+    requiredChoiceIndex: 1

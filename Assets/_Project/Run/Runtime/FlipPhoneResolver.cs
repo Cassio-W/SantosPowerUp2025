@@ -30,6 +30,9 @@ namespace Mandato.Run
         public bool dismissedCurrentProposal = false;
         public bool revealedMonthImpacts = false;
         public bool preventedStatLoss = false;
+        public bool preventedCorruptionChange = false;
+        public bool undidLastDecisionStats = false;
+        public int skippedFrozenMonths = 0;
 
         /// <summary>Nível da guerra declarada por esta ação (TriggerWar ou assassinato de líder estrangeiro).</summary>
         public WarLevel startedWarLevel = WarLevel.None;
@@ -135,6 +138,18 @@ namespace Mandato.Run
             if (!action.AreConditionsMet(runState.stats, runState.calendar.currentMonthIndex, runState.activePerkIds, runState.decisionHistory, activeNpcTarget, runState.GetNpcRelation))
             {
                 return new FlipPhoneUseReport { success = false, failReason = "Condições da ação não atendidas." };
+            }
+
+            // 7b. Valida pré-requisitos de efeitos especiais (ex: Deepfake exige resposta anterior)
+            if (action.effects != null)
+            {
+                foreach (var eff in action.effects)
+                {
+                    if (eff != null && eff.effectType == FlipPhoneEffectType.UndoLastDecisionStats && !runState.hasLastDecisionStats)
+                    {
+                        return new FlipPhoneUseReport { success = false, failReason = "Nenhuma resposta anterior para desfazer." };
+                    }
+                }
             }
 
             var report = new FlipPhoneUseReport
@@ -333,6 +348,31 @@ namespace Mandato.Run
                             break;
 
                         case FlipPhoneEffectType.DismissCurrentProposal:
+                            report.dismissedCurrentProposal = true;
+                            break;
+
+                        case FlipPhoneEffectType.PreventCorruptionChange:
+                            runState.preventCorruptionChangeThisMonth = true;
+                            report.preventedCorruptionChange = true;
+                            break;
+
+                        case FlipPhoneEffectType.UndoLastDecisionStats:
+                            if (runState.hasLastDecisionStats && runState.lastDecisionStatsBefore != null)
+                            {
+                                runState.stats.climaticChanges = runState.lastDecisionStatsBefore.climaticChanges;
+                                runState.stats.internationalRelations = runState.lastDecisionStatsBefore.internationalRelations;
+                                runState.stats.popularApproval = runState.lastDecisionStatsBefore.popularApproval;
+                                runState.stats.economy = runState.lastDecisionStatsBefore.economy;
+                                runState.stats.corruption = runState.lastDecisionStatsBefore.corruption;
+                                runState.hasLastDecisionStats = false;
+                                report.undidLastDecisionStats = true;
+                            }
+                            break;
+
+                        case FlipPhoneEffectType.SkipProposalsFreezeStats:
+                            int freezeMonths = effect.duration > 0 ? effect.duration : 2;
+                            runState.freezeMonthsRemaining = Math.Max(runState.freezeMonthsRemaining, freezeMonths);
+                            report.skippedFrozenMonths = freezeMonths;
                             report.dismissedCurrentProposal = true;
                             break;
                     }

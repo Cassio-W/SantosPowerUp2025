@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: GrandeIrmao
   m_EditorClassIdentifier: Mandato.Content::Mandato.Content.PerkDefinition
   id: GrandeIrmao
-  title: O Grande Irmão / Vigiar e Punir
-  description: "Você não pode mais perder popularidade; porém, qualquer perda de popularidade será convertida em perda de Relações Internacionais."
+  title: O Grande Irmão
+  description: "Perdas de Popularidade e Relações Internacionais diminuem em 20%."
   icon: {fileID: 21300000, guid: 7f1ec9fc71943f643854425cba3b8e2b, type: 3}
   isPassive: 1
   isOneTimeUse: 0
@@ -52,7 +52,13 @@ MonoBehaviour:
   boostLowestStatOnMonthOfYear: 0
   triggerMonthOfYear: 6
   lowestStatBoostAmount: 30
-  convertPopularityLossToRelations: 1
+  convertPopularityLossToRelations: 0
   consumableCorruptionDiscount: 0
   ignoreProposalImpactsChance: 0
+  responseEconomyLossReduction: 0
+  economyBonusOnCorruptionGain: 0
+  foreignLeaderRelationsLossReduction: 0
+  campaignPopularityLossReduction: 0
+  campaignEndPopularityBonus: 0
+  popularityAndRelationsLossReduction: 0.2
 

@@ -118,6 +118,10 @@ namespace Mandato.Run
         /// </summary>
         public ElectionState election = new ElectionState();
 
+        public int freezeMonthsRemaining = 0;
+        public bool hasLastDecisionStats = false;
+        public StatBlock lastDecisionStatsBefore = new StatBlock();
+
         public RunSaveData() { }
 
         public static RunSaveData FromRuntime(RunState runState, DeckState deckState)
@@ -148,7 +152,10 @@ namespace Mandato.Run
                 deck = new DeckSaveData(deckState),
                 activeInvestments = new List<ActiveInvestmentState>(runState.activeInvestments ?? new List<ActiveInvestmentState>()),
                 war = runState.war != null ? runState.war.Clone() : new WarState(),
-                election = runState.election != null ? runState.election.Clone() : new ElectionState()
+                election = runState.election != null ? runState.election.Clone() : new ElectionState(),
+                freezeMonthsRemaining = runState.freezeMonthsRemaining,
+                hasLastDecisionStats = runState.hasLastDecisionStats,
+                lastDecisionStatsBefore = runState.lastDecisionStatsBefore != null ? runState.lastDecisionStatsBefore.Clone() : new StatBlock()
             };
 
             if (runState.npcStates != null)
@@ -285,6 +292,9 @@ namespace Mandato.Run
 
             runState.war = war != null ? war.Clone() : new WarState();
             runState.election = election != null ? election.Clone() : new ElectionState();
+            runState.freezeMonthsRemaining = freezeMonthsRemaining;
+            runState.hasLastDecisionStats = hasLastDecisionStats;
+            runState.lastDecisionStatsBefore = lastDecisionStatsBefore != null ? lastDecisionStatsBefore.Clone() : new StatBlock();
 
             deck?.ApplyTo(deckState);
         }

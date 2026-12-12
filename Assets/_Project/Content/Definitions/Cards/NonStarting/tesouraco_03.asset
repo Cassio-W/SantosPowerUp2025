@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244f3de4bec46614db5e71d119057e6a, type: 3}
+  m_Name: tesouraco_03
+  m_EditorClassIdentifier: Mandato.Content::Mandato.Content.CardDefinition
+  id: tesouraco_03
+  title: "Tesoura\xe7o (3/4)"
+  description: "Chefia, apoio o ajuste fiscal se o meu estado ficar fora da tesoura. Todo senador tem um estado que a tesoura 'n\xe3o alcan\xe7a'."
+  npc: {fileID: 11400000, guid: c1a000058471ade47bf5fc0f3da00005, type: 2}
+  npcId: 
+  npcPrefab: {fileID: 0}
+  sourceLegacyAsset: {fileID: 0}
+  categoryTag: Quest
+  isTutorial: 0
+  baseWeight: 100
+  leftChoice:
+    label: "Aceitar"
+    statImpacts:
+      climaticChanges: 0
+      internationalRelations: 0
+      popularApproval: -5
+      economy: 15
+      corruption: 20
+    deltaPoliticalX: 0
+    deltaPoliticalY: 0
+    hasCorruptionMods: 0
+    deltaNpcRelation: 0
+    injectCards: []
+    injectCardIds: []
+    removeCards:
+    - {fileID: 11400000, guid: dcbf738ccf6fff44780462ebb7842fa9, type: 2}
+    removeCardIds: []
+    grantPerk: {fileID: 0}
+    grantPerkId: 
+    presentationCue: 
+    cityPropPrefab: {fileID: 0}
+    scheduleEventId: 
+    startInvestment: {fileID: 0}
+    startInvestmentId: 
+    triggersWar: 0
+    warTargetId: 
+  rightChoice:
+    label: "Recusar"
+    statImpacts:
+      climaticChanges: 0
+      internationalRelations: 0
+      popularApproval: 10
+      economy: -15
+      corruption: -5
+    deltaPoliticalX: 0
+    deltaPoliticalY: 0
+    hasCorruptionMods: 0
+    deltaNpcRelation: 0
+    injectCards:
+    - {fileID: 11400000, guid: e09b176b4280fa136c9d0124ee85b21b, type: 2}
+    injectCardIds: []
+    removeCards:
+    - {fileID: 11400000, guid: dcbf738ccf6fff44780462ebb7842fa9, type: 2}
+    removeCardIds: []
+    grantPerk: {fileID: 0}
+    grantPerkId: 
+    presentationCue: 
+    cityPropPrefab: {fileID: 0}
+    scheduleEventId: 
+    startInvestment: {fileID: 0}
+    startInvestmentId: 
+    triggersWar: 0
+    warTargetId: 
+  conditions:
+  - minMonth: 1
+    maxMonth: 48
+    checkStat: 0
+    requiredStat: 3
+    minStatValue: 0
+    maxStatValue: 100
+    requiredPerk: {fileID: 0}
+    requiredPerkId: 
+    requiredQuest: {fileID: 11400000, guid: 242ea2b79bd7b5b67197f7f09c66a8dc, type: 2}
+    requiredQuestId: quest_tesouraco
+    requiredQuestStepIndex: 2
+    requireQuestCompleted: 0
+    targetNpc: {fileID: 0}
+    targetNpcId: 
+    checkNpcRelation: 0
+    minNpcRelation: -100
+    maxNpcRelation: 100
+    requiredPoliticalQuadrant: 
+    checkPoliticalRange: 0
+    minPoliticalX: -10
+    maxPoliticalX: 10
+    minPoliticalY: -10
+    maxPoliticalY: 10

@@ -49,12 +49,24 @@ namespace Mandato.Content
         public int lowestStatBoostAmount = 30;
 
         [Header("Regras Especiais de Gameplay")]
-        [Tooltip("Sempre que perder Popularidade, metade do valor perdido é obtido em Relação Internacional (O Grande Irmão).")]
+        [Tooltip("Você não pode mais perder popularidade; qualquer perda de popularidade é convertida em perda de Relações Internacionais (O Grande Irmão).")]
         public bool convertPopularityLossToRelations = false;
         [Tooltip("Redução percentual (0..1) no custo de Corrupção de consumíveis/contatos do celular (Aliança com o Legislativo = 0.20).")]
         public float consumableCorruptionDiscount = 0f;
         [Tooltip("Chance (0..1) de não acontecer mudança alguma ao responder uma proposta (Sempre Aposte em Nada = 0.10).")]
         public float ignoreProposalImpactsChance = 0f;
+        [Tooltip("Redução percentual (0..1) nas perdas de Economia causadas por respostas (Tesoura de Ouro = 0.25).")]
+        public float responseEconomyLossReduction = 0f;
+        [Tooltip("Bônus fixo de Economia concedido sempre que uma resposta aumentar a Corrupção (A Casa Sempre Ganha = 5).")]
+        public int economyBonusOnCorruptionGain = 0;
+        [Tooltip("Redução percentual (0..1) nas perdas de Relações Internacionais causadas por propostas de líderes estrangeiros (O Brasil Não Se Curvou = 0.30).")]
+        public float foreignLeaderRelationsLossReduction = 0f;
+        [Tooltip("Redução percentual (0..1) nas perdas de Popularidade durante a Campanha Eleitoral (Urna Abençoada = 0.50).")]
+        public float campaignPopularityLossReduction = 0f;
+        [Tooltip("Bônus de Popularidade concedido ao final da Campanha Eleitoral (Urna Abençoada = 10).")]
+        public int campaignEndPopularityBonus = 0;
+        [Tooltip("Redução percentual (0..1) nas perdas de Popularidade e Relações Internacionais (O Grande Irmão = 0.20).")]
+        public float popularityAndRelationsLossReduction = 0f;
 
         public static PerkDefinition CreateRuntimeInstance(
             string id,
