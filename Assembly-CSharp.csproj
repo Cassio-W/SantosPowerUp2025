@@ -90,6 +90,8 @@
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Overlay.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile-2-Pass.shader" />
+    <None Include="Assets\UI\Debate\DebatePodiumScreen.uxml" />
+    <None Include="Assets\UI\Debate\DebatePodiumScreen.uss" />
     <None Include="Assets\LeanTween\ReadMe.txt" />
     <None Include="Assets\Shaders\UnlitMask.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_Bitmap.shader" />

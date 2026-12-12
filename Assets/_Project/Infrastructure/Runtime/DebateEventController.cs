@@ -26,12 +26,21 @@ namespace Mandato.Infrastructure
         [Header("Referências da Cena do Estúdio")]
         [SerializeField] private DebateHudPresenter hudPresenter;
         [SerializeField] private DebateStudioPresentation studioPresentation;
+        [SerializeField] private DebatePodiumScreenPresenter playerPodiumScreen;
+        [SerializeField] private DebatePodiumScreenPresenter rivalPodiumScreen;
+
+        [Header("Fallback de Personagem")]
+        [SerializeField] private CharacterDefinition fallbackPlayerCharacter;
 
         private DebateSession session;
         private ElectionBalance balance;
         private Action<InteractiveEventResult> onCompletedCallback;
         private bool isWaitingFeedback = false;
         private bool isCompleted = false;
+        private string cachedPlayerDisplayName;
+        private string cachedRivalDisplayName;
+        private bool lastDuelFinishedMd3 = false;
+        private bool lastMd3PlayerWon = false;
 
         public DebateSession ActiveSession => session;
 
@@ -61,10 +70,27 @@ namespace Mandato.Infrastructure
                 studioPresentation = GetComponentInChildren<DebateStudioPresentation>(includeInactive: true)
                                   ?? FindFirstObjectByType<DebateStudioPresentation>(FindObjectsInactive.Include);
 
+            ResolvePodiumScreens();
+
+            var playerCharacter = ResolvePlayerCharacter(runState, out string resolvedCharId);
+
             if (studioPresentation != null)
             {
                 studioPresentation.SetupRival(ResolveRivalPrefab(session.Rival));
+                studioPresentation.SetupPlayer(playerCharacter != null ? playerCharacter.modelPrefab : null);
             }
+
+            string playerDisplayName = playerCharacter != null && !string.IsNullOrEmpty(playerCharacter.displayName)
+                ? playerCharacter.displayName
+                : (!string.IsNullOrWhiteSpace(resolvedCharId) ? resolvedCharId : "Senhor Centrão");
+            string rivalDisplayName = session.Rival != null ? session.Rival.GetDisplayName() : "OPONENTE";
+            cachedPlayerDisplayName = playerDisplayName;
+            cachedRivalDisplayName = rivalDisplayName;
+            lastDuelFinishedMd3 = false;
+            lastMd3PlayerWon = false;
+            playerPodiumScreen?.SetCandidate(playerDisplayName);
+            rivalPodiumScreen?.SetCandidate(rivalDisplayName);
+            UpdatePodiumScores();
 
             if (hudPresenter != null)
             {
@@ -74,14 +100,111 @@ namespace Mandato.Infrastructure
                 hudPresenter.OnExitRequested -= HandleExitRequested;
                 hudPresenter.OnExitRequested += HandleExitRequested;
 
-                hudPresenter.SetHeader(session.Rival.GetDisplayName(), session.RivalRelation);
+                hudPresenter.SetHeader(rivalDisplayName, session.RivalRelation);
                 hudPresenter.RenderState(session, session.GetRevealedProbabilities());
-                hudPresenter.SetActionsInteractable(true);
+                StartRoundBanner(isFirstRound: true);
             }
             else
             {
                 Debug.LogError("[DebateEventController] DebateHudPresenter não encontrado na cena do debate!", this);
             }
+        }
+
+        private void ResolvePodiumScreens()
+        {
+            if (playerPodiumScreen != null && rivalPodiumScreen != null) return;
+
+            var screens = FindObjectsByType<DebatePodiumScreenPresenter>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var screen in screens)
+            {
+                if (screen == null) continue;
+                if (screen.IsPlayerSide && playerPodiumScreen == null)
+                    playerPodiumScreen = screen;
+                else if (!screen.IsPlayerSide && rivalPodiumScreen == null)
+                    rivalPodiumScreen = screen;
+            }
+        }
+
+        private void UpdatePodiumScores()
+        {
+            if (session == null) return;
+            UpdatePodiumScores(session.PlayerScoreInCurrentMd3, session.RivalScoreInCurrentMd3);
+        }
+
+        private void UpdatePodiumScores(int playerScore, int rivalScore)
+        {
+            playerPodiumScreen?.SetScore(playerScore);
+            rivalPodiumScreen?.SetScore(rivalScore);
+        }
+
+        private CharacterDefinition ResolvePlayerCharacter(RunState runState, out string requestedCharId)
+        {
+            requestedCharId = !string.IsNullOrEmpty(runState?.activeCharacterId)
+                ? runState.activeCharacterId
+                : CharacterSelectionPersistence.Load();
+
+            if (!string.IsNullOrWhiteSpace(requestedCharId))
+            {
+                var found = FindCharacterByQuery(requestedCharId);
+                if (found != null)
+                    return found;
+            }
+
+            if (fallbackPlayerCharacter != null)
+                return fallbackPlayerCharacter;
+
+            return FindCharacterByQuery("SenhorCentrao")
+                ?? FindCharacterByQuery("1")
+                ?? FindCharacterByQuery("Senhor Centrão");
+        }
+
+        private static CharacterDefinition FindCharacterByQuery(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query)) return null;
+
+            var catalogChars = MandatoBootstrap.Instance?.Catalog?.Characters;
+            if (catalogChars != null)
+            {
+                if (catalogChars.TryGetValue(query, out var directDef) && directDef != null)
+                    return directDef;
+
+                foreach (var kvp in catalogChars)
+                {
+                    if (MatchesCharacter(kvp.Value, query))
+                        return kvp.Value;
+                }
+            }
+
+            var resourceChars = Resources.LoadAll<CharacterDefinition>("");
+            if (resourceChars != null)
+            {
+                foreach (var c in resourceChars)
+                {
+                    if (MatchesCharacter(c, query))
+                        return c;
+                }
+            }
+
+#if UNITY_EDITOR
+            string[] guids = UnityEditor.AssetDatabase.FindAssets("t:CharacterDefinition");
+            foreach (var g in guids)
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(g);
+                var c = UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterDefinition>(path);
+                if (MatchesCharacter(c, query))
+                    return c;
+            }
+#endif
+
+            return null;
+        }
+
+        private static bool MatchesCharacter(CharacterDefinition def, string charId)
+        {
+            if (def == null || string.IsNullOrEmpty(charId)) return false;
+            return (!string.IsNullOrEmpty(def.id) && string.Equals(def.id, charId, StringComparison.OrdinalIgnoreCase))
+                || string.Equals(def.name, charId, StringComparison.OrdinalIgnoreCase)
+                || (!string.IsNullOrEmpty(def.displayName) && string.Equals(def.displayName, charId, StringComparison.OrdinalIgnoreCase));
         }
 
         private static GameObject ResolveRivalPrefab(DebateRivalConfig rival)
@@ -108,6 +231,7 @@ namespace Mandato.Infrastructure
 
         private void OnDestroy()
         {
+            studioPresentation?.SetSplitScreenZoomActive(false);
             if (hudPresenter != null)
             {
                 hudPresenter.OnActionSelected -= HandlePlayerActionSelected;
@@ -131,17 +255,40 @@ namespace Mandato.Infrastructure
             }
 
             string rivalLine = session.Rival != null ? session.Rival.GetLineForAction(report.rivalAction) : string.Empty;
+            lastDuelFinishedMd3 = report.md3JustFinished;
+            lastMd3PlayerWon = report.md3PlayerWon;
             hudPresenter?.ShowDuelFeedback(report, rivalLine);
-            hudPresenter?.RenderState(session, session.GetRevealedProbabilities());
 
-            if (studioPresentation != null)
+            if (hudPresenter != null)
+            {
+                hudPresenter.PlayDuelClash(
+                    report,
+                    onImpact: () =>
+                    {
+                        studioPresentation?.TriggerClashImpact(report);
+                        hudPresenter.RenderState(session, session.GetRevealedProbabilities());
+                        UpdatePodiumScores(report.playerScoreInMd3, report.rivalScoreInMd3);
+                    },
+                    onFinished: () =>
+                    {
+                        studioPresentation?.ResetStudioLighting();
+                        OnDuelPresentationFinished();
+                    });
+            }
+            else if (studioPresentation != null)
             {
                 studioPresentation.PlayDuelFeedback(report, OnDuelPresentationFinished);
             }
             else
             {
-                OnDuelPresentationFinished();
+                RenderPostDuelFallback();
             }
+        }
+
+        private void RenderPostDuelFallback()
+        {
+            UpdatePodiumScores();
+            OnDuelPresentationFinished();
         }
 
         private void OnDuelPresentationFinished()
@@ -161,11 +308,61 @@ namespace Mandato.Infrastructure
                     CompleteAndReturn();
                 }
             }
+            else if (lastDuelFinishedMd3)
+            {
+                lastDuelFinishedMd3 = false;
+                hudPresenter?.RenderState(session, session.GetRevealedProbabilities());
+                StartRoundBanner(isFirstRound: false);
+            }
             else
             {
                 hudPresenter?.RenderState(session, session.GetRevealedProbabilities());
+                UpdatePodiumScores();
                 hudPresenter?.SetActionsInteractable(true);
             }
+        }
+
+        private void StartRoundBanner(bool isFirstRound)
+        {
+            if (session == null || hudPresenter == null)
+            {
+                isWaitingFeedback = false;
+                hudPresenter?.SetActionsInteractable(true);
+                return;
+            }
+
+            isWaitingFeedback = true;
+            hudPresenter.SetActionsInteractable(false);
+            hudPresenter.PlayRoundBanner(
+                roundNumber: session.CurrentMd3Index + 1,
+                totalRounds: session.TotalMd3Count,
+                playerName: cachedPlayerDisplayName,
+                playerMd5Score: session.Md3WinsCount,
+                rivalName: cachedRivalDisplayName,
+                rivalMd5Score: session.Md3LossesCount,
+                isFirstRound: isFirstRound,
+                onFinished: () =>
+                {
+                    isWaitingFeedback = false;
+                    if (session != null && !session.IsFinished)
+                    {
+                        hudPresenter?.SetActionsInteractable(true);
+                    }
+                },
+                onBannerEnter: () =>
+                {
+                    studioPresentation?.SetSplitScreenZoomActive(true);
+                    UpdatePodiumScores();
+                    if (!isFirstRound)
+                    {
+                        studioPresentation?.PlayRoundEndReactions(lastMd3PlayerWon);
+                    }
+                },
+                onBannerExit: () =>
+                {
+                    studioPresentation?.SetSplitScreenZoomActive(false);
+                    studioPresentation?.ReturnCandidatesToIdle();
+                });
         }
 
         private void HandleExitRequested()

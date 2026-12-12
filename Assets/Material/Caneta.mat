@@ -22,7 +22,7 @@ Material:
   m_PrefabAsset: {fileID: 0}
   m_Name: Caneta
   m_Shader: {fileID: 4800000, guid: 8f42d6a7e1c345b89a01f1e2d3c4b5a6, type: 3}
-  m_Parent: {fileID: 0}
+  m_Parent: {fileID: 2100000, guid: 39e04d81c46ab3d48bcd51f638f8666b, type: 2}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
@@ -36,24 +36,13 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs:
-    - _BaseMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 4, y: 4}
-        m_Offset: {x: 0.6, y: 0}
+    m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _EnableHalftone: 0
-    - _HalftoneDotSize: 0.5
-    - _HalftoneScale: 40
     - _ShadowSmoothness: 0.08
     - _ShadowStep: 0.853
-    - _Smoothness: 0
-    - _UVRotationAngle: 90
     m_Colors:
     - _BaseColor: {r: 0.20088188, g: 0.1792453, b: 0.7169812, a: 1}
-    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _ShadowColor: {r: 0.45, g: 0.45, b: 0.6, a: 1}
-    - _SpecularColor: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

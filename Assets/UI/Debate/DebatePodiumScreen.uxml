@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="DebatePodiumScreen.uss"/>
+    <ui:VisualElement name="podium-root" class="podium-screen-root" picking-mode="Ignore">
+        <ui:VisualElement class="podium-accent-bar" picking-mode="Ignore"/>
+        <ui:VisualElement class="podium-name-section" picking-mode="Ignore">
+            <ui:Label name="podium-candidate-name" text="CANDIDATO" class="podium-candidate-name" picking-mode="Ignore"/>
+        </ui:VisualElement>
+        <ui:VisualElement class="podium-divider" picking-mode="Ignore"/>
+        <ui:VisualElement class="podium-score-section" picking-mode="Ignore">
+            <ui:Label text="PLACAR" class="podium-score-kicker" picking-mode="Ignore"/>
+            <ui:Label name="podium-score-value" text="0" class="podium-score-value" picking-mode="Ignore"/>
+        </ui:VisualElement>
+        <ui:VisualElement class="podium-accent-bar" picking-mode="Ignore"/>
+    </ui:VisualElement>
+</ui:UXML>

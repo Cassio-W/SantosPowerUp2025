@@ -1334,9 +1334,9 @@ MonoBehaviour:
   startPosition: {x: 5.85, y: 0, z: 3.65}
   walkSpeed: 2.5
   animator: {fileID: 4301064333686411590}
-  walkAnimation: WalkW
-  idleAnimation: IdleW
-  deliverAnimation: PapelW
+  walkAnimation: Walk02
+  idleAnimation: Idle03
+  deliverAnimation: Deliver
   positiveReactions:
   - SuperJoia
   - SuperSalto

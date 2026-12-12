@@ -135,6 +135,8 @@ namespace Mandato.Run
         public int CurrentDuelIndex { get; private set; }
         public int PlayerScoreInCurrentMd3 { get; private set; }
         public int RivalScoreInCurrentMd3 { get; private set; }
+        public int TotalPlayerDuelWins { get; private set; }
+        public int TotalRivalDuelWins { get; private set; }
         public bool IsFinished { get; private set; }
 
         private readonly bool[] md3Results;
@@ -155,6 +157,19 @@ namespace Mandato.Run
                     if (md3Completed[i] && md3Results[i]) wins++;
                 }
                 return wins;
+            }
+        }
+
+        public int Md3LossesCount
+        {
+            get
+            {
+                int losses = 0;
+                for (int i = 0; i < md3Results.Length; i++)
+                {
+                    if (md3Completed[i] && !md3Results[i]) losses++;
+                }
+                return losses;
             }
         }
 
@@ -181,6 +196,8 @@ namespace Mandato.Run
             CurrentDuelIndex = 0;
             PlayerScoreInCurrentMd3 = 0;
             RivalScoreInCurrentMd3 = 0;
+            TotalPlayerDuelWins = 0;
+            TotalRivalDuelWins = 0;
             IsFinished = false;
         }
 
@@ -234,9 +251,15 @@ namespace Mandato.Run
             playerHistory.Add(playerAction);
 
             if (outcome == DebateDuelOutcome.PlayerWin)
+            {
                 PlayerScoreInCurrentMd3++;
+                TotalPlayerDuelWins++;
+            }
             else if (outcome == DebateDuelOutcome.RivalWin)
+            {
                 RivalScoreInCurrentMd3++;
+                TotalRivalDuelWins++;
+            }
 
             CurrentDuelIndex++;
 

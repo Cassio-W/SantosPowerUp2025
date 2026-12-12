@@ -37,7 +37,7 @@ Material:
     - _GlitchBurst: 0
     - _GlitchFrequency: 2
     - _GlitchIntensity: 0.05
-    - _MaskScale: 0
+    - _MaskScale: 2
     - _NoiseIntensity: 0
     - _NoiseSpeed: 0
     - _ScanlineCount: 100

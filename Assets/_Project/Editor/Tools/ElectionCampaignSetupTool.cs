@@ -138,6 +138,20 @@ namespace Mandato.Editor
             return AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Candidato Militar.prefab");
         }
 
+        private static CharacterDefinition LoadDefaultPlayerCharacter()
+        {
+            return AssetDatabase.LoadAssetAtPath<CharacterDefinition>("Assets/_Project/Content/Definitions/Characters/SenhorCentrao.asset");
+        }
+
+        private static GameObject LoadDefaultPlayerPrefab()
+        {
+            var charDef = LoadDefaultPlayerCharacter();
+            if (charDef != null && charDef.modelPrefab != null)
+                return charDef.modelPrefab;
+
+            return AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Político Influencer.prefab");
+        }
+
         private static void CreateEndingIfMissing(
             string assetPath,
             string id,
@@ -157,6 +171,8 @@ namespace Mandato.Editor
         private static void CreateOrUpdateDebateScene()
         {
             GameObject defaultRivalPrefab = LoadDefaultRivalPrefab();
+            CharacterDefinition defaultPlayerChar = LoadDefaultPlayerCharacter();
+            GameObject defaultPlayerPrefab = LoadDefaultPlayerPrefab();
 
             if (File.Exists(DebateScenePath))
             {
@@ -167,24 +183,63 @@ namespace Mandato.Editor
                     reopenPrev ? OpenSceneMode.Additive : OpenSceneMode.Single);
                 EditorSceneManager.SetActiveScene(existingScene);
 
-                var anchor = GameObject.Find("RivalSpawnAnchor");
-                if (anchor != null)
+                var stageRoot = GameObject.Find("TVStudioStage");
+                Transform stageTransform = stageRoot != null ? stageRoot.transform : null;
+
+                var existingRivalAnchor = GameObject.Find("RivalSpawnAnchor");
+                if (existingRivalAnchor == null)
                 {
-                    anchor.transform.position = new Vector3(0f, 0.1f, 2.35f);
-                    anchor.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                    existingRivalAnchor = new GameObject("RivalSpawnAnchor");
+                    if (stageTransform != null) existingRivalAnchor.transform.SetParent(stageTransform, false);
+                    existingRivalAnchor.transform.position = new Vector3(2.43f, 0.1f, 2.17f);
+                    existingRivalAnchor.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                }
+
+                var existingPlayerAnchor = GameObject.Find("PlayerSpawnAnchor");
+                if (existingPlayerAnchor == null)
+                {
+                    existingPlayerAnchor = new GameObject("PlayerSpawnAnchor");
+                    if (stageTransform != null) existingPlayerAnchor.transform.SetParent(stageTransform, false);
+                    existingPlayerAnchor.transform.position = new Vector3(-2.43f, 0.1f, 2.17f);
+                    existingPlayerAnchor.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
                 }
 
                 var pres = Object.FindFirstObjectByType<DebateStudioPresentation>(FindObjectsInactive.Include);
-                if (pres != null && defaultRivalPrefab != null)
+                if (pres != null)
                 {
                     var presSoExisting = new SerializedObject(pres);
-                    var defProp = presSoExisting.FindProperty("defaultRivalPrefab");
-                    if (defProp != null)
-                    {
-                        defProp.objectReferenceValue = defaultRivalPrefab;
-                        presSoExisting.ApplyModifiedPropertiesWithoutUndo();
-                    }
+                    var rivalAnchorProp = presSoExisting.FindProperty("rivalSpawnAnchor");
+                    if (rivalAnchorProp != null && existingRivalAnchor != null) rivalAnchorProp.objectReferenceValue = existingRivalAnchor.transform;
+                    var defRivalProp = presSoExisting.FindProperty("defaultRivalPrefab");
+                    if (defRivalProp != null && defaultRivalPrefab != null) defRivalProp.objectReferenceValue = defaultRivalPrefab;
+                    var playerAnchorProp = presSoExisting.FindProperty("playerSpawnAnchor");
+                    if (playerAnchorProp != null && existingPlayerAnchor != null) playerAnchorProp.objectReferenceValue = existingPlayerAnchor.transform;
+                    var defPlayerProp = presSoExisting.FindProperty("defaultPlayerPrefab");
+                    if (defPlayerProp != null && defaultPlayerPrefab != null) defPlayerProp.objectReferenceValue = defaultPlayerPrefab;
+                    var idleProp = presSoExisting.FindProperty("idleStateName");
+                    if (idleProp != null) idleProp.stringValue = "Idle01";
+                    presSoExisting.ApplyModifiedPropertiesWithoutUndo();
                     EditorUtility.SetDirty(pres);
+                }
+
+                var existingController = Object.FindFirstObjectByType<DebateEventController>(FindObjectsInactive.Include);
+                var existingPlayerPodium = GameObject.Find("PlayerPodium");
+                var existingRivalPodium = GameObject.Find("RivalPodium");
+                if (existingController != null)
+                {
+                    var ctrlSoExisting = new SerializedObject(existingController);
+                    if (existingPlayerPodium != null && existingRivalPodium != null)
+                    {
+                        var playerScreen = EnsurePodiumScreen("PlayerPodiumScreen", existingPlayerPodium.transform, isPlayerSide: true);
+                        var rivalScreen = EnsurePodiumScreen("RivalPodiumScreen", existingRivalPodium.transform, isPlayerSide: false);
+                        ctrlSoExisting.FindProperty("playerPodiumScreen").objectReferenceValue = playerScreen;
+                        ctrlSoExisting.FindProperty("rivalPodiumScreen").objectReferenceValue = rivalScreen;
+                    }
+                    var fallbackCharProp = ctrlSoExisting.FindProperty("fallbackPlayerCharacter");
+                    if (fallbackCharProp != null && defaultPlayerChar != null)
+                        fallbackCharProp.objectReferenceValue = defaultPlayerChar;
+                    ctrlSoExisting.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(existingController);
                 }
 
                 EditorSceneManager.SaveScene(existingScene, DebateScenePath);
@@ -231,12 +286,20 @@ namespace Mandato.Editor
             var studioRoot = new GameObject("TVStudioStage");
             CreateStageBlock("StudioFloor", studioRoot.transform, new Vector3(0f, 0f, 0f), new Vector3(14f, 0.2f, 12f), new Color(0.22f, 0.24f, 0.27f));
             CreateStageBlock("StudioBackdrop", studioRoot.transform, new Vector3(0f, 2.8f, 4.5f), new Vector3(14f, 5.6f, 0.3f), new Color(0.28f, 0.30f, 0.34f));
-            CreateStageBlock("PlayerPodium", studioRoot.transform, new Vector3(0f, 0.55f, -2.35f), new Vector3(1.1f, 1.1f, 0.6f), new Color(0.36f, 0.38f, 0.42f));
-            CreateStageBlock("RivalPodium", studioRoot.transform, new Vector3(0f, 0.55f, 1.8f), new Vector3(1.1f, 1.1f, 0.6f), new Color(0.36f, 0.38f, 0.42f));
+            var playerPodiumGo = CreateStageBlock("PlayerPodium", studioRoot.transform, new Vector3(0f, 0.55f, -2.35f), new Vector3(1.1f, 1.1f, 0.6f), new Color(0.36f, 0.38f, 0.42f));
+            var rivalPodiumGo = CreateStageBlock("RivalPodium", studioRoot.transform, new Vector3(0f, 0.55f, 1.8f), new Vector3(1.1f, 1.1f, 0.6f), new Color(0.36f, 0.38f, 0.42f));
+
+            var playerPodiumScreen = EnsurePodiumScreen("PlayerPodiumScreen", playerPodiumGo.transform, isPlayerSide: true);
+            var rivalPodiumScreen = EnsurePodiumScreen("RivalPodiumScreen", rivalPodiumGo.transform, isPlayerSide: false);
+
+            var playerAnchor = new GameObject("PlayerSpawnAnchor");
+            playerAnchor.transform.SetParent(studioRoot.transform, false);
+            playerAnchor.transform.position = new Vector3(-2.43f, 0.1f, 2.17f);
+            playerAnchor.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
             var rivalAnchor = new GameObject("RivalSpawnAnchor");
             rivalAnchor.transform.SetParent(studioRoot.transform, false);
-            rivalAnchor.transform.position = new Vector3(0f, 0.1f, 2.35f);
+            rivalAnchor.transform.position = new Vector3(2.43f, 0.1f, 2.17f);
             rivalAnchor.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
             // Controlador, Apresentação e HUD do Debate
@@ -249,6 +312,9 @@ namespace Mandato.Editor
             presSo.FindProperty("studioCamera").objectReferenceValue = cam;
             presSo.FindProperty("rivalSpawnAnchor").objectReferenceValue = rivalAnchor.transform;
             presSo.FindProperty("defaultRivalPrefab").objectReferenceValue = defaultRivalPrefab;
+            presSo.FindProperty("playerSpawnAnchor").objectReferenceValue = playerAnchor.transform;
+            presSo.FindProperty("defaultPlayerPrefab").objectReferenceValue = defaultPlayerPrefab;
+            presSo.FindProperty("idleStateName").stringValue = "Idle01";
             presSo.FindProperty("studioKeyLight").objectReferenceValue = keyLight;
             presSo.FindProperty("sfxSource").objectReferenceValue = audioSource;
             presSo.ApplyModifiedPropertiesWithoutUndo();
@@ -273,6 +339,9 @@ namespace Mandato.Editor
             var ctrlSo = new SerializedObject(controller);
             ctrlSo.FindProperty("hudPresenter").objectReferenceValue = hudPresenter;
             ctrlSo.FindProperty("studioPresentation").objectReferenceValue = presentation;
+            ctrlSo.FindProperty("playerPodiumScreen").objectReferenceValue = playerPodiumScreen;
+            ctrlSo.FindProperty("rivalPodiumScreen").objectReferenceValue = rivalPodiumScreen;
+            ctrlSo.FindProperty("fallbackPlayerCharacter").objectReferenceValue = defaultPlayerChar;
             ctrlSo.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(debateScene, DebateScenePath);
@@ -283,7 +352,61 @@ namespace Mandato.Editor
             }
         }
 
-        private static void CreateStageBlock(string name, Transform parent, Vector3 pos, Vector3 scale, Color color)
+        private static DebatePodiumScreenPresenter EnsurePodiumScreen(string name, Transform parent, bool isPlayerSide)
+        {
+            Transform existing = parent.Find(name);
+            GameObject go;
+            if (existing != null)
+            {
+                go = existing.gameObject;
+            }
+            else
+            {
+                go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                go.name = name;
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = new Vector3(0f, 0f, -0.515f);
+                go.transform.localRotation = Quaternion.identity;
+                go.transform.localScale = new Vector3(0.56f, 0.84f, 1f);
+                var col = go.GetComponent<Collider>();
+                if (col != null) Object.DestroyImmediate(col);
+            }
+
+            string matPath = isPlayerSide
+                ? "Assets/UI/Debate/DebatePodiumPlayer.mat"
+                : "Assets/UI/Debate/DebatePodiumRival.mat";
+            string psPath = isPlayerSide
+                ? "Assets/UI/Debate/DebatePodiumPlayerPanelSettings.asset"
+                : "Assets/UI/Debate/DebatePodiumRivalPanelSettings.asset";
+            const string uxmlPath = "Assets/UI/Debate/DebatePodiumScreen.uxml";
+
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            var ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(psPath);
+            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(uxmlPath);
+
+            var renderer = go.GetComponent<MeshRenderer>();
+            if (renderer != null && mat != null)
+            {
+                renderer.sharedMaterial = mat;
+            }
+
+            var uiDoc = go.GetComponent<UIDocument>() ?? go.AddComponent<UIDocument>();
+            if (ps != null) uiDoc.panelSettings = ps;
+            if (uxml != null) uiDoc.visualTreeAsset = uxml;
+
+            var presenter = go.GetComponent<DebatePodiumScreenPresenter>() ?? go.AddComponent<DebatePodiumScreenPresenter>();
+            var so = new SerializedObject(presenter);
+            so.FindProperty("uiDocument").objectReferenceValue = uiDoc;
+            so.FindProperty("uxmlAsset").objectReferenceValue = uxml;
+            so.FindProperty("panelSettings").objectReferenceValue = ps;
+            so.FindProperty("isPlayerSide").boolValue = isPlayerSide;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(presenter);
+
+            return presenter;
+        }
+
+        private static GameObject CreateStageBlock(string name, Transform parent, Vector3 pos, Vector3 scale, Color color)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -301,6 +424,7 @@ namespace Mandato.Editor
                     renderer.sharedMaterial = mat;
                 }
             }
+            return go;
         }
 
         private static void EnsureSceneInBuildSettings(string scenePath)

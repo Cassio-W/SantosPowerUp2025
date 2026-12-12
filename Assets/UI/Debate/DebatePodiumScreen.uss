@@ -1,0 +1,84 @@
+/* ============================================================
+   TELA CRT VERTICAL DO PALANQUE — DEBATE PRESIDENCIAL 2029
+   Resolução alvo: 512 x 768 (RenderTexture World-Space)
+   ============================================================ */
+
+.podium-screen-root {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    background-color: #0b1017;
+    padding: 36px 28px;
+    border-width: 10px;
+    border-color: #2c3748;
+}
+
+.podium-accent-bar {
+    height: 16px;
+    background-color: #38bdf8;
+    flex-shrink: 0;
+}
+
+.podium-player .podium-accent-bar {
+    background-color: #38bdf8;
+}
+
+.podium-player .podium-divider {
+    background-color: #0284c7;
+}
+
+.podium-rival .podium-accent-bar {
+    background-color: #ef4444;
+}
+
+.podium-rival .podium-divider {
+    background-color: #b91c1c;
+}
+
+.podium-name-section {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    padding: 16px 8px;
+}
+
+.podium-candidate-name {
+    font-size: 54px;
+    -unity-font-style: bold;
+    color: #f8fafc;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    letter-spacing: 2px;
+}
+
+.podium-divider {
+    height: 4px;
+    background-color: #334155;
+    margin: 12px 16px;
+    flex-shrink: 0;
+}
+
+.podium-score-section {
+    flex-grow: 2;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.podium-score-kicker {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: #94a3b8;
+    letter-spacing: 5px;
+    margin-bottom: 6px;
+    -unity-text-align: middle-center;
+}
+
+.podium-score-value {
+    font-size: 220px;
+    -unity-font-style: bold;
+    color: #ffffff;
+    -unity-text-align: middle-center;
+}
