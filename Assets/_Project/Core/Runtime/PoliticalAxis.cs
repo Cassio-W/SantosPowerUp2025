@@ -3,6 +3,16 @@ using UnityEngine;
 
 namespace Mandato.Core
 {
+    public enum PoliticalIdeology
+    {
+        None,
+        Ditadura,
+        Libertarianismo,
+        Socialismo,
+        Tradicionalismo,
+        Ambientalismo
+    }
+
     [Serializable]
     public class PoliticalAxis
     {
@@ -89,6 +99,59 @@ namespace Mandato.Core
         {
             return x >= minX && x <= maxX && y >= minY && y <= maxY;
         }
+
+        public PoliticalIdeology ActiveIdeology
+        {
+            get
+            {
+                if (IsInRange(MinValue, 2, 3, MaxValue))
+                    return PoliticalIdeology.Ditadura;
+
+                if (IsInRange(3, MaxValue, -2, MaxValue))
+                    return PoliticalIdeology.Tradicionalismo;
+
+                if (IsInRange(-2, MaxValue, MinValue, -3))
+                    return PoliticalIdeology.Libertarianismo;
+
+                if (IsInRange(MinValue, -3, MinValue, 2))
+                    return PoliticalIdeology.Socialismo;
+
+                if (IsInRange(-2, 0, -2, 0) && !(x == 0 && y == 0))
+                    return PoliticalIdeology.Ambientalismo;
+
+                return PoliticalIdeology.None;
+            }
+        }
+
+        public string ActiveIdeologyName => ActiveIdeology switch
+        {
+            PoliticalIdeology.Ditadura => "Ditadura",
+            PoliticalIdeology.Libertarianismo => "Libertarianismo",
+            PoliticalIdeology.Socialismo => "Socialismo",
+            PoliticalIdeology.Tradicionalismo => "Tradicionalismo",
+            PoliticalIdeology.Ambientalismo => "Ambientalismo",
+            _ => "Centro"
+        };
+
+        public string ActiveIdeologyPerkName => ActiveIdeology switch
+        {
+            PoliticalIdeology.Ditadura => "Imunidade Populacional",
+            PoliticalIdeology.Libertarianismo => "Livre Mercado",
+            PoliticalIdeology.Socialismo => "Populismo Total",
+            PoliticalIdeology.Tradicionalismo => "Teocracia",
+            PoliticalIdeology.Ambientalismo => "Mãe Natureza",
+            _ => string.Empty
+        };
+
+        public string ActiveIdeologyPerkDescription => ActiveIdeology switch
+        {
+            PoliticalIdeology.Ditadura => "A Popularidade pode chegar a 0% sem Game Over contanto que a Soberania esteja em pelo menos 50%.",
+            PoliticalIdeology.Libertarianismo => "Soberania e Economia ficam conectadas: sempre que uma for alterada, a outra também é.",
+            PoliticalIdeology.Socialismo => "A Popularidade aumenta em 5% sempre que houver perda de Economia ou Soberania.",
+            PoliticalIdeology.Tradicionalismo => "Nenhum atributo pode ganhar ou perder mais de 20% por mês.",
+            PoliticalIdeology.Ambientalismo => "Ganhos de Meio-Ambiente concedem 25% desse ganho a outro atributo aleatório; ganhos de Soberania são reduzidos em 25%.",
+            _ => string.Empty
+        };
 
         public string Quadrant
         {

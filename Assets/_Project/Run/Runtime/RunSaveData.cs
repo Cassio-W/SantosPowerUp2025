@@ -119,6 +119,8 @@ namespace Mandato.Run
         public ElectionState election = new ElectionState();
 
         public int freezeMonthsRemaining = 0;
+        public int preventPopularityLossMonthsRemaining = 0;
+        public StatBlock monthlyStatDeltas = new StatBlock(0, 0, 0, 0, 0);
         public bool hasLastDecisionStats = false;
         public StatBlock lastDecisionStatsBefore = new StatBlock();
 
@@ -154,6 +156,8 @@ namespace Mandato.Run
                 war = runState.war != null ? runState.war.Clone() : new WarState(),
                 election = runState.election != null ? runState.election.Clone() : new ElectionState(),
                 freezeMonthsRemaining = runState.freezeMonthsRemaining,
+                preventPopularityLossMonthsRemaining = runState.preventPopularityLossMonthsRemaining,
+                monthlyStatDeltas = runState.monthlyStatDeltas != null ? runState.monthlyStatDeltas.Clone() : new StatBlock(0, 0, 0, 0, 0),
                 hasLastDecisionStats = runState.hasLastDecisionStats,
                 lastDecisionStatsBefore = runState.lastDecisionStatsBefore != null ? runState.lastDecisionStatsBefore.Clone() : new StatBlock()
             };
@@ -293,6 +297,8 @@ namespace Mandato.Run
             runState.war = war != null ? war.Clone() : new WarState();
             runState.election = election != null ? election.Clone() : new ElectionState();
             runState.freezeMonthsRemaining = freezeMonthsRemaining;
+            runState.preventPopularityLossMonthsRemaining = preventPopularityLossMonthsRemaining;
+            runState.monthlyStatDeltas = monthlyStatDeltas != null ? monthlyStatDeltas.Clone() : new StatBlock(0, 0, 0, 0, 0);
             runState.hasLastDecisionStats = hasLastDecisionStats;
             runState.lastDecisionStatsBefore = lastDecisionStatsBefore != null ? lastDecisionStatsBefore.Clone() : new StatBlock();
 

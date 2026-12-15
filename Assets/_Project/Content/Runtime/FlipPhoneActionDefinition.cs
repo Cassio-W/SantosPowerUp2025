@@ -29,7 +29,8 @@ namespace Mandato.Content
         TriggerWar,
         PreventCorruptionChange,
         UndoLastDecisionStats,
-        SkipProposalsFreezeStats
+        SkipProposalsFreezeStats,
+        PreventPopularityLoss
     }
 
     [Serializable]
@@ -81,6 +82,7 @@ namespace Mandato.Content
         public static FlipPhoneEffect CreatePreventStatLoss() => new FlipPhoneEffect { effectType = FlipPhoneEffectType.PreventStatLoss };
         public static FlipPhoneEffect CreateModifyNpcRelation(int delta, string npcId = "") => new FlipPhoneEffect { effectType = FlipPhoneEffectType.ModifyNpcRelation, deltaNpcRelation = delta, targetId = npcId };
         public static FlipPhoneEffect CreateTriggerWar(WarLevel level, string targetCountryId = "") => new FlipPhoneEffect { effectType = FlipPhoneEffectType.TriggerWar, warLevel = level, targetId = targetCountryId };
+        public static FlipPhoneEffect CreatePreventPopularityLoss(int duration = 2) => new FlipPhoneEffect { effectType = FlipPhoneEffectType.PreventPopularityLoss, duration = duration };
     }
 
     [Serializable]

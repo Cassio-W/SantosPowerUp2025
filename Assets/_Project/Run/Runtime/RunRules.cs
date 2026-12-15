@@ -37,7 +37,8 @@ namespace Mandato.Run
             StatBlock stats,
             RunCalendar calendar,
             WarOutcome warOutcome = WarOutcome.None,
-            ElectionOutcome electionOutcome = ElectionOutcome.None)
+            ElectionOutcome electionOutcome = ElectionOutcome.None,
+            bool hasPopularImmunity = false)
         {
             if (stats == null) return RunTermination.Ongoing;
 
@@ -45,7 +46,8 @@ namespace Mandato.Run
             if (stats.economy <= StatBlock.MinValue)
                 return RunTermination.CreateDefeat("Colapso Econômico: O país entrou em falência fiscal.");
 
-            if (stats.popularApproval <= StatBlock.MinValue)
+            if (stats.popularApproval <= StatBlock.MinValue &&
+                !(hasPopularImmunity && stats.internationalRelations >= 50))
                 return RunTermination.CreateDefeat("Revolta Popular: O descontentamento generalizado levou ao impeachment.");
 
             if (stats.climaticChanges <= StatBlock.MinValue)

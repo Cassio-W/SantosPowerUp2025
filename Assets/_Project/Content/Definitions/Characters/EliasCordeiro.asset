@@ -33,6 +33,10 @@ MonoBehaviour:
   startingPerkIds: []
   blockedPerks: []
   blockedPerkIds: []
+  startingEvents:
+  - {fileID: 11400000, guid: c75e0001918319344afb84af7fcc0001, type: 2}
+  startingEventIds:
+  - PerseguicaoPolitica
   extraUnlockedActions: []
   extraUnlockedActionIds: []
   startingActionCharges: []
@@ -47,5 +51,6 @@ MonoBehaviour:
   randomStartingPerksCount: 0
   randomStartingActionsCount: 0
   initialNpcRelations: []
-  uniqueAbilityIds: []
-  uniqueAbilityDescription: 
+  uniqueAbilityIds:
+  - PerseguicaoPolitica
+  uniqueAbilityDescription: "Inicia o mandato com o evento Persegui\xE7\xE3o Pol\xEDtica." 

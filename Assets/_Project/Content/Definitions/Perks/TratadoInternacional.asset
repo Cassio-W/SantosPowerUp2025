@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: TratadoInternacional
   m_EditorClassIdentifier: Mandato.Content::Mandato.Content.PerkDefinition
   id: TratadoInternacional
-  title: Tratado Comercial do Oriente
-  description: "Abertura de novos mercados bilaterais e fluxos de com\xE9rcio exterior."
   title: Tratado com o Oriente
   description: "Com Rela\xE7\xE3o Internacional acima de 50, Popularidade e Economia aumentam em 1 por m\xEAs."
   icon: {fileID: 21300000, guid: 4a04876d9abd37745933edd9355bc8be, type: 3}
@@ -29,7 +27,6 @@ MonoBehaviour:
   rescueMessage: 
   statDeltasPerMonth:
     climaticChanges: 0
-    internationalRelations: 4
     internationalRelations: 0
     popularApproval: 1
     economy: 1
@@ -41,10 +38,8 @@ MonoBehaviour:
     climaticChanges: 0
     internationalRelations: 0
     popularApproval: 0
-    economy: 2
     economy: 0
     corruption: 0
-  corruptionImmunity: 0
   expirationStatBonus:
     climaticChanges: 0
     internationalRelations: 0

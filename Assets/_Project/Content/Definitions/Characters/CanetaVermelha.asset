@@ -41,7 +41,7 @@ MonoBehaviour:
   randomizeInitialStats: 1
   minRandomStatValue: 20
   maxRandomStatValue: 80
-  randomizeCorruption: 1
+  randomizeCorruption: 0
   minRandomCorruptionValue: 10
   maxRandomCorruptionValue: 40
   randomStartingPerksCount: 1

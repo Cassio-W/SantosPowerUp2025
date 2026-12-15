@@ -21,7 +21,8 @@ namespace Mandato.Run
             "AliancaLegislativo",
             "MovimentoAmbientalista",
             "SempreAposteEmNada",
-            "ThisIsBrasil"
+            "ThisIsBrasil",
+            "VigiarEPunir"
         };
 
         private static readonly string[] DefaultActionPool =
@@ -37,14 +38,15 @@ namespace Mandato.Run
 
         public static void Apply(CharacterDefinition character, RunState runState)
         {
-            Apply(character, runState, null, null);
+            Apply(character, runState, null, null, null);
         }
 
         public static void Apply(
             CharacterDefinition character,
             RunState runState,
             IReadOnlyDictionary<string, PerkDefinition> perkCatalog = null,
-            IReadOnlyDictionary<string, FlipPhoneActionDefinition> actionCatalog = null)
+            IReadOnlyDictionary<string, FlipPhoneActionDefinition> actionCatalog = null,
+            IReadOnlyDictionary<string, RunEventDefinition> eventCatalog = null)
         {
             if (character == null || runState == null) return;
 
@@ -236,6 +238,20 @@ namespace Mandato.Run
                         }
                     }
                 }
+            }
+
+            // 7b. Eventos iniciais do personagem (ex: Dr. Elias Cordeiro -> Perseguição Política)
+            foreach (var eventId in character.GetStartingEventIds())
+            {
+                if (string.IsNullOrEmpty(eventId)) continue;
+
+                int duration = string.Equals(eventId, "PerseguicaoPolitica", StringComparison.OrdinalIgnoreCase) ? 48 : 3;
+                if (eventCatalog != null && eventCatalog.TryGetValue(eventId, out var evDef) && evDef != null && evDef.durationMonths > 0)
+                {
+                    duration = evDef.durationMonths;
+                }
+
+                runState.TriggerEvent(eventId, duration);
             }
 
             // 8. Atualiza o status de término da run após novos atributos

@@ -201,6 +201,19 @@ namespace Mandato.Infrastructure
                             }
                         }
                     }
+
+                    if (ch.startingEvents != null)
+                    {
+                        foreach (var ev in ch.startingEvents)
+                        {
+                            if (ev != null)
+                            {
+                                string eKey = !string.IsNullOrEmpty(ev.id) ? ev.id : ev.name;
+                                if (!string.IsNullOrEmpty(eKey) && !events.ContainsKey(eKey))
+                                    events[eKey] = ev;
+                            }
+                        }
+                    }
                 }
             }
 

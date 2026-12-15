@@ -46,6 +46,8 @@ namespace Mandato.Run
         public string activeCharacterId = string.Empty;
         public bool preventStatLossThisMonth = false;
         public bool preventCorruptionChangeThisMonth = false;
+        public int preventPopularityLossMonthsRemaining = 0;
+        public StatBlock monthlyStatDeltas = new StatBlock(0, 0, 0, 0, 0);
         public int freezeMonthsRemaining = 0;
         public StatBlock lastDecisionStatsBefore = new StatBlock();
         public bool hasLastDecisionStats = false;
@@ -118,6 +120,8 @@ namespace Mandato.Run
             activeCharacterId = string.Empty;
             preventStatLossThisMonth = false;
             preventCorruptionChangeThisMonth = false;
+            preventPopularityLossMonthsRemaining = 0;
+            monthlyStatDeltas = new StatBlock(0, 0, 0, 0, 0);
             freezeMonthsRemaining = 0;
             lastDecisionStatsBefore = new StatBlock();
             hasLastDecisionStats = false;
@@ -478,8 +482,7 @@ namespace Mandato.Run
                 }
                 else
                 {
-                    bool isClimateRescue = (def != null && def.isEmergencyRescue && def.rescueStat == StatId.ClimaticChanges) ||
-                                           string.Equals(activeId, "ReservaFlorestal", StringComparison.OrdinalIgnoreCase);
+                    bool isClimateRescue = (def != null && def.isEmergencyRescue && def.rescueStat == StatId.ClimaticChanges);
                     bool isRelationsRescue = (def != null && def.isEmergencyRescue && def.rescueStat == StatId.InternationalRelations) ||
                                              string.Equals(activeId, "AliancaEUA", StringComparison.OrdinalIgnoreCase);
                     bool isEconomyRescue = (def != null && def.isEmergencyRescue && def.rescueStat == StatId.Economy);
@@ -564,8 +567,7 @@ namespace Mandato.Run
                     continue;
                 }
 
-                bool isClimateRescue = (def != null && def.isEmergencyRescue && def.rescueStat == StatId.ClimaticChanges) ||
-                                       string.Equals(perkId, "ReservaFlorestal", StringComparison.OrdinalIgnoreCase);
+                bool isClimateRescue = (def != null && def.isEmergencyRescue && def.rescueStat == StatId.ClimaticChanges);
 
                 bool isRelationsRescue = (def != null && def.isEmergencyRescue && def.rescueStat == StatId.InternationalRelations) ||
                                          string.Equals(perkId, "AliancaEUA", StringComparison.OrdinalIgnoreCase);
@@ -633,6 +635,29 @@ namespace Mandato.Run
             }
         }
 
+        public float GetPopularityLossToRelationsGainRatio(IReadOnlyDictionary<string, PerkDefinition> perkCatalog = null)
+        {
+            if (activePerkIds == null || activePerkIds.Count == 0) return 0f;
+
+            float totalRatio = 0f;
+            foreach (var perkId in activePerkIds)
+            {
+                if (string.IsNullOrEmpty(perkId)) continue;
+                var state = GetActivePerkState(perkId);
+                if (state != null && state.IsOnCooldown) continue;
+
+                if (perkCatalog != null && perkCatalog.TryGetValue(perkId, out var def) && def != null && def.popularityLossToRelationsGainRatio > 0f)
+                {
+                    totalRatio += def.popularityLossToRelationsGainRatio;
+                }
+                else if (string.Equals(perkId, "VigiarEPunir", StringComparison.OrdinalIgnoreCase))
+                {
+                    totalRatio += 0.50f;
+                }
+            }
+            return UnityEngine.Mathf.Clamp01(totalRatio);
+        }
+
         public bool HasPopularityLossToRelationsConversion(IReadOnlyDictionary<string, PerkDefinition> perkCatalog = null)
         {
             if (activePerkIds == null || activePerkIds.Count == 0) return false;
@@ -696,41 +721,19 @@ namespace Mandato.Run
 
         public void ApplyStatDelta(StatId id, int delta, IReadOnlyDictionary<string, PerkDefinition> perkCatalog = null)
         {
-            if (!termination.IsOngoing) return;
+            if (!termination.IsOngoing || delta == 0) return;
 
-            if (preventStatLossThisMonth && delta < 0 && id != StatId.Corruption)
+            var singleImpact = new StatBlock(0, 0, 0, 0, 0);
+            switch (id)
             {
-                return;
+                case StatId.ClimaticChanges: singleImpact.climaticChanges = delta; break;
+                case StatId.InternationalRelations: singleImpact.internationalRelations = delta; break;
+                case StatId.PopularApproval: singleImpact.popularApproval = delta; break;
+                case StatId.Economy: singleImpact.economy = delta; break;
+                case StatId.Corruption: singleImpact.corruption = delta; break;
             }
 
-            if ((id == StatId.PopularApproval || id == StatId.InternationalRelations) && delta < 0)
-            {
-                float lossReduction = GetPopularityAndRelationsLossReduction(perkCatalog);
-                if (lossReduction > 0f)
-                {
-                    delta = UnityEngine.Mathf.RoundToInt(delta * (1f - lossReduction));
-                }
-            }
-
-            if (id == StatId.PopularApproval && delta < 0 && election != null && election.isActive)
-            {
-                float reduction = GetCampaignPopularityLossReduction(perkCatalog);
-                if (reduction > 0f)
-                {
-                    delta = UnityEngine.Mathf.RoundToInt(delta * (1f - reduction));
-                }
-            }
-
-            if (id == StatId.PopularApproval && delta < 0 && HasPopularityLossToRelationsConversion(perkCatalog))
-            {
-                stats.ApplyDelta(StatId.InternationalRelations, delta);
-            }
-            else
-            {
-                stats.ApplyDelta(id, delta);
-            }
-
-            UpdateTermination();
+            ApplyStatImpacts(singleImpact, hasCorruptionMods: false, perkCatalog: perkCatalog);
         }
 
         public void ApplyStatImpacts(StatBlock impacts, bool hasCorruptionMods = false, IReadOnlyDictionary<string, PerkDefinition> perkCatalog = null)
@@ -750,6 +753,11 @@ namespace Mandato.Run
             if (preventCorruptionChangeThisMonth)
             {
                 effective.corruption = 0;
+            }
+
+            if (preventPopularityLossMonthsRemaining > 0 && effective.popularApproval < 0)
+            {
+                effective.popularApproval = 0;
             }
 
             if (effective.popularApproval < 0 || effective.internationalRelations < 0)
@@ -773,8 +781,24 @@ namespace Mandato.Run
                 }
             }
 
+            ApplyPoliticalIdeologyModifiers(effective);
+
             int corruptionBonus = hasCorruptionMods ? UnityEngine.Mathf.RoundToInt(effective.corruption * 0.2f) : 0;
             int totalPopDelta = effective.popularApproval + corruptionBonus;
+
+            // Vigiar e Punir: sempre que perder Popularidade, metade do valor perdido é obtido em Relação Internacional
+            if (effective.popularApproval < 0)
+            {
+                float gainRatio = GetPopularityLossToRelationsGainRatio(perkCatalog);
+                if (gainRatio > 0f)
+                {
+                    int relGain = UnityEngine.Mathf.RoundToInt(Math.Abs(effective.popularApproval) * gainRatio);
+                    if (relGain > 0)
+                    {
+                        effective.internationalRelations += relGain;
+                    }
+                }
+            }
 
             // O Grande Irmão / Vigiar e Punir: impede queda de Popularidade e converte a perda em queda de Relações Internacionais
             if (totalPopDelta < 0 && HasPopularityLossToRelationsConversion(perkCatalog))
@@ -783,9 +807,110 @@ namespace Mandato.Run
                 effective.internationalRelations += totalPopDelta;
             }
 
+            // Garante teto mensal da Teocracia mesmo após efeitos de ideologia/perks
+            if (politicalAxis != null && politicalAxis.ActiveIdeology == PoliticalIdeology.Tradicionalismo)
+            {
+                ApplyTeocraciaMonthlyLimit(effective, hasCorruptionMods);
+            }
+
+            int climateBefore = stats.climaticChanges;
+            int relationsBefore = stats.internationalRelations;
+            int approvalBefore = stats.popularApproval;
+            int economyBefore = stats.economy;
+            int corruptionBefore = stats.corruption;
+
             stats.ApplyImpacts(effective, hasCorruptionMods);
 
+            if (monthlyStatDeltas == null) monthlyStatDeltas = new StatBlock(0, 0, 0, 0, 0);
+            monthlyStatDeltas.climaticChanges += stats.climaticChanges - climateBefore;
+            monthlyStatDeltas.internationalRelations += stats.internationalRelations - relationsBefore;
+            monthlyStatDeltas.popularApproval += stats.popularApproval - approvalBefore;
+            monthlyStatDeltas.economy += stats.economy - economyBefore;
+            monthlyStatDeltas.corruption += stats.corruption - corruptionBefore;
+
             UpdateTermination();
+        }
+
+        private void ApplyPoliticalIdeologyModifiers(StatBlock effective)
+        {
+            if (politicalAxis == null || effective == null) return;
+
+            switch (politicalAxis.ActiveIdeology)
+            {
+                case PoliticalIdeology.Libertarianismo:
+                    if (effective.economy != 0 && effective.internationalRelations == 0)
+                    {
+                        effective.internationalRelations = effective.economy;
+                    }
+                    else if (effective.internationalRelations != 0 && effective.economy == 0)
+                    {
+                        effective.economy = effective.internationalRelations;
+                    }
+                    else if (effective.economy != 0 && effective.internationalRelations != 0)
+                    {
+                        int linked = effective.economy + effective.internationalRelations;
+                        effective.economy = linked;
+                        effective.internationalRelations = linked;
+                    }
+                    break;
+
+                case PoliticalIdeology.Socialismo:
+                    if (effective.economy < 0 || effective.internationalRelations < 0)
+                    {
+                        effective.popularApproval += 5;
+                    }
+                    break;
+
+                case PoliticalIdeology.Ambientalismo:
+                    if (effective.internationalRelations > 0)
+                    {
+                        effective.internationalRelations = UnityEngine.Mathf.RoundToInt(effective.internationalRelations * 0.75f);
+                    }
+
+                    if (effective.climaticChanges > 0)
+                    {
+                        int bonus = UnityEngine.Mathf.RoundToInt(effective.climaticChanges * 0.25f);
+                        if (bonus > 0)
+                        {
+                            int rollSeed = (seed != 0 ? seed : 1337)
+                                           ^ ((calendar != null ? calendar.currentMonthIndex : 1) * 7919)
+                                           ^ ((decisionHistory != null ? decisionHistory.Count : 0) * 104729);
+                            int targetIdx = new Random(rollSeed).Next(0, 3);
+                            switch (targetIdx)
+                            {
+                                case 0: effective.economy += bonus; break;
+                                case 1: effective.popularApproval += bonus; break;
+                                case 2: effective.internationalRelations += bonus; break;
+                            }
+                        }
+                    }
+                    break;
+            }
+        }
+
+        private void ApplyTeocraciaMonthlyLimit(StatBlock effective, bool hasCorruptionMods)
+        {
+            if (monthlyStatDeltas == null) monthlyStatDeltas = new StatBlock(0, 0, 0, 0, 0);
+
+            ClampDeltaToMonthlyLimit(ref effective.climaticChanges, monthlyStatDeltas.climaticChanges);
+            ClampDeltaToMonthlyLimit(ref effective.economy, monthlyStatDeltas.economy);
+            ClampDeltaToMonthlyLimit(ref effective.corruption, monthlyStatDeltas.corruption);
+
+            int corruptionBonus = hasCorruptionMods ? UnityEngine.Mathf.RoundToInt(effective.corruption * 0.2f) : 0;
+            int totalRelations = effective.internationalRelations + corruptionBonus;
+            ClampDeltaToMonthlyLimit(ref totalRelations, monthlyStatDeltas.internationalRelations);
+            effective.internationalRelations = totalRelations - corruptionBonus;
+
+            int totalApproval = effective.popularApproval + corruptionBonus;
+            ClampDeltaToMonthlyLimit(ref totalApproval, monthlyStatDeltas.popularApproval);
+            effective.popularApproval = totalApproval - corruptionBonus;
+        }
+
+        private static void ClampDeltaToMonthlyLimit(ref int delta, int alreadyApplied, int limit = 20)
+        {
+            int target = alreadyApplied + delta;
+            if (target > limit) delta = limit - alreadyApplied;
+            else if (target < -limit) delta = -limit - alreadyApplied;
         }
 
         public void ApplyPoliticalDelta(int deltaX, int deltaY)
@@ -960,11 +1085,13 @@ namespace Mandato.Run
 
         public void UpdateTermination()
         {
+            bool hasPopularImmunity = politicalAxis != null && politicalAxis.ActiveIdeology == PoliticalIdeology.Ditadura;
             termination = RunRules.Evaluate(
                 stats,
                 calendar,
                 war != null ? war.outcome : WarOutcome.None,
-                election != null ? election.outcome : ElectionOutcome.None
+                election != null ? election.outcome : ElectionOutcome.None,
+                hasPopularImmunity
             );
         }
 

@@ -22,13 +22,25 @@ MonoBehaviour:
   unlockByDefault: 0
   conditions: []
   effects:
-  - effectType: 7
+  - effectType: 0
     statImpacts:
       climaticChanges: 0
       internationalRelations: 0
       popularApproval: 0
       economy: 0
       corruption: 15
+    deltaPoliticalX: 0
+    deltaPoliticalY: 0
+    targetId: 
+    duration: 0
+    injectOnTop: 0
+  - effectType: 7
+    statImpacts:
+      climaticChanges: 0
+      internationalRelations: 0
+      popularApproval: 0
+      economy: 0
+      corruption: 0
     deltaPoliticalX: 0
     deltaPoliticalY: 0
     targetId: 

@@ -243,6 +243,7 @@ namespace Mandato.Infrastructure
         {
             PopulateFromResourcesOrEditor(ref startingActions);
             PopulateFromResourcesOrEditor(ref perksCatalog);
+            PopulateFromResourcesOrEditor(ref eventsCatalog);
             PopulateFromResourcesOrEditor(ref questsCatalog);
             PopulateFromResourcesOrEditor(ref npcsCatalog);
 

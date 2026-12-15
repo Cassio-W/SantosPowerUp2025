@@ -26,7 +26,7 @@ MonoBehaviour:
     statImpacts:
       climaticChanges: 0
       internationalRelations: 0
-      popularApproval: 20
+      popularApproval: 15
       economy: 0
       corruption: 15
     deltaPoliticalX: 0

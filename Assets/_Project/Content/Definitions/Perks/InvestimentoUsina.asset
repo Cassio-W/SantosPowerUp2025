@@ -13,15 +13,11 @@ MonoBehaviour:
   m_Name: InvestimentoUsina
   m_EditorClassIdentifier: Mandato.Content::Mandato.Content.PerkDefinition
   id: InvestimentoUsina
-  title: "Complexo Nuclear em Opera\xE7\xE3o"
-  description: "Gera\xE7\xE3o cont\xEDnua de energia limpa para a matriz industrial
-    nacional."
   title: "Investimento \xE0 longo prazo"
   description: "Recebe +25 de Economia 12 meses ap\xF3s obter o perk."
   icon: {fileID: 21300000, guid: 7f1ec9fc71943f643854425cba3b8e2b, type: 3}
   isPassive: 1
   isOneTimeUse: 0
-  durationMonths: 0
   durationMonths: 12
   isEmergencyRescue: 0
   rescueAnyDepletedStat: 0
@@ -30,14 +26,11 @@ MonoBehaviour:
   rechargeMonths: 0
   rescueMessage: 
   statDeltasPerMonth:
-    climaticChanges: 4
-    internationalRelations: 2
     climaticChanges: 0
     internationalRelations: 0
     popularApproval: 0
     economy: 0
     corruption: 0
-  corruptionImmunity: 0
   hasMonthlyCondition: 0
   conditionStat: 1
   conditionMinStatValue: 51

@@ -67,6 +67,8 @@ namespace Mandato.Content
         public int campaignEndPopularityBonus = 0;
         [Tooltip("Redução percentual (0..1) nas perdas de Popularidade e Relações Internacionais (O Grande Irmão = 0.20).")]
         public float popularityAndRelationsLossReduction = 0f;
+        [Tooltip("Proporção (0..1) da perda de Popularidade convertida em GANHO de Relações Internacionais (Vigiar e Punir = 0.50).")]
+        public float popularityLossToRelationsGainRatio = 0f;
 
         public static PerkDefinition CreateRuntimeInstance(
             string id,

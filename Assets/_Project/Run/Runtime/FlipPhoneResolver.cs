@@ -33,6 +33,7 @@ namespace Mandato.Run
         public bool preventedCorruptionChange = false;
         public bool undidLastDecisionStats = false;
         public int skippedFrozenMonths = 0;
+        public int preventedPopularityLossMonths = 0;
 
         /// <summary>Nível da guerra declarada por esta ação (TriggerWar ou assassinato de líder estrangeiro).</summary>
         public WarLevel startedWarLevel = WarLevel.None;
@@ -374,6 +375,12 @@ namespace Mandato.Run
                             runState.freezeMonthsRemaining = Math.Max(runState.freezeMonthsRemaining, freezeMonths);
                             report.skippedFrozenMonths = freezeMonths;
                             report.dismissedCurrentProposal = true;
+                            break;
+
+                        case FlipPhoneEffectType.PreventPopularityLoss:
+                            int popMonths = effect.duration > 0 ? effect.duration : 2;
+                            runState.preventPopularityLossMonthsRemaining = Math.Max(runState.preventPopularityLossMonthsRemaining, popMonths);
+                            report.preventedPopularityLossMonths = popMonths;
                             break;
                     }
                 }

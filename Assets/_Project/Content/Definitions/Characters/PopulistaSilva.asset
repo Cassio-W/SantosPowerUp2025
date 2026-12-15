@@ -33,12 +33,12 @@ MonoBehaviour:
   startingPerkIds: []
   blockedPerks: []
   blockedPerkIds: []
-  extraUnlockedActions:
-  - {fileID: 11400000, guid: a11f84b68471ade47bf5fc0f3da00004, type: 2}
-  - {fileID: 11400000, guid: a11f84b68471ade47bf5fc0f3da00005, type: 2}
-  - {fileID: 11400000, guid: e51f84b68471ade47bf5fc0f3da0002b, type: 2}
+  extraUnlockedActions: []
   extraUnlockedActionIds: []
-  startingActionCharges: []
+  startingActionCharges:
+  - action: {fileID: 11400000, guid: e51f84b68471ade47bf5fc0f3da0001a, type: 2}
+    actionId: action_pronunciamento_nacional
+    charges: 3
   lockedActions: []
   lockedActionIds: []
   randomizeInitialStats: 0

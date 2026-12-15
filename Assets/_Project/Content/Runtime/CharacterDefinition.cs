@@ -102,6 +102,12 @@ namespace Mandato.Content
         [Tooltip("IDs em texto dos Perks bloqueados (fallback).")]
         public List<string> blockedPerkIds = new List<string>();
 
+        [Header("Eventos Iniciais")]
+        [Tooltip("Arraste os ScriptableObjects de Eventos iniciais da run.")]
+        public List<RunEventDefinition> startingEvents = new List<RunEventDefinition>();
+        [Tooltip("IDs em texto dos Eventos iniciais (fallback).")]
+        public List<string> startingEventIds = new List<string>();
+
         [Header("Ações do Flip-Phone")]
         [Tooltip("Arraste as ações do celular desbloqueadas para este personagem.")]
         public List<FlipPhoneActionDefinition> extraUnlockedActions = new List<FlipPhoneActionDefinition>();
@@ -135,6 +141,26 @@ namespace Mandato.Content
         [Header("Habilidades Únicas (Aberto para scripts/extensões)")]
         public List<string> uniqueAbilityIds = new List<string>();
         [TextArea(2, 4)] public string uniqueAbilityDescription = string.Empty;
+
+        public IEnumerable<string> GetStartingEventIds()
+        {
+            if (startingEvents != null)
+            {
+                foreach (var ev in startingEvents)
+                {
+                    if (ev != null)
+                        yield return !string.IsNullOrEmpty(ev.id) ? ev.id : ev.name;
+                }
+            }
+            if (startingEventIds != null)
+            {
+                foreach (var id in startingEventIds)
+                {
+                    if (!string.IsNullOrEmpty(id))
+                        yield return id;
+                }
+            }
+        }
 
         public IEnumerable<string> GetStartingPerkIds()
         {

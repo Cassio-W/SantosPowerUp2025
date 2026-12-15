@@ -48,6 +48,7 @@ namespace Mandato.Run
     public static class MonthlyEffectsResolver
     {
         public const string CampaignEventId = "CampanhaEleitoral";
+        public const int PoliticalAxisLockMonthIndex = 13; // Ano 2 (Jan/2027)
 
         /// <summary>
         /// Ordem estrita de resolução do ciclo mensal:
@@ -95,10 +96,14 @@ namespace Mandato.Run
 
                 runState.preventStatLossThisMonth = false;
                 runState.preventCorruptionChangeThisMonth = false;
+                if (runState.preventPopularityLossMonthsRemaining > 0)
+                    runState.preventPopularityLossMonthsRemaining--;
+                runState.monthlyStatDeltas = new StatBlock(0, 0, 0, 0, 0);
                 runState.isPreviewAttributesActive = false;
                 ElectionRules.OnMonthEnd(runState);
 
                 runState.calendar.Advance();
+                LockPoliticalAxisIfYear2OrLater(runState);
 
                 var frozenElectionBalance = ElectionRules.BalanceOf(runState);
                 if (frozenElectionBalance.campaignEnabled)
@@ -237,19 +242,32 @@ namespace Mandato.Run
             }
 
             // 2. Efeitos Mensais de Eventos Ativos
-            if (runState.activeEvents != null && eventCatalog != null)
+            if (runState.activeEvents != null)
             {
                 foreach (var eventState in runState.activeEvents)
                 {
                     if (eventState == null || string.IsNullOrEmpty(eventState.eventId)) continue;
 
-                    if (eventCatalog.TryGetValue(eventState.eventId, out var def) && def != null && def.statModifiersPerMonth != null)
+                    RunEventDefinition def = null;
+                    if (eventCatalog != null)
+                    {
+                        eventCatalog.TryGetValue(eventState.eventId, out def);
+                    }
+
+                    if (def != null && def.statModifiersPerMonth != null)
                     {
                         report.impactsApplied.climaticChanges += def.statModifiersPerMonth.climaticChanges;
                         report.impactsApplied.economy += def.statModifiersPerMonth.economy;
                         report.impactsApplied.internationalRelations += def.statModifiersPerMonth.internationalRelations;
                         report.impactsApplied.popularApproval += def.statModifiersPerMonth.popularApproval;
                         report.impactsApplied.corruption += def.statModifiersPerMonth.corruption;
+                        report.activeEventIdsApplied.Add(eventState.eventId);
+                    }
+                    else if (def == null && string.Equals(eventState.eventId, "PerseguicaoPolitica", StringComparison.OrdinalIgnoreCase))
+                    {
+                        report.impactsApplied.internationalRelations -= 2;
+                        report.impactsApplied.popularApproval -= 2;
+                        report.impactsApplied.corruption += 1;
                         report.activeEventIdsApplied.Add(eventState.eventId);
                     }
                 }
@@ -435,11 +453,15 @@ namespace Mandato.Run
             // 9. Reset de Vantagens Mensais Temporárias e contadores mensais da Campanha
             runState.preventStatLossThisMonth = false;
             runState.preventCorruptionChangeThisMonth = false;
+            if (runState.preventPopularityLossMonthsRemaining > 0)
+                runState.preventPopularityLossMonthsRemaining--;
+            runState.monthlyStatDeltas = new StatBlock(0, 0, 0, 0, 0);
             runState.isPreviewAttributesActive = false;
             ElectionRules.OnMonthEnd(runState);
 
             // 10. Avanço do Calendário
             runState.calendar.Advance();
+            LockPoliticalAxisIfYear2OrLater(runState);
 
             // 10b. Campanha Eleitoral: início no mês configurado (padrão 37 = Jan/2029) ou apuração ao completar o mandato
             var electionBalance = ElectionRules.BalanceOf(runState);
@@ -501,6 +523,17 @@ namespace Mandato.Run
             }
 
             return lowest;
+        }
+
+        private static void LockPoliticalAxisIfYear2OrLater(RunState runState)
+        {
+            if (runState?.calendar != null &&
+                runState.politicalAxis != null &&
+                runState.calendar.currentMonthIndex >= PoliticalAxisLockMonthIndex &&
+                !runState.politicalAxis.isLocked)
+            {
+                runState.LockPoliticalAxis();
+            }
         }
     }
 }

@@ -13,9 +13,6 @@ MonoBehaviour:
   m_Name: Cripto
   m_EditorClassIdentifier: Mandato.Content::Mandato.Content.PerkDefinition
   id: Cripto
-  title: Hub de Criptoativos
-  description: "Incentivos \xE0 economia digital e blockchain aumentam a inova\xE7\xE3o
-    econ\xF4mica."
   title: Criptomoeda do Real
   description: "Todo m\xEAs, a Economia varia em +3 ou -3 (50% de chance)."
   icon: {fileID: 21300000, guid: 561fdec361c696741854545f6b2bc8ba, type: 3}
@@ -32,9 +29,6 @@ MonoBehaviour:
     climaticChanges: 0
     internationalRelations: 0
     popularApproval: 0
-    economy: 5
-    corruption: 2
-  corruptionImmunity: 0
     economy: 0
     corruption: 0
   hasMonthlyCondition: 0
