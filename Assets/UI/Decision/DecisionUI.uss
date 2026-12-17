@@ -256,6 +256,55 @@
     letter-spacing: 0.2px;
 }
 
+/* Estilo distinto para Perk de Eixo Político (Roxo / Violeta) */
+.perk-icon-card--ideology {
+    background-color: rgba(38, 18, 66, 0.96);
+    border-color: #A855F7;
+    flex-direction: column;
+}
+
+.perk-item--ideology:hover .perk-icon-card--ideology {
+    border-color: #C084FC;
+    background-color: rgba(54, 24, 92, 0.98);
+}
+
+.perk-ideology-code {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: #E9D5FF;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+.perk-ideology-sublabel {
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: #C084FC;
+    letter-spacing: 1px;
+    -unity-text-align: middle-center;
+    margin-top: 2px;
+    padding: 0;
+}
+
+.perk-modal.perk-modal--ideology {
+    border-color: #A855F7;
+    background-color: rgba(24, 14, 42, 0.98);
+}
+
+.perk-modal.perk-modal--ideology .perk-modal-header {
+    border-bottom-color: rgba(168, 85, 247, 0.4);
+}
+
+.perk-modal.perk-modal--ideology .perk-modal-title {
+    color: #D8B4FE;
+}
+
+.perk-modal.perk-modal--ideology .perk-modal-tag {
+    color: #E9D5FF;
+    background-color: rgba(168, 85, 247, 0.25);
+}
+
 /* ==========================================================================
    VINHETA DE CORRUPÇÃO EM TELA CHEIA (DESATIVADA - VOLUME DA CÂMERA GERENCIA)
    ========================================================================== */

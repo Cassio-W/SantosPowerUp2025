@@ -1476,7 +1476,7 @@ namespace Mandato.Infrastructure
             {
                 bindings.DecisionOverlayPresenter.SetCorruptionLevel(runState.stats.corruption);
                 bindings.DecisionOverlayPresenter.UpdateDateDisplay(displayDate, monthIndex);
-                bindings.DecisionOverlayPresenter.RefreshActivePerks(runState.activePerkIds, catalog?.Perks);
+                bindings.DecisionOverlayPresenter.RefreshActivePerks(runState.activePerkIds, catalog?.Perks, runState.politicalAxis);
             }
 
             if (applyCameraEffects && bindings.CameraEffects != null)
@@ -1495,7 +1495,7 @@ namespace Mandato.Infrastructure
         public void RefreshPerksUI()
         {
             if (bindings?.DecisionOverlayPresenter == null || stateMachine?.RunState == null) return;
-            bindings.DecisionOverlayPresenter.RefreshActivePerks(stateMachine.RunState.activePerkIds, catalog?.Perks);
+            bindings.DecisionOverlayPresenter.RefreshActivePerks(stateMachine.RunState.activePerkIds, catalog?.Perks, stateMachine.RunState.politicalAxis);
         }
 
         public bool IsTutorialCard(CardDefinition card)

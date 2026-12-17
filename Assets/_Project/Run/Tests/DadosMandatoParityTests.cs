@@ -120,8 +120,8 @@ namespace Mandato.Run.Tests
         public void PoliticalAxis_Ditadura_GrantsPopularImmunityOnlyWhenRelationsAtLeast50()
         {
             var run = new RunState();
-            run.politicalAxis = new PoliticalAxis(0, 4);
-            Assert.AreEqual(PoliticalIdeology.Ditadura, run.politicalAxis.ActiveIdeology);
+            run.politicalAxis = new PoliticalAxis(0, 4, locked: true);
+            Assert.AreEqual(PoliticalIdeology.Ditadura, run.politicalAxis.ActiveEffectiveIdeology);
 
             run.stats.internationalRelations = 50;
             run.ApplyStatDelta(StatId.PopularApproval, -50);
@@ -136,8 +136,8 @@ namespace Mandato.Run.Tests
         public void PoliticalAxis_Libertarianismo_LinksEconomyAndRelations()
         {
             var run = new RunState();
-            run.politicalAxis = new PoliticalAxis(2, -4);
-            Assert.AreEqual(PoliticalIdeology.Libertarianismo, run.politicalAxis.ActiveIdeology);
+            run.politicalAxis = new PoliticalAxis(2, -4, locked: true);
+            Assert.AreEqual(PoliticalIdeology.Libertarianismo, run.politicalAxis.ActiveEffectiveIdeology);
 
             run.ApplyStatImpacts(new StatBlock(0, 0, 0, 12, 0));
             Assert.AreEqual(62, run.stats.economy);
@@ -152,8 +152,8 @@ namespace Mandato.Run.Tests
         public void PoliticalAxis_Socialismo_Grants5PopularityOnEconomyOrRelationsLoss()
         {
             var run = new RunState();
-            run.politicalAxis = new PoliticalAxis(-4, 0);
-            Assert.AreEqual(PoliticalIdeology.Socialismo, run.politicalAxis.ActiveIdeology);
+            run.politicalAxis = new PoliticalAxis(-4, 0, locked: true);
+            Assert.AreEqual(PoliticalIdeology.Socialismo, run.politicalAxis.ActiveEffectiveIdeology);
 
             run.ApplyStatImpacts(new StatBlock(0, 0, 0, -10, 0));
             Assert.AreEqual(40, run.stats.economy);
@@ -164,8 +164,8 @@ namespace Mandato.Run.Tests
         public void PoliticalAxis_Tradicionalismo_CapsMonthlyDeltaAt20PerStat()
         {
             var run = new RunState();
-            run.politicalAxis = new PoliticalAxis(4, 0);
-            Assert.AreEqual(PoliticalIdeology.Tradicionalismo, run.politicalAxis.ActiveIdeology);
+            run.politicalAxis = new PoliticalAxis(4, 0, locked: true);
+            Assert.AreEqual(PoliticalIdeology.Tradicionalismo, run.politicalAxis.ActiveEffectiveIdeology);
 
             run.ApplyStatImpacts(new StatBlock(0, 0, 15, -15, 0));
             run.ApplyStatImpacts(new StatBlock(0, 0, 15, -15, 0));
@@ -185,8 +185,8 @@ namespace Mandato.Run.Tests
             Assert.AreEqual(PoliticalIdeology.None, origin.ActiveIdeology);
 
             var run = new RunState(seed: 42);
-            run.politicalAxis = new PoliticalAxis(-1, -1);
-            Assert.AreEqual(PoliticalIdeology.Ambientalismo, run.politicalAxis.ActiveIdeology);
+            run.politicalAxis = new PoliticalAxis(-1, -1, locked: true);
+            Assert.AreEqual(PoliticalIdeology.Ambientalismo, run.politicalAxis.ActiveEffectiveIdeology);
 
             run.ApplyStatImpacts(new StatBlock(20, 20, 0, 0, 0));
 
@@ -220,34 +220,84 @@ namespace Mandato.Run.Tests
         }
 
         [Test]
-        public void PoliticalAxis_LocksAutomatically_WhenEnteringYear2_Month13()
+        public void PoliticalAxis_LocksAutomatically_WhenEnteringYear3_Month25()
         {
             var run = new RunState();
-            run.calendar.currentMonthIndex = 11;
+            run.calendar.currentMonthIndex = 23;
 
-            // Mês 11 -> 12: ainda Ano 1, eixo permanece destravado e pode se mover
+            // Mês 23 -> 24: ainda Ano 2, eixo permanece destravado e pode se mover
             run.AdvanceMonth();
-            Assert.AreEqual(12, run.calendar.currentMonthIndex);
+            Assert.AreEqual(24, run.calendar.currentMonthIndex);
             Assert.IsFalse(run.politicalAxis.isLocked);
             run.ApplyPoliticalDelta(1, -1);
             Assert.AreEqual(1, run.politicalAxis.x);
             Assert.AreEqual(-1, run.politicalAxis.y);
 
-            // Mês 12 -> 13 (Ano 2): eixo trava automaticamente
+            // Mês 24 -> 25 (Ano 3): eixo trava automaticamente
             run.AdvanceMonth();
-            Assert.AreEqual(13, run.calendar.currentMonthIndex);
+            Assert.AreEqual(25, run.calendar.currentMonthIndex);
             Assert.IsTrue(run.politicalAxis.isLocked);
             run.ApplyPoliticalDelta(3, 3);
             Assert.AreEqual(1, run.politicalAxis.x);
             Assert.AreEqual(-1, run.politicalAxis.y);
 
-            // Também deve travar no mês 13 durante período congelado (Feriadão Prolongado)
+            // Também deve travar no mês 25 durante período congelado (Feriadão Prolongado)
             var frozenRun = new RunState();
-            frozenRun.calendar.currentMonthIndex = 12;
+            frozenRun.calendar.currentMonthIndex = 24;
             frozenRun.freezeMonthsRemaining = 1;
             frozenRun.AdvanceMonth();
-            Assert.AreEqual(13, frozenRun.calendar.currentMonthIndex);
+            Assert.AreEqual(25, frozenRun.calendar.currentMonthIndex);
             Assert.IsTrue(frozenRun.politicalAxis.isLocked);
+        }
+
+        [Test]
+        public void PoliticalAxis_EffectsDoNotApply_BeforeLock_AndActivateWhenLockedInYear3()
+        {
+            // Libertarianismo destravado no Ano 2 não espelha Economia -> Relações
+            var runLib = new RunState();
+            runLib.calendar.currentMonthIndex = 24;
+            runLib.politicalAxis = new PoliticalAxis(2, -4, locked: false);
+            Assert.IsFalse(runLib.politicalAxis.HasActiveIdeologyEffect);
+            runLib.ApplyStatImpacts(new StatBlock(0, 0, 0, 10, 0));
+            Assert.AreEqual(60, runLib.stats.economy);
+            Assert.AreEqual(50, runLib.stats.internationalRelations);
+
+            // Ao virar para o Ano 3 (mês 25), o eixo trava e o efeito passa a funcionar
+            runLib.AdvanceMonth();
+            Assert.IsTrue(runLib.politicalAxis.isLocked);
+            Assert.IsTrue(runLib.politicalAxis.HasActiveIdeologyEffect);
+            Assert.AreEqual("LIB", runLib.politicalAxis.ActiveIdeologyShortCode);
+            runLib.ApplyStatImpacts(new StatBlock(0, 0, 0, 10, 0));
+            Assert.AreEqual(70, runLib.stats.economy);
+            Assert.AreEqual(60, runLib.stats.internationalRelations);
+
+            // Socialismo destravado não concede +5 Popularidade
+            var runSoc = new RunState();
+            runSoc.politicalAxis = new PoliticalAxis(-4, 0, locked: false);
+            runSoc.ApplyStatImpacts(new StatBlock(0, 0, 0, -10, 0));
+            Assert.AreEqual(50, runSoc.stats.popularApproval);
+
+            // Tradicionalismo destravado não limita variação mensal a 20
+            var runTrad = new RunState();
+            runTrad.politicalAxis = new PoliticalAxis(4, 0, locked: false);
+            runTrad.ApplyStatImpacts(new StatBlock(0, 0, 30, 0, 0));
+            Assert.AreEqual(80, runTrad.stats.popularApproval);
+
+            // Ambientalismo destravado não compartilha Clima nem reduz Relações
+            var runAmb = new RunState(seed: 42);
+            runAmb.politicalAxis = new PoliticalAxis(-1, -1, locked: false);
+            runAmb.ApplyStatImpacts(new StatBlock(20, 20, 0, 0, 0));
+            Assert.AreEqual(70, runAmb.stats.climaticChanges);
+            Assert.AreEqual(70, runAmb.stats.internationalRelations);
+            Assert.AreEqual(50, runAmb.stats.economy);
+            Assert.AreEqual(50, runAmb.stats.popularApproval);
+
+            // Ditadura destravada não dá Imunidade Populacional
+            var runDit = new RunState();
+            runDit.politicalAxis = new PoliticalAxis(0, 4, locked: false);
+            runDit.stats.internationalRelations = 80;
+            runDit.ApplyStatDelta(StatId.PopularApproval, -50);
+            Assert.IsTrue(runDit.termination.IsDefeat);
         }
     }
 }

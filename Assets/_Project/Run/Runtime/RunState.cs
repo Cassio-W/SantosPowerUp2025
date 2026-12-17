@@ -808,7 +808,7 @@ namespace Mandato.Run
             }
 
             // Garante teto mensal da Teocracia mesmo após efeitos de ideologia/perks
-            if (politicalAxis != null && politicalAxis.ActiveIdeology == PoliticalIdeology.Tradicionalismo)
+            if (politicalAxis != null && politicalAxis.ActiveEffectiveIdeology == PoliticalIdeology.Tradicionalismo)
             {
                 ApplyTeocraciaMonthlyLimit(effective, hasCorruptionMods);
             }
@@ -835,7 +835,7 @@ namespace Mandato.Run
         {
             if (politicalAxis == null || effective == null) return;
 
-            switch (politicalAxis.ActiveIdeology)
+            switch (politicalAxis.ActiveEffectiveIdeology)
             {
                 case PoliticalIdeology.Libertarianismo:
                     if (effective.economy != 0 && effective.internationalRelations == 0)
@@ -1085,7 +1085,7 @@ namespace Mandato.Run
 
         public void UpdateTermination()
         {
-            bool hasPopularImmunity = politicalAxis != null && politicalAxis.ActiveIdeology == PoliticalIdeology.Ditadura;
+            bool hasPopularImmunity = politicalAxis != null && politicalAxis.ActiveEffectiveIdeology == PoliticalIdeology.Ditadura;
             termination = RunRules.Evaluate(
                 stats,
                 calendar,

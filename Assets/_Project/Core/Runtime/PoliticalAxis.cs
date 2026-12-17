@@ -123,6 +123,20 @@ namespace Mandato.Core
             }
         }
 
+        public PoliticalIdeology ActiveEffectiveIdeology => isLocked ? ActiveIdeology : PoliticalIdeology.None;
+
+        public bool HasActiveIdeologyEffect => ActiveEffectiveIdeology != PoliticalIdeology.None;
+
+        public string ActiveIdeologyShortCode => ActiveEffectiveIdeology switch
+        {
+            PoliticalIdeology.Ditadura => "DIT",
+            PoliticalIdeology.Libertarianismo => "LIB",
+            PoliticalIdeology.Socialismo => "SOC",
+            PoliticalIdeology.Tradicionalismo => "TRD",
+            PoliticalIdeology.Ambientalismo => "AMB",
+            _ => string.Empty
+        };
+
         public string ActiveIdeologyName => ActiveIdeology switch
         {
             PoliticalIdeology.Ditadura => "Ditadura",

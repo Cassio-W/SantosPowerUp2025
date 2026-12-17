@@ -262,7 +262,10 @@ namespace Mandato.UI
             vignetteCorruption.style.opacity = factor * 0.9f;
         }
 
-        public void RefreshActivePerks(IEnumerable<string> activePerkIds, IReadOnlyDictionary<string, PerkDefinition> perkCatalog)
+        public void RefreshActivePerks(
+            IEnumerable<string> activePerkIds,
+            IReadOnlyDictionary<string, PerkDefinition> perkCatalog,
+            PoliticalAxis politicalAxis = null)
         {
             EnsureReferences();
             CacheElements();
@@ -270,11 +273,19 @@ namespace Mandato.UI
             if (perksContainer == null) return;
             perksContainer.Clear();
 
-            if (activePerkIds == null)
+            bool hasIdeologyPerk = politicalAxis != null && politicalAxis.HasActiveIdeologyEffect;
+            if (activePerkIds == null && !hasIdeologyPerk)
             {
                 HidePerkTooltip();
                 return;
             }
+
+            if (hasIdeologyPerk)
+            {
+                AddIdeologyPerkCard(politicalAxis);
+            }
+
+            if (activePerkIds == null) return;
 
             foreach (var perkId in activePerkIds)
             {
@@ -311,9 +322,60 @@ namespace Mandato.UI
             }
         }
 
+        private void AddIdeologyPerkCard(PoliticalAxis axis)
+        {
+            var itemEl = new VisualElement();
+            itemEl.AddToClassList("perk-item");
+            itemEl.AddToClassList("perk-item--ideology");
+
+            var cardEl = new VisualElement();
+            cardEl.AddToClassList("perk-icon-card");
+            cardEl.AddToClassList("perk-icon-card--ideology");
+
+            var codeLbl = new Label(axis.ActiveIdeologyShortCode);
+            codeLbl.AddToClassList("perk-ideology-code");
+            codeLbl.pickingMode = PickingMode.Ignore;
+
+            var subLbl = new Label("EIXO");
+            subLbl.AddToClassList("perk-ideology-sublabel");
+            subLbl.pickingMode = PickingMode.Ignore;
+
+            cardEl.Add(codeLbl);
+            cardEl.Add(subLbl);
+            itemEl.Add(cardEl);
+
+            PoliticalAxis capturedAxis = axis.Clone();
+            VisualElement capturedCard = cardEl;
+
+            cardEl.RegisterCallback<PointerEnterEvent>(_ => ShowIdeologyPerkTooltip(capturedAxis, capturedCard));
+            cardEl.RegisterCallback<PointerLeaveEvent>(_ => HidePerkTooltip());
+
+            perksContainer.Add(itemEl);
+        }
+
+        private void ShowIdeologyPerkTooltip(PoliticalAxis axis, VisualElement targetCard)
+        {
+            if (perkModalPopup == null || axis == null) return;
+
+            perkModalPopup.AddToClassList("perk-modal--ideology");
+
+            if (lblPerkTitle != null)
+                lblPerkTitle.text = $"{axis.ActiveIdeologyPerkName} ({axis.ActiveIdeologyName})";
+
+            if (lblPerkTag != null)
+                lblPerkTag.text = "EIXO POLÍTICO";
+
+            if (lblPerkDesc != null)
+                lblPerkDesc.text = axis.ActiveIdeologyPerkDescription;
+
+            OpenPerkModalAtCard(targetCard);
+        }
+
         private void ShowPerkTooltip(string perkId, PerkDefinition def, VisualElement targetCard)
         {
             if (perkModalPopup == null) return;
+
+            perkModalPopup.RemoveFromClassList("perk-modal--ideology");
 
             if (lblPerkTitle != null)
                 lblPerkTitle.text = !string.IsNullOrEmpty(def?.title) ? def.title : perkId;
@@ -324,6 +386,11 @@ namespace Mandato.UI
             if (lblPerkDesc != null)
                 lblPerkDesc.text = FormatPerkDescription(def);
 
+            OpenPerkModalAtCard(targetCard);
+        }
+
+        private void OpenPerkModalAtCard(VisualElement targetCard)
+        {
             perkModalPopup.style.left = 124;
             perkModalPopup.style.top = (targetCard != null && targetCard.worldBound.yMin > 0) ? targetCard.worldBound.yMin : 28;
 
@@ -335,6 +402,7 @@ namespace Mandato.UI
         private void HidePerkTooltip()
         {
             if (perkModalPopup == null) return;
+            perkModalPopup.RemoveFromClassList("perk-modal--ideology");
             perkModalPopup.RemoveFromClassList("open");
             perkModalPopup.style.display = DisplayStyle.None;
             modalCoordinator?.SetModalState(UIModalCoordinator.MODAL_PERK_TOOLTIP, false);

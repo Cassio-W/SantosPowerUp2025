@@ -48,7 +48,7 @@ namespace Mandato.Run
     public static class MonthlyEffectsResolver
     {
         public const string CampaignEventId = "CampanhaEleitoral";
-        public const int PoliticalAxisLockMonthIndex = 13; // Ano 2 (Jan/2027)
+        public const int PoliticalAxisLockMonthIndex = 25; // Ano 3 (Jan/2028)
 
         /// <summary>
         /// Ordem estrita de resolução do ciclo mensal:
