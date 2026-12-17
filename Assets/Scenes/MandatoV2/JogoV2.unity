@@ -22146,6 +22146,7 @@ MonoBehaviour:
       isAwaitingSpaceForNextNpc: 0
       pastDecisionsCount: 0
       lastDecisionSummary: 
+    quests: []
   presentationBindings:
     presentationCoordinator: {fileID: 1189659389}
     paperPresenter: {fileID: 474556747}
@@ -22313,6 +22314,7 @@ MonoBehaviour:
       isAwaitingSpaceForNextNpc: 0
       pastDecisionsCount: 0
       lastDecisionSummary: 
+    quests: []
 --- !u!114 &1189659391
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37827,7 +37829,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c50161e3910afac4e874d6fedfd65776, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Mandato.Infrastructure::Mandato.Infrastructure.TutorialManager
-  playTutorial: 0
+  playTutorial: 1
   tutorialNpcName: "Secret\xE1rio"
   tutorialNpcPrefab: {fileID: 3285974473764398035, guid: d9af8c14a7526b24ba69d557da661a27, type: 3}
   spawnPoint: {fileID: 0}
