@@ -1,21 +1,26 @@
+/* =========================================================================
+   MANDATO — URNA ELETRONICA BR-2000 (CHARACTER SELECTION)
+   Paleta Unica (neutros + azul institucional, padrao RetroMonitor):
+     bg:          #e9ecf1
+     win:         #f4f6f9
+     bar:         #dde3ec
+     ink:         #0f172a
+     ink-2:       #475569
+     line/ink-3:  #94a3b8
+     line-soft:   #cbd5e1
+     accent:      #1e3a8a
+     accent-2:    #2563eb
+     accent-tint: rgba(37, 99, 235, 0.16)
+     sunken:      #ffffff
+     led:         #16a34a
+   ========================================================================= */
+
 :root {
     -unity-font: url("project://database/Assets/VT323-Regular.ttf?fileID=12800000&guid=67f3d5d09c281554b8893d9ec2c141a2&type=3#VT323-Regular");
     -unity-font-definition: url("project://database/Assets/VT323-Regular.ttf?fileID=12800000&guid=67f3d5d09c281554b8893d9ec2c141a2&type=3#VT323-Regular");
     width: 100%;
     height: 100%;
-    background-color: rgb(234, 236, 239);
-    padding: 10px 12px;
-    box-sizing: border-box;
-}
-
-.screen-root {
-    width: 100%;
-    height: 100%;
-    background-color: rgb(234, 236, 239);
-    padding: 0;
-    margin: 0;
-    box-sizing: border-box;
-    flex-direction: column;
+    background-color: #e9ecf1;
 }
 
 Label {
@@ -25,129 +30,168 @@ Label {
     padding: 0;
 }
 
-/* =========================================================================
-   CABEÇALHO DA TELA (TOP HEADER)
-   ========================================================================= */
-.top-header {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    background-color: rgb(255, 255, 255);
-    height: 54px;
-    min-height: 54px;
-    flex-shrink: 0;
-    border-top-width: 3px;
-    border-left-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-top-color: rgb(31, 78, 121);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(31, 78, 121);
-    padding: 0 16px;
-    margin-bottom: 10px;
+.screen-root {
+    width: 100%;
+    height: 100%;
+    background-color: #e9ecf1;
+    padding: 10px;
+    flex-direction: column;
+    position: relative;
 }
 
-.header-left-box {
+.is-v-hidden {
+    visibility: hidden;
+}
+
+/* =========================================================================
+   JANELA ÚNICA DO SISTEMA (OS WINDOW + TOP COMPACT BAR)
+   ========================================================================= */
+.os-window {
+    flex-grow: 1;
+    flex-direction: column;
+    background-color: #f4f6f9;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #2563eb;
+    border-left-color: #2563eb;
+    border-right-color: #1e3a8a;
+    border-bottom-color: #1e3a8a;
+    border-radius: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.top-compact-bar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: stretch;
+    background-color: #dde3ec;
+    height: 48px;
+    min-height: 48px;
+    border-bottom-width: 2px;
+    border-bottom-color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.system-tag-box {
     flex-direction: row;
     align-items: center;
-    flex-grow: 1;
+    padding: 0 16px;
+    border-right-width: 2px;
+    border-right-color: #94a3b8;
+    flex-shrink: 0;
 }
 
 .status-led {
     width: 12px;
     height: 12px;
-    background-color: rgb(22, 163, 74);
-    margin-right: 14px;
+    background-color: #16a34a;
+    margin-right: 12px;
+    flex-shrink: 0;
     border-top-width: 1px;
     border-left-width: 1px;
     border-right-width: 1px;
     border-bottom-width: 1px;
-    border-top-color: rgb(134, 239, 172);
-    border-left-color: rgb(134, 239, 172);
-    border-right-color: rgb(20, 83, 45);
-    border-bottom-color: rgb(20, 83, 45);
+    border-top-color: #cbd5e1;
+    border-left-color: #cbd5e1;
+    border-right-color: #0f172a;
+    border-bottom-color: #0f172a;
 }
 
-.header-title {
-    font-size: 34px;
+.status-led.led-dim {
+    background-color: #94a3b8;
+}
+
+.system-compact-title {
+    font-size: 28px;
     -unity-font-style: bold;
-    color: rgb(30, 58, 138);
+    color: #1e3a8a;
     letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.top-bar-title {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: #0f172a;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.system-top-right-box {
+    width: 150px;
+    min-width: 150px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 16px;
+    border-left-width: 2px;
+    border-left-color: #94a3b8;
+    overflow: hidden;
 }
 
 .counter-chip {
     font-size: 28px;
     -unity-font-style: bold;
-    color: rgb(30, 41, 59);
+    color: #1e3a8a;
     letter-spacing: 1px;
+    white-space: nowrap;
 }
 
 /* =========================================================================
-   CORPO PRINCIPAL (MAIN BODY)
+   CORPO DO OS (CARROSSEL LIMPO | DIVISÓRIA | DETALHES SEM CARDS)
    ========================================================================= */
-.main-body {
-    flex-direction: row;
+.os-body {
     flex-grow: 1;
-    flex-shrink: 1;
-    justify-content: space-between;
+    flex-direction: row;
+    padding: 16px 20px;
+    min-height: 0;
     overflow: hidden;
 }
 
-/* =========================================================================
-   SUBTÍTULOS E CABEÇALHOS DE SEÇÃO PADRONIZADOS
-   ========================================================================= */
-.section-subtitle {
-    font-size: 46px;
-    -unity-font-style: bold;
-    color: rgb(30, 58, 138);
-    letter-spacing: 1px;
-    padding-bottom: 4px;
-    margin-bottom: 8px;
-    border-bottom-width: 2px;
-    border-bottom-color: rgb(203, 213, 225);
+.v-divider {
+    width: 2px;
+    background-color: #94a3b8;
+    margin: 0 22px;
+    align-self: stretch;
     flex-shrink: 0;
 }
 
-.column-title {
-    font-size: 46px;
-    -unity-font-style: bold;
-    color: rgb(30, 58, 138);
-    letter-spacing: 1px;
-    padding-bottom: 4px;
-    margin-bottom: 8px;
-    border-bottom-width: 2px;
-    border-bottom-color: rgb(203, 213, 225);
-    -unity-text-align: middle-center;
+.h-rule {
+    height: 2px;
+    background-color: #94a3b8;
+    margin: 12px 0;
     flex-shrink: 0;
 }
 
+.meta-label {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: #475569;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
 /* =========================================================================
-   COLUNA DO CARROSSEL (ESQUERDA)
+   COLUNA DO CARROSSEL (SÓ IMAGENS + ÚNICA MOLDURA DE SELEÇÃO)
    ========================================================================= */
 .carousel-column {
-    width: 21%;
-    height: 100%;
-    background-color: rgb(241, 245, 249);
-    border-top-width: 3px;
-    border-left-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-top-color: rgb(203, 213, 225);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(148, 163, 184);
-    padding: 12px 10px;
-    flex-direction: column;
-    justify-content: space-between;
+    width: 300px;
+    min-width: 300px;
     flex-shrink: 0;
-    align-items: stretch;
+    flex-direction: column;
     overflow: hidden;
 }
 
 .carousel-viewport {
     flex-grow: 1;
     width: 100%;
+    height: 100%;
     overflow: hidden;
     position: relative;
     align-items: center;
@@ -158,255 +202,168 @@ Label {
     position: absolute;
     top: 50%;
     translate: 0 -50%;
-    width: 96%;
-    height: 290px;
-    background-color: rgb(255, 255, 255);
+    width: 270px;
+    height: 270px;
+    background-color: transparent;
     border-top-width: 3px;
-    border-left-width: 5px;
+    border-left-width: 3px;
     border-right-width: 3px;
     border-bottom-width: 3px;
-    border-top-color: rgb(31, 78, 121);
-    border-left-color: rgb(37, 99, 235);
-    border-right-color: rgb(18, 52, 82);
-    border-bottom-color: rgb(18, 52, 82);
-    pointer-events: none;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    z-index: 1;
-}
-
-.active-badge {
-    font-size: 22px;
-    -unity-font-style: bold;
-    color: rgb(245, 158, 11);
-    letter-spacing: 1px;
-}
-
-.nav-indicator {
-    position: absolute;
-    width: 100%;
-    height: 30px;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    z-index: 10;
-}
-
-.nav-indicator-top {
-    top: 6px;
-}
-
-.nav-indicator-bottom {
-    bottom: 6px;
-}
-
-.nav-indicator-arrow {
-    font-size: 36px;
-    -unity-font-style: bold;
-    color: rgb(30, 58, 138);
-    -unity-text-align: middle-center;
+    border-top-color: #2563eb;
+    border-left-color: #2563eb;
+    border-right-color: #2563eb;
+    border-bottom-color: #2563eb;
+    border-radius: 0;
 }
 
 .carousel-track {
     width: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-}
-
-.carousel-slot {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 6px;
-    margin-bottom: 6px;
-}
-
-.slot-center {
-    width: 96%;
-    height: 290px;
-    min-height: 290px;
-    max-height: 290px;
-    background-color: transparent;
-    border-width: 0;
-    padding: 0;
-    justify-content: center;
-    align-items: center;
-    opacity: 1;
-}
-
-.slot-side {
-    opacity: 0.65;
-    background-color: rgb(226, 232, 240);
-    width: 90%;
-    height: 120px;
-    min-height: 120px;
-    max-height: 120px;
-    padding: 6px;
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: rgb(203, 213, 225);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(148, 163, 184);
-    justify-content: center;
-    align-items: center;
-}
-
-.slot-far {
-    opacity: 0.22;
+    height: 100%;
+    position: relative;
 }
 
 .slot-portrait {
-    background-color: rgb(209, 213, 219);
+    position: absolute;
+    top: 50%;
+    left: 50%;
     -unity-background-scale-mode: scale-and-crop;
-    margin-right: 0;
-    flex-shrink: 0;
-    margin-left: 0;
 }
 
-.slot-portrait-small {
-    width: 75px;
-    height: 75px;
-    margin-bottom: 4px;
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: rgb(203, 213, 225);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(148, 163, 184);
+.slot-far-prev {
+    width: 72px;
+    height: 52px;
+    margin-left: -36px;
+    margin-top: -324px;
+    opacity: 0.25;
 }
 
-.slot-portrait-large {
-    width: 270px;
-    height: 270px;
-    margin-bottom: 0;
-    border-top-width: 3px;
-    border-left-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-top-color: rgb(37, 99, 235);
-    border-left-color: rgb(37, 99, 235);
-    border-right-color: rgb(30, 64, 175);
-    border-bottom-color: rgb(30, 64, 175);
+.slot-prev {
+    width: 96px;
+    height: 84px;
+    margin-left: -48px;
+    margin-top: -238px;
+    opacity: 0.6;
 }
 
-.active-slot-info {
-    display: none;
-    flex-direction: column;
-    width: 100%;
-    height: 0;
-    min-height: 0;
-    max-height: 0;
-    flex-shrink: 0;
-    overflow: hidden;
-    justify-content: center;
+.slot-curr {
+    width: 256px;
+    height: 256px;
+    margin-left: -128px;
+    margin-top: -128px;
+    opacity: 1;
+}
+
+.slot-next {
+    width: 96px;
+    height: 84px;
+    margin-left: -48px;
+    margin-top: 154px;
+    opacity: 0.6;
+}
+
+.slot-far-next {
+    width: 72px;
+    height: 52px;
+    margin-left: -36px;
+    margin-top: 272px;
+    opacity: 0.25;
+}
+
+.nav-indicator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 38px;
     align-items: center;
+    justify-content: center;
 }
 
-.slot-name {
-    color: rgb(30, 41, 59);
-    white-space: normal;
-    -unity-text-align: middle-center;
+.nav-indicator-top {
+    top: 4px;
 }
 
-.slot-name-small {
-    font-size: 26px;
+.nav-indicator-bottom {
+    bottom: 4px;
+}
+
+.nav-indicator-arrow {
+    font-size: 30px;
     -unity-font-style: bold;
-    color: rgb(100, 116, 139);
-    letter-spacing: 0.5px;
+    color: #1e3a8a;
+    padding: 0 12px;
     -unity-text-align: middle-center;
 }
 
-.slot-name-large {
-    font-size: 38px;
-    -unity-font-style: bold;
-    color: rgb(15, 23, 42);
-    letter-spacing: 1px;
-    -unity-text-align: middle-center;
+.nav-indicator-arrow.flash-active {
+    color: #2563eb;
+    background-color: rgba(37, 99, 235, 0.16);
 }
 
 /* =========================================================================
-   COLUNA DE DETALHES (DIREITA)
+   COLUNA DE DETALHES (PLANA, SEM CONTAINERS ANINHADOS)
    ========================================================================= */
 .detail-column {
-    width: 77%;
-    height: 100%;
-    background-color: rgb(255, 255, 255);
-    border-top-width: 3px;
-    border-left-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-top-color: rgb(203, 213, 225);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(148, 163, 184);
-    padding: 18px 22px;
-    flex-direction: column;
     flex-grow: 1;
+    flex-direction: column;
+    min-width: 0;
     overflow: hidden;
 }
 
-/* Cabeçalho de Identidade (Nome & Cargo) */
-.detail-header-card {
-    border-bottom-width: 4px;
-    border-bottom-color: rgb(31, 78, 121);
-    padding-bottom: 10px;
-    margin-bottom: 12px;
+.section-meta-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    height: 26px;
     flex-shrink: 0;
-    justify-content: center;
 }
 
 .detail-name-label {
-    font-size: 96px;
-    min-height: 98px;
+    font-size: 86px;
+    min-height: 88px;
     -unity-font-style: bold;
-    color: rgb(15, 23, 42);
+    color: #0f172a;
     letter-spacing: 1px;
-    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    flex-shrink: 0;
 }
 
 .detail-title-label {
-    font-size: 46px;
+    font-size: 40px;
+    min-height: 46px;
     -unity-font-style: bold;
-    color: rgb(71, 85, 105);
+    color: #475569;
     letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    flex-shrink: 0;
 }
 
-/* Linha Superior (Foto + Promessas/Biografia) */
 .detail-content-row {
     flex-direction: row;
     flex-grow: 1;
     flex-shrink: 1;
-    justify-content: flex-start;
     align-items: center;
+    min-height: 0;
     overflow: hidden;
 }
 
-.detail-portrait-box {
-    width: 360px;
-    height: 360px;
-    min-width: 360px;
-    min-height: 360px;
-    background-color: rgb(241, 245, 249);
-    border-top-width: 3px;
-    border-left-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-top-color: rgb(203, 213, 225);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(148, 163, 184);
-    padding: 5px;
-    margin-right: 20px;
+.detail-portrait-frame {
+    width: 320px;
+    height: 320px;
+    min-width: 320px;
+    min-height: 320px;
     flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #cbd5e1;
+    border-left-color: #cbd5e1;
+    border-right-color: #cbd5e1;
+    border-bottom-color: #cbd5e1;
 }
 
 .detail-portrait-img {
@@ -415,325 +372,228 @@ Label {
     -unity-background-scale-mode: scale-and-crop;
 }
 
+.portrait-glitch-overlay {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.portrait-noise-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.glitch-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
 .detail-text-box {
     flex-grow: 1;
     flex-shrink: 1;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     height: 100%;
+    margin-left: 24px;
+    padding-top: 6px;
     overflow: hidden;
+    min-width: 0;
+}
+
+.detail-text-box .meta-label {
+    margin-bottom: 6px;
 }
 
 .detail-bio-label {
-    font-size: 44px;
-    line-height: 48px;
+    font-size: 38px;
+    line-height: 44px;
     -unity-font-style: bold;
-    color: rgb(15, 23, 42);
+    color: #0f172a;
     letter-spacing: 0.5px;
     white-space: normal;
-    margin-bottom: 6px;
-    flex-shrink: 1;
     overflow: hidden;
 }
 
 /* =========================================================================
-   LINHA INFERIOR (DIVISÓRIA PRINCIPAL: ATRIBUTOS & TRUQUES)
+   LINHA INFERIOR: ATRIBUTOS INICIAIS | TRUQUES DE CAMPANHA
    ========================================================================= */
 .detail-bottom-row {
     flex-direction: row;
     flex-shrink: 0;
-    justify-content: space-between;
     align-items: stretch;
-    margin-top: 14px;
-    padding-top: 10px;
-    border-top-width: 4px;
-    border-top-color: rgb(31, 78, 121);
 }
 
-/* =========================================================================
-   MÓDULO DE ATRIBUTOS (INFERIOR ESQUERDA)
-   ========================================================================= */
-.stats-container {
-    flex-direction: column;
+.attrs-block {
+    width: 58%;
     flex-shrink: 0;
-    width: 57%;
-    background-color: rgb(248, 250, 252);
+    flex-direction: column;
+}
+
+.attrs-block .meta-label,
+.tricks-block .meta-label {
+    margin-bottom: 8px;
+}
+
+.attrs-workspace {
+    flex-direction: row;
+    justify-content: space-between;
+    height: 270px;
+    width: 100%;
+}
+
+.attrs-grid {
+    width: 75%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.attrs-grid-row {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: 48.5%;
+}
+
+/* ÚNICO "CARD" RESTANTE: .stat-box NO PADRÃO giant-card DO RETROMONITOR */
+.stat-box {
+    width: 48.5%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background-color: #f4f6f9;
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: rgb(203, 213, 225);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(148, 163, 184);
-    padding: 10px 12px;
+    border-top-color: #2563eb;
+    border-left-color: #2563eb;
+    border-right-color: #1e3a8a;
+    border-bottom-color: #1e3a8a;
+    border-radius: 0;
 }
 
-.stats-workspace {
-    flex-direction: row;
-    justify-content: space-between;
-    width: 100%;
-    margin-top: 6px;
-    align-items: stretch;
+.stat-pillar {
+    width: 22%;
+    height: 100%;
 }
 
-.stats-grid-container {
-    width: 74%;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.stats-grid-row {
-    flex-direction: row;
-    width: 100%;
-    justify-content: space-between;
-    margin-bottom: 6px;
-}
-
-.stat-chip {
-    width: 46%;
-    min-height: 70px;
-    padding: 0;
-    align-items: center;
-    justify-content: flex-end;
-    background-color: rgb(248, 250, 252);
-    border-top-width: 3px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-left-color: rgb(226, 232, 240);
-    border-right-color: rgb(203, 213, 225);
-    border-bottom-color: rgb(203, 213, 225);
-    flex-direction: column;
-    flex-wrap: nowrap;
-    height: 128px;
-    margin-top: 6px;
-    margin-right: 15px;
-    position: relative;
-    overflow: hidden;
-}
-
-.stat-chip-fill {
-    width: 100%;
+.stat-fill {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-}
-
-.fill-climate-bg {
-    background-color: rgba(34, 197, 94, 0.28);
+    width: 100%;
+    background-color: rgba(37, 99, 235, 0.16);
     border-top-width: 3px;
-    border-top-color: rgb(22, 163, 74);
+    border-top-color: #2563eb;
 }
 
-.fill-economy-bg {
-    background-color: rgba(234, 179, 8, 0.28);
-    border-top-width: 3px;
-    border-top-color: rgb(202, 138, 4);
-}
-
-.fill-relations-bg {
-    background-color: rgba(56, 189, 248, 0.28);
-    border-top-width: 3px;
-    border-top-color: rgb(2, 132, 199);
-}
-
-.fill-people-bg {
-    background-color: rgba(244, 114, 182, 0.28);
-    border-top-width: 3px;
-    border-top-color: rgb(219, 39, 119);
-}
-
-.stat-chip-foreground {
+.stat-fg {
+    position: relative;
     width: 100%;
     height: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 6px;
-}
-
-.stat-chip-tag {
-    font-size: 34px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    letter-spacing: 1px;
-    -unity-text-align: middle-center;
-    margin-bottom: 4px;
-}
-
-.stat-chip-val {
-    font-size: 62px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-    justify-content: flex-start;
-    align-items: stretch;
-}
-
-.stat-chip-body {
     flex-direction: row;
     align-items: center;
-    justify-content: center;
-    width: 100%;
-    margin-top: 4px;
+    justify-content: space-evenly;
+    padding: 24px 12px 8px 12px;
 }
 
-.stat-chip-icon {
-    width: 44px;
-    height: 44px;
-    -unity-background-scale-mode: scale-to-fit;
-    margin-right: 15px;
-}
-
-.chip-climate {
-    background-color: rgb(240, 253, 244);
-    border-top-color: rgb(22, 163, 74);
-}
-
-.chip-climate .stat-chip-icon {
-    -unity-background-image-tint-color: rgb(22, 163, 74);
-}
-
-.chip-climate .stat-chip-val {
-    color: rgb(22, 163, 74);
-}
-
-.chip-economy {
-    background-color: rgb(254, 252, 232);
-    border-top-color: rgb(202, 138, 4);
-}
-
-.chip-economy .stat-chip-icon {
-    -unity-background-image-tint-color: rgb(202, 138, 4);
-}
-
-.chip-economy .stat-chip-val {
-    color: rgb(202, 138, 4);
-}
-
-.chip-relations {
-    background-color: rgb(240, 249, 255);
-    border-top-color: rgb(2, 132, 199);
-}
-
-.chip-relations .stat-chip-icon {
-    -unity-background-image-tint-color: rgb(2, 132, 199);
-}
-
-.chip-relations .stat-chip-val {
-    color: rgb(2, 132, 199);
-}
-
-.chip-people {
-    background-color: rgb(253, 242, 248);
-    border-top-color: rgb(219, 39, 119);
-}
-
-.chip-people .stat-chip-icon {
-    -unity-background-image-tint-color: rgb(219, 39, 119);
-}
-
-.chip-people .stat-chip-val {
-    color: rgb(219, 39, 119);
-}
-
-/* Pilar de Corrupção */
-.stat-corruption-pillar {
-    width: 23.5%;
-    position: relative;
-    background-color: rgb(254, 242, 242);
-    border-top-width: 3px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: rgb(220, 38, 38);
-    border-left-color: rgb(254, 202, 202);
-    border-right-color: rgb(239, 68, 68);
-    border-bottom-color: rgb(239, 68, 68);
-    overflow: hidden;
-    justify-content: flex-end;
-    margin-bottom: 6px;
-    margin-top: 6px;
-}
-
-.stat-corruption-fill {
-    width: 100%;
+.stat-label {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: rgba(239, 68, 68, 0.32);
-    border-top-width: 3px;
-    border-top-color: rgb(220, 38, 38);
-}
-
-.stat-corruption-foreground {
-    width: 100%;
-    height: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 4px;
-}
-
-.stat-corruption-tag {
-    font-size: 34px;
+    top: 6px;
+    left: 10px;
+    font-size: 22px;
     -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    letter-spacing: 1px;
-    -unity-text-align: middle-center;
-    margin-bottom: 4px;
+    color: #1e3a8a;
+    letter-spacing: 0.5px;
 }
 
-.stat-corruption-icon {
-    width: 70px;
-    height: 70px;
-    -unity-background-scale-mode: scale-to-fit;
-    -unity-background-image-tint-color: rgb(220, 38, 38);
-    margin: 2px 0;
-}
-
-.stat-corruption-val {
-    font-size: 62px;
-    -unity-font-style: bold;
-    color: rgb(220, 38, 38);
-    letter-spacing: 1px;
-    -unity-text-align: middle-center;
-}
-
-/* =========================================================================
-   MÓDULO DE TRUQUES DE CAMPANHA (INFERIOR DIREITA)
-   ========================================================================= */
-.tricks-container {
-    flex-direction: column;
+.stat-icon {
+    width: 56px;
+    height: 56px;
     flex-shrink: 0;
-    width: 41%;
-    position: relative;
-    background-color: rgb(248, 250, 252);
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: #1e3a8a;
+}
+
+.stat-val {
+    width: 120px;
+    min-width: 120px;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+    font-size: 48px;
+    -unity-font-style: bold;
+    color: #1e3a8a;
+    background-color: #ffffff;
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: rgb(203, 213, 225);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(148, 163, 184);
-    padding: 10px 14px;
+    border-top-color: #94a3b8;
+    border-left-color: #94a3b8;
+    border-right-color: #cbd5e1;
+    border-bottom-color: #cbd5e1;
+    padding: 2px 10px;
+    letter-spacing: 1px;
+    overflow: hidden;
+}
+
+.stat-pillar .stat-fg {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 10px 12px 10px;
+}
+
+.stat-pillar .stat-label {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: flex-start;
+}
+
+.stat-pillar .stat-icon {
+    width: 64px;
+    height: 64px;
+}
+
+/* =========================================================================
+   TRUQUES DE CAMPANHA (SEM CARD DE CONTAINER)
+   ========================================================================= */
+.tricks-block {
+    flex-grow: 1;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+}
+
+.tricks-workspace {
+    flex-direction: column;
+    justify-content: space-between;
+    height: 270px;
+    width: 100%;
 }
 
 .tricks-row {
     flex-direction: row;
     align-items: center;
-    margin-top: 6px;
-    margin-bottom: 12px;
+    height: 48.5%;
 }
 
 .tricks-row-label {
-    width: 175px;
-    font-size: 42px;
+    width: 170px;
+    font-size: 34px;
     -unity-font-style: bold;
-    color: rgb(71, 85, 105);
+    color: #475569;
     letter-spacing: 1px;
     flex-shrink: 0;
 }
@@ -743,7 +603,6 @@ Label {
     flex-wrap: wrap;
     flex-grow: 1;
     align-items: center;
-    min-height: 86px;
 }
 
 .trick-icon {
@@ -751,32 +610,40 @@ Label {
     height: 82px;
     margin-right: 12px;
     margin-bottom: 4px;
-    background-color: rgb(241, 245, 249);
+    background-color: #f4f6f9;
     -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: #1e3a8a;
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: rgb(203, 213, 225);
-    border-left-color: rgb(203, 213, 225);
-    border-right-color: rgb(148, 163, 184);
-    border-bottom-color: rgb(148, 163, 184);
+    border-top-color: #cbd5e1;
+    border-left-color: #cbd5e1;
+    border-right-color: #94a3b8;
+    border-bottom-color: #94a3b8;
     align-items: center;
     justify-content: center;
+    position: relative;
+    overflow: hidden;
 }
 
+/* Hover controlado EXCLUSIVAMENTE por código via classe .hovered */
 .trick-icon.hovered {
-    background-color: rgb(219, 234, 254);
-    border-top-color: rgb(37, 99, 235);
-    border-left-color: rgb(37, 99, 235);
-    border-right-color: rgb(30, 64, 175);
-    border-bottom-color: rgb(30, 64, 175);
+    background-color: rgba(37, 99, 235, 0.16);
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #1e3a8a;
+    border-left-color: #1e3a8a;
+    border-right-color: #2563eb;
+    border-bottom-color: #2563eb;
 }
 
 .trick-icon-text {
     font-size: 44px;
     -unity-font-style: bold;
-    color: rgb(30, 58, 138);
+    color: #1e3a8a;
     -unity-text-align: middle-center;
 }
 
@@ -784,16 +651,16 @@ Label {
     position: absolute;
     right: 0;
     bottom: 0;
-    font-size: 28px;
+    font-size: 26px;
     -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    background-color: rgb(30, 58, 138);
+    color: #ffffff;
+    background-color: #1e3a8a;
     padding: 0 6px;
 }
 
 .trick-none {
-    font-size: 36px;
-    color: rgb(148, 163, 184);
+    font-size: 34px;
+    color: #94a3b8;
 }
 
 .trick-tooltip {
@@ -803,19 +670,30 @@ Label {
     right: 0;
     bottom: 100%;
     margin-bottom: 6px;
-    padding: 8px 12px;
-    font-size: 34px;
-    line-height: 38px;
+    padding: 10px 14px;
+    font-size: 30px;
+    line-height: 34px;
     white-space: normal;
-    color: rgb(255, 255, 255);
-    background-color: rgb(15, 23, 42);
+    overflow: hidden;
+    color: #ffffff;
+    background-color: #0f172a;
     border-top-width: 2px;
     border-left-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
-    border-top-color: rgb(245, 158, 11);
-    border-left-color: rgb(245, 158, 11);
-    border-right-color: rgb(245, 158, 11);
-    border-bottom-color: rgb(245, 158, 11);
-    z-index: 20;
+    border-top-color: #2563eb;
+    border-left-color: #2563eb;
+    border-right-color: #2563eb;
+    border-bottom-color: #2563eb;
+}
+
+/* Cortina de varredura retrô da Fase 1 */
+.boot-scan-curtain {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background-color: #0f172a;
 }

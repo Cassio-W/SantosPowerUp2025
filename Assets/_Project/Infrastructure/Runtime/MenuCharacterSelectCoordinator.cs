@@ -170,6 +170,7 @@ namespace Mandato.Infrastructure
             if (uiPresenter != null && availableCharacters != null && availableCharacters.Count > 0)
             {
                 uiPresenter.Initialize(availableCharacters);
+                uiPresenter.SetInteractable(CurrentContext == MenuInteractionContext.CharacterSelect);
             }
 
             // Garante que os botões físicos 3D comecem desabilitados para interação no menu inicial
@@ -278,6 +279,11 @@ namespace Mandato.Infrastructure
             if (_screenInteraction != null)
             {
                 _screenInteraction.enabled = newContext == MenuInteractionContext.CharacterSelect;
+            }
+
+            if (uiPresenter != null)
+            {
+                uiPresenter.SetInteractable(newContext == MenuInteractionContext.CharacterSelect);
             }
 
             OnContextChanged?.Invoke(newContext, oldContext);
