@@ -12,6 +12,7 @@ namespace Mandato.Run
         public List<string> drawPile = new List<string>();
         public List<string> discardPile = new List<string>();
         public List<string> removedCardIds = new List<string>();
+        public bool allowDiscardReshuffle = false;
 
         public int TotalActiveCards => priorityDrawPile.Count + drawPile.Count + discardPile.Count;
 
@@ -86,17 +87,27 @@ namespace Mandato.Run
                     if (npcOk && priorityCard.AreConditionsMet(stats, currentMonth, activePerkIds, politicalAxis, getNpcRelation, getQuestState))
                     {
                         priorityDrawPile.RemoveAt(i);
-                        discardPile.Add(priorityId);
+                        if (priorityCard.isTutorial)
+                        {
+                            if (!ContainsCardId(removedCardIds, priorityId))
+                            {
+                                removedCardIds.Add(priorityId);
+                            }
+                        }
+                        else
+                        {
+                            discardPile.Add(priorityId);
+                        }
                         return priorityCard;
                     }
                 }
             }
 
-            if (drawPile.Count == 0 && discardPile.Count == 0)
+            if (drawPile.Count == 0 && (!allowDiscardReshuffle || discardPile.Count == 0))
                 return null;
 
-            // 2. Se a pilha de compra padrão esvaziar, reembaralha o descarte
-            if (drawPile.Count == 0 && discardPile.Count > 0)
+            // 2. Se a pilha de compra padrão esvaziar, reembaralha o descarte apenas quando explicitamente permitido
+            if (allowDiscardReshuffle && drawPile.Count == 0 && discardPile.Count > 0)
             {
                 ReshuffleDiscardIntoDraw(rng);
             }
@@ -107,8 +118,8 @@ namespace Mandato.Run
                 return drawn;
             }
 
-            // Se não encontrou na pilha de compra mas há descarte, tenta reembaralhar o descarte
-            if (discardPile.Count > 0)
+            // Se não encontrou na pilha de compra mas há descarte, tenta reembaralhar o descarte apenas quando permitido
+            if (allowDiscardReshuffle && discardPile.Count > 0)
             {
                 ReshuffleDiscardIntoDraw(rng);
                 return TryDrawEligibleCard(catalog, stats, currentMonth, rng, activePerkIds, politicalAxis, getNpcRelation, getQuestState, isNpcAvailable);
@@ -182,13 +193,27 @@ namespace Mandato.Run
         {
             if (string.IsNullOrEmpty(cardId)) return;
 
-            if (removedCardIds.Contains(cardId))
+            if (ContainsCardId(removedCardIds, cardId))
             {
                 if (!forceRestore)
                 {
                     return;
                 }
-                removedCardIds.Remove(cardId);
+                removedCardIds.RemoveAll(id => string.Equals(id, cardId, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (ContainsCardId(priorityDrawPile, cardId) || ContainsCardId(drawPile, cardId))
+            {
+                return;
+            }
+
+            if (ContainsCardId(discardPile, cardId))
+            {
+                if (!forceRestore)
+                {
+                    return;
+                }
+                discardPile.RemoveAll(id => string.Equals(id, cardId, StringComparison.OrdinalIgnoreCase));
             }
 
             if (onTop)
@@ -199,6 +224,21 @@ namespace Mandato.Run
             {
                 drawPile.Add(cardId);
             }
+        }
+
+        private static bool ContainsCardId(List<string> pile, string cardId)
+        {
+            if (pile == null || string.IsNullOrEmpty(cardId)) return false;
+
+            for (int i = 0; i < pile.Count; i++)
+            {
+                if (string.Equals(pile[i], cardId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public void RemoveCard(string cardId)

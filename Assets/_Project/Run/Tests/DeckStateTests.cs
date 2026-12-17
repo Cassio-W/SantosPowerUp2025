@@ -50,7 +50,10 @@ namespace Mandato.Run.Tests
         [Test]
         public void DrawNextCard_ReshufflesDiscard_WhenDrawPileEmpty()
         {
-            var deck = new DeckState(new[] { "c1" });
+            var deck = new DeckState(new[] { "c1" })
+            {
+                allowDiscardReshuffle = true
+            };
             var stats = new StatBlock();
             var rng = new Random(42);
 
@@ -157,6 +160,79 @@ namespace Mandato.Run.Tests
             deck.InjectCard("c1", onTop: true, forceRestore: true);
             Assert.IsTrue(deck.priorityDrawPile.Contains("c1") || deck.drawPile.Contains("c1"));
             Assert.IsFalse(deck.removedCardIds.Contains("c1"));
+        }
+
+        [Test]
+        public void DrawNextCard_DoesNotRepeatDiscardedCards_ByDefault()
+        {
+            var deck = new DeckState(new[] { "c1", "c2" });
+            var stats = new StatBlock();
+            var rng = new Random(42);
+
+            CardDefinition first = deck.DrawNextCard(catalog, stats, 1, rng);
+            CardDefinition second = deck.DrawNextCard(catalog, stats, 1, rng);
+            CardDefinition third = deck.DrawNextCard(catalog, stats, 1, rng);
+
+            Assert.IsNotNull(first);
+            Assert.IsNotNull(second);
+            Assert.AreNotEqual(first.id, second.id);
+            Assert.IsNull(third);
+            Assert.AreEqual(0, deck.drawPile.Count);
+            Assert.AreEqual(2, deck.discardPile.Count);
+        }
+
+        [Test]
+        public void InjectCard_DoesNotDuplicate_ExistingOrDiscardedCard()
+        {
+            var deck = new DeckState(new[] { "c1" });
+            deck.InjectCard("c2", onTop: true);
+
+            // Não duplica em drawPile ou priorityDrawPile (mesmo variando maiúsculas/minúsculas)
+            deck.InjectCard("c1");
+            deck.InjectCard("C1");
+            deck.InjectCard("c2", onTop: true);
+            deck.InjectCard("C2");
+            Assert.AreEqual(1, deck.drawPile.Count);
+            Assert.AreEqual(1, deck.priorityDrawPile.Count);
+
+            // Move c1 para discardPile e confirma que não reinjeta sem forceRestore
+            deck.discardPile.Add("c1");
+            deck.drawPile.Clear();
+            deck.InjectCard("c1");
+            Assert.AreEqual(0, deck.drawPile.Count);
+            Assert.AreEqual(1, deck.discardPile.Count);
+
+            // Com forceRestore = true, remove do descarte e reinjeta
+            deck.InjectCard("c1", forceRestore: true);
+            Assert.AreEqual(1, deck.drawPile.Count);
+            Assert.AreEqual(0, deck.discardPile.Count);
+        }
+
+        [Test]
+        public void DrawNextCard_DoesNotReshuffleDiscard_WhenRemainingCardsIneligible()
+        {
+            var cardBlocked = CardDefinition.CreateRuntimeInstance("c_blocked", "Bloqueada", "Desc", null, null);
+            cardBlocked.conditions.Add(new CardCondition { minMonth = 20 });
+
+            var localCatalog = new Dictionary<string, CardDefinition>
+            {
+                ["c1"] = catalog["c1"],
+                ["c_blocked"] = cardBlocked
+            };
+
+            var deck = new DeckState(new[] { "c1", "c_blocked" });
+            var stats = new StatBlock();
+            var rng = new Random(7);
+
+            CardDefinition first = deck.DrawNextCard(localCatalog, stats, currentMonth: 1, rng: rng);
+            Assert.IsNotNull(first);
+            Assert.AreEqual("c1", first.id);
+
+            // Apenas c_blocked resta em drawPile (inelegível no mês 1); não deve reciclar c1 do descarte
+            CardDefinition second = deck.DrawNextCard(localCatalog, stats, currentMonth: 1, rng: rng);
+            Assert.IsNull(second);
+            Assert.AreEqual(1, deck.discardPile.Count);
+            Assert.AreEqual(1, deck.drawPile.Count);
         }
     }
 }

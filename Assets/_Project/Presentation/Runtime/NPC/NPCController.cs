@@ -130,6 +130,7 @@ namespace Mandato.Presentation
             if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
             {
                 agent.isStopped = false;
+                agent.updateRotation = true;
                 agent.SetDestination(targetPosition);
             }
 
@@ -232,6 +233,7 @@ namespace Mandato.Presentation
             if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
             {
                 agent.isStopped = false;
+                agent.updateRotation = true;
                 agent.SetDestination(startPosition);
             }
 
@@ -254,8 +256,8 @@ namespace Mandato.Presentation
 
                 if (arrivedByNavMesh || arrivedByDistance)
                 {
-                    PlayDeliveryAnimation();
                     OnReachedTable();
+                    PlayDeliveryAnimation();
                 }
                 else if (agent == null || !agent.isOnNavMesh || !agent.isActiveAndEnabled)
                 {
@@ -341,13 +343,39 @@ namespace Mandato.Presentation
             }
         }
 
+        private void FaceCameraImmediate()
+        {
+            if (targetCamera == null)
+            {
+                targetCamera = Camera.main;
+            }
+
+            if (targetCamera != null)
+            {
+                Vector3 direction = targetCamera.transform.position - transform.position;
+                direction.y = 0f;
+
+                if (direction.sqrMagnitude > 0.001f)
+                {
+                    transform.rotation = Quaternion.LookRotation(direction);
+                    return;
+                }
+            }
+
+            transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+        }
+
         public void OnReachedTable()
         {
             hasReachedTarget = true;
             if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
             {
                 agent.isStopped = true;
+                agent.ResetPath();
+                agent.velocity = Vector3.zero;
+                agent.updateRotation = false;
             }
+            FaceCameraImmediate();
         }
 
         public void PlayDeliveryAnimation()
@@ -360,7 +388,7 @@ namespace Mandato.Presentation
                     audioPassos.PlayOneShot(audioPapel);
                 }
             }
-            transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            FaceCameraImmediate();
 
             if (deliveryCoroutine != null)
             {
