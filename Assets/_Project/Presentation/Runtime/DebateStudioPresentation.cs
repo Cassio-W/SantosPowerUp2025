@@ -251,6 +251,12 @@ namespace Mandato.Presentation
             }
             foreach (var npcPres in spawnedInstance.GetComponentsInChildren<NpcPresentation>(true))
                 npcPres.enabled = false;
+            foreach (var audioSrc in spawnedInstance.GetComponentsInChildren<AudioSource>(true))
+            {
+                audioSrc.playOnAwake = false;
+                audioSrc.Stop();
+                audioSrc.enabled = false;
+            }
 
             var anim = spawnedInstance.GetComponentInChildren<Animator>();
             if (anim != null)

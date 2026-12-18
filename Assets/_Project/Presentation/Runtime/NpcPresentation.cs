@@ -44,6 +44,11 @@ namespace Mandato.Presentation
             agent = GetComponent<NavMeshAgent>();
             if (animator == null) animator = GetComponent<Animator>();
             if (audioSource == null) audioSource = GetComponent<AudioSource>();
+            if (audioSource != null)
+            {
+                audioSource.playOnAwake = false;
+                audioSource.Stop();
+            }
         }
 
         private void Start()
@@ -65,7 +70,11 @@ namespace Mandato.Presentation
             // 1. Caminha até a mesa
             if (agent != null) agent.SetDestination(tablePosition);
             PlayAnimation(walkAnimation);
-            if (audioSource != null) audioSource.Play();
+            if (audioSource != null)
+            {
+                if (!audioSource.enabled) audioSource.enabled = true;
+                audioSource.Play();
+            }
 
             while (true)
             {
@@ -84,6 +93,7 @@ namespace Mandato.Presentation
             transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             if (paperSound != null && audioSource != null)
             {
+                if (!audioSource.enabled) audioSource.enabled = true;
                 audioSource.PlayOneShot(paperSound);
             }
 
@@ -143,7 +153,11 @@ namespace Mandato.Presentation
             isExiting = true;
             if (agent != null) agent.SetDestination(exitPosition);
             PlayAnimation(walkAnimation);
-            if (audioSource != null) audioSource.Play();
+            if (audioSource != null)
+            {
+                if (!audioSource.enabled) audioSource.enabled = true;
+                audioSource.Play();
+            }
 
             while (true)
             {
@@ -246,6 +260,10 @@ namespace Mandato.Presentation
         private void OnDisable()
         {
             StopActiveRoutine();
+            if (audioSource != null && audioSource.isPlaying)
+            {
+                audioSource.Stop();
+            }
         }
     }
 }

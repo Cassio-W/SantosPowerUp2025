@@ -67,7 +67,9 @@ namespace Mandato.Presentation
         private NavMeshAgent agent;
         public bool hasReachedTarget = false;
         public bool isDelivered = false;
+        private bool isWalkingToTable = false;
         private bool isExiting = false;
+        private bool isFootstepLoopPlaying = false;
         private int exitStartFrame = -1;
         private Coroutine deliveryCoroutine;
 
@@ -79,6 +81,18 @@ namespace Mandato.Presentation
         private void Awake()
         {
             EnsureComponentReferences();
+            if (audioPassos != null)
+            {
+                audioPassos.playOnAwake = false;
+                audioPassos.Stop();
+            }
+        }
+
+        private void OnDisable()
+        {
+            isWalkingToTable = false;
+            isExiting = false;
+            StopFootstepAudio();
         }
 
         private void Start()
@@ -123,6 +137,7 @@ namespace Mandato.Presentation
         public void MoveToTable()
         {
             EnsureComponentReferences();
+            isWalkingToTable = true;
             isExiting = false;
             hasReachedTarget = false;
             isDelivered = false;
@@ -135,11 +150,6 @@ namespace Mandato.Presentation
             }
 
             PlayWalkAnimation();
-
-            if (audioPassos != null && !audioPassos.isPlaying)
-            {
-                audioPassos.Play();
-            }
         }
 
         /// <summary>
@@ -222,13 +232,9 @@ namespace Mandato.Presentation
         public void MoveToExit()
         {
             EnsureComponentReferences();
+            isWalkingToTable = false;
             isExiting = true;
             exitStartFrame = Time.frameCount;
-
-            if (audioPassos != null && !audioPassos.isPlaying)
-            {
-                audioPassos.Play();
-            }
 
             if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
             {
@@ -243,6 +249,7 @@ namespace Mandato.Presentation
         private void Update()
         {
             EnsureComponentReferences();
+            bool manualMovedThisFrame = false;
 
             // 1. Caminhada até a mesa
             if (!hasReachedTarget && !isExiting)
@@ -269,6 +276,7 @@ namespace Mandato.Presentation
                         transform.position = Vector3.MoveTowards(transform.position, targetPosition, walkSpeed * Time.deltaTime);
                         Quaternion targetRot = Quaternion.LookRotation(moveDir);
                         transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * 10f);
+                        manualMovedThisFrame = true;
                     }
                 }
             }
@@ -291,6 +299,7 @@ namespace Mandato.Presentation
 
                 if (arrivedViaNavMesh || arrivedByDistance)
                 {
+                    StopFootstepAudio();
 #if UNITY_EDITOR
                     if (UnityEditor.Selection.activeGameObject == gameObject || 
                         (UnityEditor.Selection.activeGameObject != null && UnityEditor.Selection.activeGameObject.transform.IsChildOf(transform)) ||
@@ -309,6 +318,7 @@ namespace Mandato.Presentation
                     {
                         DestroyImmediate(gameObject);
                     }
+                    return;
                 }
                 else if (agent == null || !agent.isOnNavMesh || !agent.isActiveAndEnabled)
                 {
@@ -320,8 +330,48 @@ namespace Mandato.Presentation
                         transform.position = Vector3.MoveTowards(transform.position, startPosition, walkSpeed * Time.deltaTime);
                         Quaternion targetRot = Quaternion.LookRotation(exitDir);
                         transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * 10f);
+                        manualMovedThisFrame = true;
                     }
                 }
+            }
+
+            UpdateFootstepAudio(manualMovedThisFrame);
+        }
+
+        private void StartFootstepAudio()
+        {
+            if (audioPassos == null) return;
+            if (!audioPassos.enabled) audioPassos.enabled = true;
+            if (!isFootstepLoopPlaying || !audioPassos.isPlaying)
+            {
+                audioPassos.loop = true;
+                audioPassos.Play();
+                isFootstepLoopPlaying = true;
+            }
+        }
+
+        private void StopFootstepAudio()
+        {
+            if (audioPassos == null) return;
+            if (isFootstepLoopPlaying)
+            {
+                audioPassos.Stop();
+                isFootstepLoopPlaying = false;
+            }
+        }
+
+        private void UpdateFootstepAudio(bool manualMovedThisFrame)
+        {
+            bool shouldWalk = (isWalkingToTable && !hasReachedTarget) || isExiting;
+            bool agentMoving = agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.01f;
+
+            if (shouldWalk && (agentMoving || manualMovedThisFrame))
+            {
+                StartFootstepAudio();
+            }
+            else
+            {
+                StopFootstepAudio();
             }
         }
 
@@ -367,7 +417,9 @@ namespace Mandato.Presentation
 
         public void OnReachedTable()
         {
+            isWalkingToTable = false;
             hasReachedTarget = true;
+            StopFootstepAudio();
             if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
             {
                 agent.isStopped = true;
@@ -380,13 +432,11 @@ namespace Mandato.Presentation
 
         public void PlayDeliveryAnimation()
         {
-            if (audioPassos != null)
+            StopFootstepAudio();
+            if (audioPassos != null && audioPapel != null)
             {
-                audioPassos.Stop();
-                if (audioPapel != null)
-                {
-                    audioPassos.PlayOneShot(audioPapel);
-                }
+                if (!audioPassos.enabled) audioPassos.enabled = true;
+                audioPassos.PlayOneShot(audioPapel);
             }
             FaceCameraImmediate();
 
