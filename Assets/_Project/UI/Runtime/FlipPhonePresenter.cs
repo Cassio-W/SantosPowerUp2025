@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Mandato.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -134,6 +135,7 @@ namespace Mandato.UI
 
         private void Update()
         {
+            if (GamePauseState.IsPaused || GamePauseState.WasEscapeConsumedOnFrame(Time.frameCount)) return;
             if (!isInteractable) return;
 
             if (IsOpen)

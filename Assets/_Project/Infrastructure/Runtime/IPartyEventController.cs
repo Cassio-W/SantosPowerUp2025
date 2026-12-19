@@ -11,6 +11,8 @@ namespace Mandato.Infrastructure
     /// </summary>
     public interface IPartyEventController
     {
+        bool HasActiveSubFocus { get; }
+
         void Initialize(
             RunState runState,
             CorporatePartyEventDefinition definition,

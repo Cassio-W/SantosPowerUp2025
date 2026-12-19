@@ -120,7 +120,7 @@ namespace Mandato.Infrastructure
 
             foreach (var doc in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
             {
-                if (doc != null && doc.gameObject.scene != LoadedEventScene && doc.enabled)
+                if (doc != null && doc.gameObject.scene != LoadedEventScene && doc.enabled && doc.GetComponent<Mandato.UI.PauseMenuPresenter>() == null)
                 {
                     disabledUiDocs.Add(doc);
                     doc.enabled = false;

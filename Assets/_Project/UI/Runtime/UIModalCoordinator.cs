@@ -151,6 +151,7 @@ namespace Mandato.UI
         /// </summary>
         public bool CanProcessDecisionShortcuts()
         {
+            if (Mandato.Core.GamePauseState.IsPaused) return false;
             if (CurrentContext == InteractionContext.PcTerminal) return false;
             if (CurrentContext == InteractionContext.PhoneDrawer) return false;
             if (CurrentContext == InteractionContext.TutorialStep) return false;
@@ -168,6 +169,7 @@ namespace Mandato.UI
         /// </summary>
         public bool CanCallNextVisitor()
         {
+            if (Mandato.Core.GamePauseState.IsPaused) return false;
             if (CurrentContext == InteractionContext.PcTerminal) return false;
             if (CurrentContext == InteractionContext.PaperInspect) return false;
             if (CurrentContext == InteractionContext.TutorialStep) return false;
@@ -184,6 +186,7 @@ namespace Mandato.UI
         /// </summary>
         public bool CanOpenFlipPhone()
         {
+            if (Mandato.Core.GamePauseState.IsPaused) return false;
             if (CurrentContext == InteractionContext.PcTerminal) return false;
             if (CurrentContext == InteractionContext.PaperInspect) return false;
             if (CurrentContext == InteractionContext.TutorialStep) return false;
@@ -200,6 +203,7 @@ namespace Mandato.UI
         /// </summary>
         public bool CanProcessEscapeUnfocus()
         {
+            if (Mandato.Core.GamePauseState.IsPaused) return false;
             if (CurrentContext == InteractionContext.DeskOverview) return false;
             if (CurrentContext == InteractionContext.TutorialStep) return false;
             if (CurrentContext == InteractionContext.EndSummary) return false;

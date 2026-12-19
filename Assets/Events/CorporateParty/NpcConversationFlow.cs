@@ -117,6 +117,12 @@ public class NpcConversationFlow : MonoBehaviour
 
         while (chosenApproach == null)
         {
+            if (Mandato.Core.GamePauseState.IsPaused)
+            {
+                yield return null;
+                continue;
+            }
+
             // Atalhos de teclado para agilidade e acessibilidade
             if ((Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) && !used[0])
             {

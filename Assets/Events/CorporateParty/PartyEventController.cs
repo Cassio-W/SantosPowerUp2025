@@ -106,6 +106,8 @@ public class PartyEventController : MonoBehaviour, IPartyEventController
 
     // ─── IPartyEventController ────────────────────────────────────────────────
 
+    public bool HasActiveSubFocus => currentState == PartyState.TalkingToNpc;
+
     /// <summary>
     /// Ponto de entrada chamado pelo CorporatePartyLauncher após carregar a cena.
     /// </summary>
@@ -207,6 +209,8 @@ public class PartyEventController : MonoBehaviour, IPartyEventController
 
     private void Update()
     {
+        if (Mandato.Core.GamePauseState.IsPaused || Mandato.Core.GamePauseState.WasEscapeConsumedOnFrame(Time.frameCount)) return;
+
         // Se estiver em conversa com um NPC, tecla ESC cancela o diálogo e desfaz o foco
         if (currentState == PartyState.TalkingToNpc)
         {

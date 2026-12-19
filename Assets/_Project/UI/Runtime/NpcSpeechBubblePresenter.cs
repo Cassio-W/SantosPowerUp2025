@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Mandato.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -117,6 +118,7 @@ namespace Mandato.UI
 
         private void Update()
         {
+            if (GamePauseState.IsPaused) return;
             if (!isVisible) return;
 
             if (Input.GetMouseButtonDown(0) || 

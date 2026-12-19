@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Mandato.Core;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -173,6 +174,8 @@ namespace Mandato.Presentation
 
         private void Update()
         {
+            if (GamePauseState.IsPaused) return;
+
             if (_mainCamera == null)
             {
                 _mainCamera = Camera.main;

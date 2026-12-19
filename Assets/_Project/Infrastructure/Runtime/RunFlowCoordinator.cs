@@ -657,6 +657,8 @@ namespace Mandato.Infrastructure
 
         private void Update()
         {
+            if (GamePauseState.IsPaused) return;
+
             inspectorDebug?.UpdateFrom(
                 stateMachine,
                 catalog,

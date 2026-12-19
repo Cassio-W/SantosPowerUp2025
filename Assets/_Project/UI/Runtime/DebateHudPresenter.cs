@@ -96,6 +96,7 @@ namespace Mandato.UI
         private void Update()
         {
             if (!Application.isPlaying) return;
+            if (GamePauseState.IsPaused) return;
 
             if (isSummaryVisible)
             {

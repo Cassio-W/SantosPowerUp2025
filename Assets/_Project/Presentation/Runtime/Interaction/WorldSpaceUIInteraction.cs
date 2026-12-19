@@ -1,4 +1,5 @@
 using System;
+using Mandato.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -176,6 +177,8 @@ namespace Mandato.Presentation
 
     private void Update()
     {
+        if (GamePauseState.IsPaused) return;
+
         EnsureReferences();
 
         if (uiDocument == null || uiDocument.rootVisualElement == null || uiDocument.rootVisualElement.panel == null)

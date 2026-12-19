@@ -223,6 +223,8 @@ namespace Mandato.Infrastructure
 
         private void Update()
         {
+            if (GamePauseState.IsPaused || GamePauseState.WasEscapeConsumedOnFrame(Time.frameCount)) return;
+
             if (flowCoordinator != null && inspectorDebug != flowCoordinator.InspectorDebug)
             {
                 inspectorDebug = flowCoordinator.InspectorDebug;

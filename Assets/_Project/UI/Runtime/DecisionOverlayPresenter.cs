@@ -456,6 +456,7 @@ namespace Mandato.UI
 
         private void Update()
         {
+            if (GamePauseState.IsPaused || GamePauseState.WasEscapeConsumedOnFrame(Time.frameCount)) return;
             if (!isVisible) return;
 
             // Atalho de retorno (ESC / Backspace)

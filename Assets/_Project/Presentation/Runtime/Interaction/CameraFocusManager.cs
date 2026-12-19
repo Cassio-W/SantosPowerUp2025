@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Mandato.Core;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Rendering;
@@ -191,6 +192,8 @@ namespace Mandato.Presentation
 
         private void Update()
         {
+            if (GamePauseState.IsPaused || GamePauseState.WasEscapeConsumedOnFrame(Time.frameCount)) return;
+
             if (unfocusKey != KeyCode.None && Input.GetKeyDown(unfocusKey))
             {
                 if (HasActiveFocus)

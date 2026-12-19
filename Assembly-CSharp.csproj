@@ -89,6 +89,7 @@
     <None Include="Assets\Shaders\ToonOutlineScreen.shader" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Overlay.shader" />
+    <None Include="Assets\_Project\UI\Resources\UI\PauseMenu.uxml" />
     <None Include="Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile-2-Pass.shader" />
     <None Include="Assets\UI\Debate\DebatePodiumScreen.uxml" />
     <None Include="Assets\UI\Debate\DebatePodiumScreen.uss" />
@@ -98,6 +99,7 @@
     <None Include="Assets\_Project\UI\UXML\FlipPhone.uxml" />
     <None Include="Assets\UI\CALENDAR\Calendar.uxml" />
     <None Include="Assets\UI\EndScreen\EndScreenUI.uxml" />
+    <None Include="Assets\_Project\UI\Resources\UI\PauseMenu.uss" />
     <None Include="Assets\TextMesh Pro\Shaders\TMPro_Mobile.cginc" />
     <None Include="Assets\_Project\UI\USS\MainMenu.uss" />
     <None Include="Assets\LeanTween\License.txt" />

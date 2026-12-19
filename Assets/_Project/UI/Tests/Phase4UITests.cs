@@ -11,6 +11,12 @@ namespace Mandato.UI.Tests
     [TestFixture]
     public class Phase4UITests
     {
+        [TearDown]
+        public void TearDown()
+        {
+            GamePauseState.Reset();
+        }
+
         // ── UIModalCoordinator Tests ──────────────────────────────
 
         [Test]
@@ -532,6 +538,73 @@ namespace Mandato.UI.Tests
 
             Assert.DoesNotThrow(() => presenter.SetInteractable(true));
             Assert.DoesNotThrow(() => presenter.SetInteractable(false));
+
+            Object.DestroyImmediate(go);
+        }
+
+        // ── Pause Menu Tests ──────────────────────────────────────
+
+        [Test]
+        public void GamePauseState_PauseAndEscapeFrame_TracksStateCorrectly()
+        {
+            GamePauseState.Reset();
+            Assert.IsFalse(GamePauseState.IsPaused);
+            Assert.AreEqual(-1, GamePauseState.LastEscapeConsumedFrame);
+            Assert.IsFalse(GamePauseState.WasEscapeConsumedOnFrame(42));
+
+            GamePauseState.SetPaused(true);
+            GamePauseState.MarkEscapeConsumed(42);
+            Assert.IsTrue(GamePauseState.IsPaused);
+            Assert.AreEqual(42, GamePauseState.LastEscapeConsumedFrame);
+            Assert.IsTrue(GamePauseState.WasEscapeConsumedOnFrame(42));
+            Assert.IsFalse(GamePauseState.WasEscapeConsumedOnFrame(43));
+
+            GamePauseState.Reset();
+            Assert.IsFalse(GamePauseState.IsPaused);
+            Assert.AreEqual(-1, GamePauseState.LastEscapeConsumedFrame);
+        }
+
+        [Test]
+        public void UIModalCoordinator_WhenGamePaused_BlocksAllShortcutsAndActions()
+        {
+            var coordinator = new UIModalCoordinator();
+            coordinator.SetContext(InteractionContext.PaperInspect);
+
+            GamePauseState.SetPaused(true);
+            Assert.IsFalse(coordinator.CanProcessDecisionShortcuts());
+            Assert.IsFalse(coordinator.CanCallNextVisitor());
+            Assert.IsFalse(coordinator.CanOpenFlipPhone());
+            Assert.IsFalse(coordinator.CanProcessEscapeUnfocus());
+
+            GamePauseState.SetPaused(false);
+            Assert.IsTrue(coordinator.CanProcessDecisionShortcuts());
+            Assert.IsTrue(coordinator.CanProcessEscapeUnfocus());
+        }
+
+        [Test]
+        public void PauseMenuPresenter_ShowHideAndCallbacks_UpdatesStateAndFiresEvents()
+        {
+            var go = new GameObject("PauseMenuPresenterTest");
+            var presenter = go.AddComponent<PauseMenuPresenter>();
+
+            bool resumeFired = false;
+            bool menuFired = false;
+            presenter.OnResumeRequested += () => resumeFired = true;
+            presenter.OnReturnToMenuRequested += () => menuFired = true;
+
+            Assert.IsFalse(presenter.IsOpen);
+
+            presenter.Show();
+            Assert.IsTrue(presenter.IsOpen);
+
+            presenter.HandleResumeClicked();
+            Assert.IsTrue(resumeFired);
+
+            presenter.HandleReturnToMenuClicked();
+            Assert.IsTrue(menuFired);
+
+            presenter.Hide();
+            Assert.IsFalse(presenter.IsOpen);
 
             Object.DestroyImmediate(go);
         }

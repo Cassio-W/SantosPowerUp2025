@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Mandato.Core;
 using UnityEngine;
 
 namespace Mandato.Presentation
@@ -282,6 +283,8 @@ namespace Mandato.Presentation
 
         private void Update()
         {
+            if (GamePauseState.IsPaused) return;
+
             if (!isInspectActive || hasSubmittedDecision) return;
 
             if (targetCamera == null)

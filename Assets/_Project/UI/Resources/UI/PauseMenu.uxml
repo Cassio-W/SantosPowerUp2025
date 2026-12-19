@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="PauseMenu.uss" />
+    <ui:VisualElement name="pause-modal" picking-mode="Position" class="pause-modal-overlay">
+        <ui:VisualElement picking-mode="Position" class="pause-modal-card">
+            <ui:Label text="PAUSA" class="pause-title" />
+            <ui:Label text="Pressione ESC para retornar ao jogo" class="pause-subtitle" />
+            <ui:VisualElement class="pause-buttons">
+                <ui:Button name="btn-pause-resume" text="RETORNAR" picking-mode="Position" class="pause-btn pause-btn-resume" />
+                <ui:Button name="btn-pause-menu" text="VOLTAR AO MENU" picking-mode="Position" class="pause-btn pause-btn-menu" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
