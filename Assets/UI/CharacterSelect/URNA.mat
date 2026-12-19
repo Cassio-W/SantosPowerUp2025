@@ -87,9 +87,9 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _Brightness: 1
+    - _Brightness: 0.9
     - _BumpScale: 1
-    - _ChromaticAberration: 0.0031
+    - _ChromaticAberration: 0.001
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Contrast: 1
@@ -103,23 +103,23 @@ Material:
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _GlitchBurst: 0
-    - _GlitchFrequency: 6
-    - _GlitchIntensity: 0.047
+    - _GlitchFrequency: 0
+    - _GlitchIntensity: 0
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _MaskScale: 960
+    - _MaskScale: 740.21
     - _Metallic: 0
-    - _NoiseIntensity: 0.009
+    - _NoiseIntensity: 0
     - _NoiseSpeed: 18
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _ScanlineCount: 540
+    - _ScanlineCount: 0.46
     - _ScanlineIntensity: 0
-    - _ScanlineSpeed: 0.4
-    - _ShadowMaskIntensity: 0.274
+    - _ScanlineSpeed: -43.1
+    - _ShadowMaskIntensity: 0
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
