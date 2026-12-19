@@ -223,63 +223,89 @@
     width: 22px;
     height: 22px;
 }
-/* ---------- RESUMO FINAL ---------- */
+/* ---------- RESUMO FINAL (Estilo Modal de Créditos) ---------- */
 .debate-summary-overlay {
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(15, 17, 21, 0.86);
+    background-color: rgba(5, 10, 20, 0.88);
     align-items: center;
     justify-content: center;
 }
 
 .debate-summary-card {
-    width: 520px;
-    background-color: #1f242c;
-    border-width: 2px;
-    border-color: #9ca3af;
-    padding: 28px 32px;
+    width: 620px;
+    max-width: 90%;
+    background-color: rgb(15, 23, 42);
+    border-radius: 24px;
+    border-width: 3px;
+    border-color: rgb(245, 158, 11);
+    padding: 36px 44px 36px 44px;
     align-items: center;
 }
 
-.summary-kicker {
-    font-size: 13px;
+.summary-title {
+    width: 100%;
+    font-size: 34px;
     -unity-font-style: bold;
-    color: #9ca3af;
-    letter-spacing: 2px;
-    margin-bottom: 6px;
+    color: rgb(251, 191, 36);
+    letter-spacing: 3px;
+    margin-bottom: 18px;
+    white-space: normal;
+    -unity-text-align: middle-center;
 }
 
-.summary-title {
-    font-size: 28px;
+.summary-score {
+    width: 100%;
+    font-size: 22px;
     -unity-font-style: bold;
-    color: #f9fafb;
-    margin-bottom: 14px;
+    color: rgb(52, 211, 153);
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    white-space: normal;
+    -unity-text-align: middle-center;
 }
 
 .summary-body {
-    font-size: 16px;
-    color: #d1d5db;
+    width: 100%;
+    font-size: 20px;
+    color: rgb(241, 245, 249);
+    letter-spacing: 0.5px;
     white-space: normal;
     -unity-text-align: middle-center;
-    margin-bottom: 24px;
+    margin-bottom: 30px;
 }
 
 .debate-continue-btn {
     width: 100%;
-    height: 50px;
-    font-size: 18px;
-    -unity-font-style: bold;
-    background-color: #374151;
-    color: #ffffff;
+    height: 64px;
+    border-radius: 14px;
     border-width: 2px;
-    border-color: #d1d5db;
+    font-size: 22px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+    margin-left: 0;
+    margin-right: 0;
+    background-color: rgba(52, 211, 153, 0.14);
+    border-color: rgb(52, 211, 153);
+    color: rgb(241, 245, 249);
+    transition-property: scale, background-color, border-color, color;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-out;
 }
 
 .debate-continue-btn:hover {
-    background-color: #4b5563;
+    background-color: rgba(52, 211, 153, 0.28);
+    border-color: rgb(110, 231, 183);
+    scale: 1.03 1.03;
+}
+
+.debate-continue-btn:active {
+    scale: 0.97 0.97;
+    background-color: rgba(52, 211, 153, 0.2);
 }
 
 /* ---------- EMBATE CENTRAL & BRILHO NA TELA ---------- */

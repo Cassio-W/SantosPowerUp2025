@@ -88,9 +88,9 @@
         <!-- Modal de Resumo Final do Debate (NUNCA revela pontos ocultos de Desempenho no Debate) -->
         <ui:VisualElement name="debate-summary-overlay" class="debate-summary-overlay hidden">
             <ui:VisualElement class="debate-summary-card">
-                <ui:Label text="TRANSMISSÃO ENCERRADA" class="summary-kicker"/>
-                <ui:Label name="debate-summary-title" text="DEBATE CONCLUÍDO" class="summary-title"/>
-                <ui:Label name="debate-summary-body" text="Você venceu 0 de 5 rodadas MD3. O impacto real nas urnas será revelado na apuração de Dezembro." class="summary-body"/>
+                <ui:Label name="debate-summary-title" text="DEBATE ENCERRADO" class="summary-title"/>
+                <ui:Label name="debate-summary-score" text="0/5 RODADAS VENCIDAS" class="summary-score"/>
+                <ui:Label name="debate-summary-body" text="O resultado será revelado na apuração em Dezembro." class="summary-body"/>
                 <ui:Button name="btn-debate-continue" text="RETORNAR AO GABINETE" class="debate-continue-btn"/>
             </ui:VisualElement>
         </ui:VisualElement>

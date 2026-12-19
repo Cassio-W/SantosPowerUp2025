@@ -29,6 +29,7 @@ namespace Mandato.UI
 
         private VisualElement summaryOverlay;
         private Label summaryTitle;
+        private Label summaryScore;
         private Label summaryBody;
         private Button btnContinue;
 
@@ -233,6 +234,7 @@ namespace Mandato.UI
 
             summaryOverlay = root.Q<VisualElement>("debate-summary-overlay");
             summaryTitle = root.Q<Label>("debate-summary-title");
+            summaryScore = root.Q<Label>("debate-summary-score");
             summaryBody = root.Q<Label>("debate-summary-body");
             btnContinue = root.Q<Button>("btn-debate-continue");
             if (btnContinue != null)
@@ -1050,14 +1052,17 @@ namespace Mandato.UI
             isSummaryVisible = true;
 
             if (summaryTitle != null)
-                summaryTitle.text = $"DEBATE ENCERRADO — {md3Wins}/{totalMd3} MD3 VENCIDAS";
+                summaryTitle.text = "DEBATE ENCERRADO";
+
+            if (summaryScore != null)
+                summaryScore.text = $"{md3Wins}/{totalMd3} RODADAS VENCIDAS";
 
             if (summaryBody != null)
             {
                 string rivalName = string.IsNullOrEmpty(rivalDisplayName) ? "seu rival" : rivalDisplayName;
                 summaryBody.text =
-                    $"Você venceu {md3Wins} de {totalMd3} rodadas contra {rivalName}.\n" +
-                    "O impacto exato do seu desempenho no debate será revelado apenas na apuração final das urnas em Dezembro.";
+                    $"Contra {rivalName}.\n" +
+                    "O resultado será revelado na apuração em Dezembro.";
             }
 
             if (summaryOverlay != null)
