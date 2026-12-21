@@ -16,7 +16,7 @@ MonoBehaviour:
   title: Complexo Eólico dos Ventos
   description: "Instalação de turbinas eólicas em áreas de alto fluxo de ventos
     costeiros e serranos para geração limpa e contínua."
-  durationMonths: 15
+  durationMonths: 7
   costPerMonth:
     climaticChanges: 0
     internationalRelations: 0

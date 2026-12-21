@@ -16,7 +16,7 @@ MonoBehaviour:
   title: Complexo Termonuclear Nacional
   description: "Megaprojeto de alta tecnologia para auto-suficiência energética total
     por fissão nuclear de última geração."
-  durationMonths: 24
+  durationMonths: 12
   costPerMonth:
     climaticChanges: 0
     internationalRelations: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   title: Parque Solar Fotovoltaico
   description: "Construção de um parque de energia solar em larga escala para diversificar
     a matriz elétrica e modernizar o abastecimento urbano."
-  durationMonths: 12
+  durationMonths: 6
   costPerMonth:
     climaticChanges: 0
     internationalRelations: 0

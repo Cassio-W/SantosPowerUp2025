@@ -386,6 +386,7 @@ namespace Mandato.Infrastructure
 
                 case InteractionContext.TutorialStep:
                     bindings?.StampTool?.SetInspectActive(false);
+                    flipPhoneCoordinator?.ClosePhone();
                     if (bindings != null)
                     {
                         bindings.FlipPhonePresenter?.SetInteractable(false);
@@ -450,6 +451,7 @@ namespace Mandato.Infrastructure
             if (isAwaitingSpaceForNextNpc || isDismissingProposal) return false;
             if (tutorialManager != null && tutorialManager.IsTutorialActive) return false;
             if (IsTutorialCard(stateMachine.CurrentCard)) return false;
+            if (ElectionRules.IsCampaignTutorialCard(stateMachine.CurrentCard, stateMachine.RunState)) return false;
 
             return stateMachine.CurrentPhase == RunPhase.PresentingProposal ||
                    stateMachine.CurrentPhase == RunPhase.AwaitingChoice;
@@ -882,6 +884,31 @@ namespace Mandato.Infrastructure
 
             string displayDate = stateMachine.RunState.calendar.DisplayDate;
             int monthIndex = stateMachine.RunState.calendar.CurrentMonthIndex;
+
+            if (tutorialManager != null && tutorialManager.IsCampaignTutorialCard(card))
+            {
+                isDismissingProposal = false;
+                isPaperFocused = false;
+
+                if (isPlayerHandRaised)
+                {
+                    bindings?.PlayDealAnimationReverse();
+                    isPlayerHandRaised = false;
+                }
+
+                bindings?.RetroMonitorPresenter?.StopAllTypewriters();
+                bindings?.RetroMonitorPresenter?.UpdateDateDisplay(displayDate);
+
+                if (tutorialManager.PlayCampaignTutorial)
+                {
+                    tutorialManager.PresentCampaignTutorial(card);
+                }
+                else
+                {
+                    stateMachine.SubmitChoice(0, catalog?.Quests, catalog?.Perks, catalog?.Npcs);
+                }
+                return;
+            }
 
             if (tutorialManager != null && tutorialManager.IsTutorialCard(card))
             {

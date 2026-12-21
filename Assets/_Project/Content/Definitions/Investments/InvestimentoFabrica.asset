@@ -16,7 +16,7 @@ MonoBehaviour:
   title: Polo Industrial e Manufatureiro
   description: "Implanta\xE7\xE3o de um grande parque fabril com incentivos fiscais,
     gerando empregos massivos ao custo de impacto ambiental."
-  durationMonths: 18
+  durationMonths: 9
   costPerMonth:
     climaticChanges: -3
     internationalRelations: 0

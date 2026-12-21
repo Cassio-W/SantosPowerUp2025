@@ -226,6 +226,27 @@ namespace Mandato.Run
             }
         }
 
+        public bool MoveToPriorityTop(string cardId, bool forceRestore = true)
+        {
+            if (string.IsNullOrEmpty(cardId)) return false;
+
+            if (ContainsCardId(removedCardIds, cardId))
+            {
+                if (!forceRestore)
+                {
+                    return false;
+                }
+                removedCardIds.RemoveAll(id => string.Equals(id, cardId, StringComparison.OrdinalIgnoreCase));
+            }
+
+            priorityDrawPile.RemoveAll(id => string.Equals(id, cardId, StringComparison.OrdinalIgnoreCase));
+            drawPile.RemoveAll(id => string.Equals(id, cardId, StringComparison.OrdinalIgnoreCase));
+            discardPile.RemoveAll(id => string.Equals(id, cardId, StringComparison.OrdinalIgnoreCase));
+
+            priorityDrawPile.Insert(0, cardId);
+            return true;
+        }
+
         private static bool ContainsCardId(List<string> pile, string cardId)
         {
             if (pile == null || string.IsNullOrEmpty(cardId)) return false;

@@ -37916,6 +37916,49 @@ MonoBehaviour:
     cameraTransitionDuration: -1
     enableCameraEffect: 0
     overrideTypewriter: -1
+  playCampaignTutorial: 1
+  campaignNpcName: 
+  campaignStepConfigurations:
+  - card: {fileID: 0}
+    dialogueText: "Presidente, come\xE7ou a Campanha Eleitoral de 2029! Seu alinhamento pol\xEDtico est\xE1 travado e cada decis\xE3o conta pela reelei\xE7\xE3o."
+    npcAnimationState: 
+    animationDelay: 0
+    cameraFocusPoint: {fileID: 1120059266}
+    focusableTarget: {fileID: 0}
+    targetCameraFov: 0
+    cameraTransitionDuration: -1
+    enableCameraEffect: 0
+    overrideTypewriter: -1
+  - card: {fileID: 0}
+    dialogueText: "Na aba CAMPANHA 2029 do computador voc\xEA v\xEA sua Elegibilidade e converte Economia em Fundos. Cuidado: isso aumenta a Corrup\xE7\xE3o!"
+    npcAnimationState: 
+    animationDelay: 0
+    cameraFocusPoint: {fileID: 0}
+    focusableTarget: {fileID: 189416728}
+    targetCameraFov: 0
+    cameraTransitionDuration: -1
+    enableCameraEffect: 0
+    overrideTypewriter: -1
+  - card: {fileID: 0}
+    dialogueText: "Em Junho tem o Debate na TV contra seu rival. A campanha vai at\xE9 Dezembro, e voc\xEA precisa passar de 180 pontos para vencer."
+    npcAnimationState: 
+    animationDelay: 0
+    cameraFocusPoint: {fileID: 0}
+    focusableTarget: {fileID: 0}
+    targetCameraFov: 0
+    cameraTransitionDuration: -1
+    enableCameraEffect: 0
+    overrideTypewriter: -1
+  - card: {fileID: 0}
+    dialogueText: "Prepare-se para o debate e administre bem o caixa. Boa sorte na reelei\xE7\xE3o, meu Presidente!"
+    npcAnimationState: 
+    animationDelay: 0
+    cameraFocusPoint: {fileID: 0}
+    focusableTarget: {fileID: 0}
+    targetCameraFov: 0
+    cameraTransitionDuration: -1
+    enableCameraEffect: 0
+    overrideTypewriter: -1
   useTypewriter: 1
   typewriterCharactersPerSecond: 45
   speechBubble: {fileID: 1998875938}

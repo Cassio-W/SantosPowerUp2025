@@ -234,5 +234,45 @@ namespace Mandato.Run.Tests
             Assert.AreEqual(1, deck.discardPile.Count);
             Assert.AreEqual(1, deck.drawPile.Count);
         }
+
+        [Test]
+        public void MoveToPriorityTop_PromotesFromAnyPileWithoutDuplicates()
+        {
+            var deck = new DeckState(new[] { "c1", "c2", "c3" });
+            deck.priorityDrawPile.Add("c2");
+            deck.drawPile.Remove("c2");
+
+            // Move carta já no drawPile para o topo da fila prioritária
+            Assert.IsTrue(deck.MoveToPriorityTop("c3"));
+            Assert.AreEqual("c3", deck.priorityDrawPile[0]);
+            Assert.AreEqual("c2", deck.priorityDrawPile[1]);
+            Assert.IsFalse(deck.drawPile.Contains("c3"));
+
+            // Move carta já na priorityDrawPile (índice > 0) para o índice 0 sem duplicar
+            Assert.IsTrue(deck.MoveToPriorityTop("c2"));
+            Assert.AreEqual(2, deck.priorityDrawPile.Count);
+            Assert.AreEqual("c2", deck.priorityDrawPile[0]);
+            Assert.AreEqual("c3", deck.priorityDrawPile[1]);
+
+            // Move carta do descarte e de removedCardIds de volta ao topo
+            deck.drawPile.Remove("c1");
+            deck.discardPile.Add("c1");
+            Assert.IsTrue(deck.MoveToPriorityTop("c1", forceRestore: true));
+            Assert.AreEqual("c1", deck.priorityDrawPile[0]);
+            Assert.IsFalse(deck.discardPile.Contains("c1"));
+
+            deck.RemoveCard("c1");
+            Assert.IsTrue(deck.removedCardIds.Contains("c1"));
+            Assert.IsTrue(deck.MoveToPriorityTop("c1", forceRestore: true));
+            Assert.AreEqual("c1", deck.priorityDrawPile[0]);
+            Assert.IsFalse(deck.removedCardIds.Contains("c1"));
+
+            // Próxima compra deve retornar a carta promovida ao topo
+            var stats = new StatBlock();
+            var rng = new Random(1);
+            CardDefinition drawn = deck.DrawNextCard(catalog, stats, currentMonth: 1, rng: rng);
+            Assert.IsNotNull(drawn);
+            Assert.AreEqual("c1", drawn.id);
+        }
     }
 }

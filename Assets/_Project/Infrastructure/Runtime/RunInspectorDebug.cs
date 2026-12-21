@@ -49,6 +49,9 @@ namespace Mandato.Infrastructure
         [Header("9. Questlines (Debug)")]
         [SerializeField] private List<DebugQuestEntry> quests = new List<DebugQuestEntry>();
 
+        [Header("10. Baralho e Ordem das Propostas (Debug)")]
+        [SerializeField] private DebugDeckInspector deck = new DebugDeckInspector();
+
         public DebugStatsInspector Stats => stats;
         public DebugCalendarInspector Calendar => calendar;
         public DebugCardInspector CurrentCard => currentCard;
@@ -58,6 +61,7 @@ namespace Mandato.Infrastructure
         public List<DebugNpcEntry> NpcRelations => npcRelations;
         public DebugRunOverviewInspector Overview => overview;
         public List<DebugQuestEntry> Quests => quests;
+        public DebugDeckInspector Deck => deck;
 
         [NonSerialized] private int _lastKnownMonth = -1;
         [NonSerialized] private int _lastKnownStartYear = -1;
@@ -71,6 +75,8 @@ namespace Mandato.Infrastructure
 
         [NonSerialized] private int _lastKnownPolX = int.MinValue;
         [NonSerialized] private int _lastKnownPolY = int.MinValue;
+
+        [NonSerialized] private List<string> _lastKnownPriorityPile = new List<string>();
 
         [NonSerialized] private bool _isInitialized = false;
 
@@ -559,6 +565,9 @@ namespace Mandato.Infrastructure
 
             // 9. Questlines (Debug in-place para preservar foldouts e checkboxes no Inspector)
             SyncQuestDebugEntries(stateMachine, catalog, onStatsModified);
+
+            // 10. Baralho e Ordem das Propostas (Debug)
+            UpdateDeckDebug(stateMachine, catalog);
         }
 
         private void SyncQuestDebugEntries(RunStateMachine stateMachine, RunCatalog catalog, Action onStatsModified)
@@ -646,7 +655,7 @@ namespace Mandato.Infrastructure
                         string nextId = step?.GetTriggerCardId();
                         if (!string.IsNullOrEmpty(nextId) && deckState != null)
                         {
-                            deckState.InjectCard(nextId, onTop: true, forceRestore: true);
+                            deckState.MoveToPriorityTop(nextId, forceRestore: true);
                             Debug.Log($"[RunInspectorDebug] Carta '{nextId}' da quest '{qId}' (etapa {qState.currentStepIndex + 1}/{totalSteps}) colocada no topo da fila prioritária.");
                         }
                     }
@@ -700,6 +709,248 @@ namespace Mandato.Infrastructure
             }
 
             quests = ordered;
+        }
+
+        private void UpdateDeckDebug(RunStateMachine stateMachine, RunCatalog catalog)
+        {
+            if (stateMachine?.DeckState == null || stateMachine.RunState == null || deck == null)
+                return;
+
+            var deckState = stateMachine.DeckState;
+            var runState = stateMachine.RunState;
+
+            // Ação A: Arrastar asset CardDefinition e marcar checkbox para mover ao topo
+            if (deck.moveSelectedCardToTop)
+            {
+                deck.moveSelectedCardToTop = false;
+                if (deck.cardToMoveToTop != null && !string.IsNullOrEmpty(deck.cardToMoveToTop.id))
+                {
+                    deckState.MoveToPriorityTop(deck.cardToMoveToTop.id, forceRestore: true);
+                    Debug.Log($"[RunInspectorDebug] Proposta '{deck.cardToMoveToTop.id}' ({deck.cardToMoveToTop.title}) movida para o topo da fila prioritária.");
+                }
+            }
+
+            // Ação B: Marcar 'moveToTop' em uma linha da lista de propostas disponíveis
+            if (deck.availableProposals != null)
+            {
+                for (int i = 0; i < deck.availableProposals.Count; i++)
+                {
+                    var entry = deck.availableProposals[i];
+                    if (entry != null && entry.moveToTop && !string.IsNullOrEmpty(entry.cardId))
+                    {
+                        entry.moveToTop = false;
+                        deckState.MoveToPriorityTop(entry.cardId, forceRestore: true);
+                        Debug.Log($"[RunInspectorDebug] Proposta '{entry.cardId}' ({entry.title}) movida para o topo da fila prioritária.");
+                    }
+                }
+            }
+
+            // Ação C: Sincronização bidirecional de priorityQueue com deckState.priorityDrawPile
+            if (!ListsEqualOrdinal(deckState.priorityDrawPile, _lastKnownPriorityPile))
+            {
+                // O jogo alterou a fila prioritária: atualiza o Inspector
+                deck.priorityQueue = new List<string>(deckState.priorityDrawPile);
+                _lastKnownPriorityPile = new List<string>(deckState.priorityDrawPile);
+            }
+            else if (enableInspectorTwoWaySync && !ListsEqualOrdinal(deck.priorityQueue, _lastKnownPriorityPile))
+            {
+                // O desenvolvedor reordenou/editou a fila prioritária no Inspector: aplica no jogo
+                var deduped = new List<string>();
+                var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (deck.priorityQueue != null)
+                {
+                    for (int i = 0; i < deck.priorityQueue.Count; i++)
+                    {
+                        string id = deck.priorityQueue[i];
+                        if (string.IsNullOrWhiteSpace(id)) continue;
+                        string trimmed = id.Trim();
+                        if (seenIds.Add(trimmed))
+                        {
+                            deduped.Add(trimmed);
+                        }
+                    }
+                }
+
+                deckState.priorityDrawPile.Clear();
+                deckState.priorityDrawPile.AddRange(deduped);
+                for (int i = 0; i < deduped.Count; i++)
+                {
+                    string id = deduped[i];
+                    deckState.drawPile.RemoveAll(c => string.Equals(c, id, StringComparison.OrdinalIgnoreCase));
+                    deckState.discardPile.RemoveAll(c => string.Equals(c, id, StringComparison.OrdinalIgnoreCase));
+                    deckState.removedCardIds.RemoveAll(c => string.Equals(c, id, StringComparison.OrdinalIgnoreCase));
+                }
+
+                deck.priorityQueue = new List<string>(deckState.priorityDrawPile);
+                _lastKnownPriorityPile = new List<string>(deckState.priorityDrawPile);
+            }
+
+            // Contadores das pilhas
+            deck.priorityCount = deckState.priorityDrawPile.Count;
+            deck.drawPileCount = deckState.drawPile.Count;
+            deck.discardPileCount = deckState.discardPile.Count;
+
+            // Atualiza lista de propostas disponíveis preservando foldouts
+            var existingById = new Dictionary<string, DebugDeckProposalEntry>(StringComparer.OrdinalIgnoreCase);
+            if (deck.availableProposals != null)
+            {
+                for (int i = 0; i < deck.availableProposals.Count; i++)
+                {
+                    var e = deck.availableProposals[i];
+                    if (e != null && !string.IsNullOrEmpty(e.cardId))
+                        existingById[e.cardId] = e;
+                }
+            }
+
+            var pickerSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var priorityPickerEntries = new List<(CardDefinition card, string title, string label)>();
+            var drawPickerEntries = new List<(CardDefinition card, string title, string label)>();
+
+            bool IsCardEligibleNow(CardDefinition cardDef)
+            {
+                if (cardDef == null) return false;
+                string cardNpc = cardDef.GetNpcId();
+                bool npcOk = string.IsNullOrEmpty(cardNpc) || runState.IsNpcAvailable(cardNpc);
+                return npcOk && cardDef.AreConditionsMet(
+                    runState.stats,
+                    runState.calendar.currentMonthIndex,
+                    runState.activePerkIds,
+                    runState.politicalAxis,
+                    id => runState.GetNpcRelation(id),
+                    id => runState.GetQuestState(id));
+            }
+
+            void TryAddPickerEntry(string cardId, string prefix, List<(CardDefinition card, string title, string label)> target)
+            {
+                if (string.IsNullOrEmpty(cardId) || !pickerSeen.Add(cardId))
+                    return;
+
+                if (catalog?.Cards == null || !catalog.Cards.TryGetValue(cardId, out var cardDef) || cardDef == null)
+                    return;
+
+                if (cardDef.isTutorial)
+                    return;
+
+                string title = !string.IsNullOrEmpty(cardDef.title) ? cardDef.title : cardId;
+                bool isEligibleNow = IsCardEligibleNow(cardDef);
+                string ineligibleSuffix = isEligibleNow ? string.Empty : " [Inelegível]";
+                string label = $"{prefix}{title} ({cardId}){ineligibleSuffix}".Replace('/', '-');
+                target.Add((cardDef, title, label));
+            }
+
+            for (int i = 0; i < deckState.priorityDrawPile.Count; i++)
+            {
+                TryAddPickerEntry(deckState.priorityDrawPile[i], $"[TOPO #{i + 1}] ", priorityPickerEntries);
+            }
+
+            for (int i = 0; i < deckState.drawPile.Count; i++)
+            {
+                TryAddPickerEntry(deckState.drawPile[i], string.Empty, drawPickerEntries);
+            }
+
+            drawPickerEntries.Sort((a, b) => string.Compare(a.title, b.title, StringComparison.OrdinalIgnoreCase));
+
+            deck.selectablePoolCards.Clear();
+            deck.selectablePoolLabels.Clear();
+            for (int i = 0; i < priorityPickerEntries.Count; i++)
+            {
+                deck.selectablePoolCards.Add(priorityPickerEntries[i].card);
+                deck.selectablePoolLabels.Add(priorityPickerEntries[i].label);
+            }
+            for (int i = 0; i < drawPickerEntries.Count; i++)
+            {
+                deck.selectablePoolCards.Add(drawPickerEntries[i].card);
+                deck.selectablePoolLabels.Add(drawPickerEntries[i].label);
+            }
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var ordered = new List<DebugDeckProposalEntry>();
+            string filter = deck.searchFilter?.Trim() ?? string.Empty;
+            bool hasFilter = filter.Length > 0;
+
+            void TryAddProposal(string cardId, string pileLabel)
+            {
+                if (string.IsNullOrEmpty(cardId) || !seen.Add(cardId))
+                    return;
+
+                CardDefinition cardDef = null;
+                if (catalog?.Cards != null)
+                {
+                    catalog.Cards.TryGetValue(cardId, out cardDef);
+                }
+
+                string title = cardDef != null && !string.IsNullOrEmpty(cardDef.title) ? cardDef.title : cardId;
+                string npcName = cardDef != null
+                    ? (cardDef.npc != null ? cardDef.npc.name : cardDef.GetNpcId())
+                    : string.Empty;
+
+                if (hasFilter)
+                {
+                    bool matchesId = cardId.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;
+                    bool matchesTitle = title.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;
+                    bool matchesNpc = !string.IsNullOrEmpty(npcName) && npcName.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!matchesId && !matchesTitle && !matchesNpc)
+                        return;
+                }
+
+                bool isEligibleNow = IsCardEligibleNow(cardDef);
+
+                if (!existingById.TryGetValue(cardId, out var entry) || entry == null)
+                {
+                    entry = new DebugDeckProposalEntry();
+                }
+
+                entry.cardId = cardId;
+                entry.title = title;
+                entry.pile = pileLabel;
+                entry.isEligibleNow = isEligibleNow;
+                entry.moveToTop = false;
+                entry.summary = $"[{pileLabel}] {title} ({cardId}) {(isEligibleNow ? string.Empty : "[INELEGÍVEL AGORA]")}".Trim();
+
+                ordered.Add(entry);
+            }
+
+            for (int i = 0; i < deckState.priorityDrawPile.Count; i++)
+            {
+                TryAddProposal(deckState.priorityDrawPile[i], $"TOPO #{i + 1}");
+            }
+
+            for (int i = 0; i < deckState.drawPile.Count; i++)
+            {
+                TryAddProposal(deckState.drawPile[i], "Baralho");
+            }
+
+            if (deck.includeDiscardAndCatalog)
+            {
+                for (int i = 0; i < deckState.discardPile.Count; i++)
+                {
+                    TryAddProposal(deckState.discardPile[i], "Descarte");
+                }
+
+                if (catalog?.Cards != null)
+                {
+                    foreach (var kvp in catalog.Cards)
+                    {
+                        TryAddProposal(kvp.Key, "Catálogo");
+                    }
+                }
+            }
+
+            deck.availableProposals = ordered;
+        }
+
+        private static bool ListsEqualOrdinal(List<string> a, List<string> b)
+        {
+            if (ReferenceEquals(a, b)) return true;
+            if (a == null || b == null || a.Count != b.Count) return false;
+
+            for (int i = 0; i < a.Count; i++)
+            {
+                if (!string.Equals(a[i], b[i], StringComparison.Ordinal))
+                    return false;
+            }
+
+            return true;
         }
     }
 
@@ -883,5 +1134,45 @@ namespace Mandato.Infrastructure
         public bool completeNow = false;
         [Tooltip("Reseta o progresso da quest (volta para etapa 1, limpa concluída/falhada).")]
         public bool resetQuest = false;
+    }
+
+    public sealed class AvailableDeckCardPickerAttribute : PropertyAttribute { }
+
+    [Serializable]
+    public class DebugDeckInspector
+    {
+        [Header("Mover Proposta Específica para o Topo")]
+        [AvailableDeckCardPicker]
+        [Tooltip("Selecione uma proposta disponível no baralho atual e marque 'Move Selected Card To Top' para colocá-la como próxima proposta.")]
+        public CardDefinition cardToMoveToTop;
+        public bool moveSelectedCardToTop = false;
+        [HideInInspector] public List<CardDefinition> selectablePoolCards = new List<CardDefinition>();
+        [HideInInspector] public List<string> selectablePoolLabels = new List<string>();
+
+        [Header("Fila Prioritária (Ordem Exata — Arraste para Reordenar)")]
+        [Tooltip("Cartas aqui são sorteadas em ordem exata (índice 0 primeiro), desde que elegíveis. Você pode reordenar os itens no Inspector em Play Mode.")]
+        public List<string> priorityQueue = new List<string>();
+
+        [Header("Propostas Disponíveis (Marque 'Move To Top' na desejada)")]
+        [Tooltip("Filtro opcional por ID, título ou NPC (ex: 'Solar', 'Eolica', 'Fabrica', 'Nuclear').")]
+        public string searchFilter = string.Empty;
+        [Tooltip("Se marcado, também lista cartas já descartadas e cartas fora do baralho inicial (catálogo).")]
+        public bool includeDiscardAndCatalog = false;
+        public int priorityCount = 0;
+        public int drawPileCount = 0;
+        public int discardPileCount = 0;
+        public List<DebugDeckProposalEntry> availableProposals = new List<DebugDeckProposalEntry>();
+    }
+
+    [Serializable]
+    public class DebugDeckProposalEntry
+    {
+        public string summary = string.Empty;
+        public string cardId = string.Empty;
+        public string title = string.Empty;
+        public string pile = string.Empty;
+        public bool isEligibleNow = true;
+        [Tooltip("Marque em Play Mode para mover esta proposta imediatamente para o topo da fila prioritária (#1).")]
+        public bool moveToTop = false;
     }
 }

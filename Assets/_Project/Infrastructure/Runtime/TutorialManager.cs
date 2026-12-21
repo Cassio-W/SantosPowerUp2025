@@ -21,6 +21,10 @@ namespace Mandato.Infrastructure
         [Tooltip("ScriptableObject da Carta de Tutorial (CardDefinition) correspondente a este passo.")]
         public CardDefinition card;
 
+        [Tooltip("Texto de diálogo direto para este passo (usado quando não há CardDefinition ou para sobrescrever o texto da carta).")]
+        [TextArea(2, 5)]
+        public string dialogueText = "";
+
         [Header("--- Animação do NPC ---")]
         [Tooltip("Nome do estado ou parâmetro no Animator do NPC (ex: 'Conversando', 'Apontando', 'Idle'). Deixe vazio para manter a animação atual.")]
         public string npcAnimationState = "";
@@ -47,6 +51,17 @@ namespace Mandato.Infrastructure
 
         [Tooltip("Sobrescreve o uso de typewriter neste passo (-1 usa o padrão do TutorialManager, 0 desativa, 1 ativa).")]
         public int overrideTypewriter = -1;
+
+        public string GetDialogueText()
+        {
+            if (!string.IsNullOrWhiteSpace(dialogueText))
+                return dialogueText;
+
+            if (card != null)
+                return !string.IsNullOrEmpty(card.FormattedDescription) ? card.FormattedDescription : card.description;
+
+            return string.Empty;
+        }
     }
 
     /// <summary>
@@ -99,6 +114,16 @@ namespace Mandato.Infrastructure
         [Tooltip("Lista de configurações de animação e câmera para cada texto/carta de tutorial.")]
         [SerializeField] private List<TutorialStepConfig> stepConfigurations = new List<TutorialStepConfig>();
 
+        [Header("--- Tutorial da Campanha Eleitoral (Ano 4 / 2029) ---")]
+        [Tooltip("Se verdadeiro, o tutorial da Campanha Eleitoral será executado pelo NPC do tutorial no início de 2029.")]
+        [SerializeField] private bool playCampaignTutorial = true;
+
+        [Tooltip("Nome exibido no balão durante o tutorial de campanha (deixe vazio para usar o mesmo TutorialNpcName).")]
+        [SerializeField] private string campaignNpcName = "";
+
+        [Tooltip("Passos ordenados do tutorial de campanha (textos, animações do NPC e ângulos de câmera). Se vazio, usa passos padrão de fallback.")]
+        [SerializeField] private List<TutorialStepConfig> campaignStepConfigurations = new List<TutorialStepConfig>();
+
         [Header("--- Efeito de Digitação (Typewriter) ---")]
         [Tooltip("Se ativo, o balão de fala do tutorial exibe o texto com efeito de digitação (typewriter).")]
         [SerializeField] private bool useTypewriter = true;
@@ -120,9 +145,19 @@ namespace Mandato.Infrastructure
         private INpcController activeNpcController;
         private Animator activeNpcAnimator;
 
+        private enum TutorialMode
+        {
+            None,
+            Initial,
+            Campaign
+        }
+
         private int currentStepIndex = 0;
         private bool isTutorialActive = false;
         private bool isNpcAtTable = false;
+        private TutorialMode activeMode = TutorialMode.None;
+        private List<TutorialStepConfig> activeCampaignSteps;
+        private CardDefinition activeCampaignTriggerCard;
         private string defaultTutorialSpeaker = "Secretário";
         private Coroutine activeTutorialRoutine;
 
@@ -138,11 +173,25 @@ namespace Mandato.Infrastructure
             set => playTutorial = value;
         }
 
+        public bool PlayCampaignTutorial
+        {
+            get => playCampaignTutorial;
+            set => playCampaignTutorial = value;
+        }
+
+        public string CampaignNpcName
+        {
+            get => campaignNpcName;
+            set => campaignNpcName = value;
+        }
+
         public bool IsTutorialActive => isTutorialActive;
+        public bool IsCampaignTutorialActive => isTutorialActive && activeMode == TutorialMode.Campaign;
         public int CurrentStepIndex => currentStepIndex;
         public NpcSpeechBubblePresenter SpeechBubble => speechBubble;
         public GameObject ActiveNpcGameObject => activeNpcGameObject;
         public List<TutorialStepConfig> StepConfigurations => stepConfigurations;
+        public List<TutorialStepConfig> CampaignStepConfigurations => campaignStepConfigurations;
 
         public bool UseTypewriter
         {
@@ -160,6 +209,9 @@ namespace Mandato.Infrastructure
         public event Action<CardDefinition, int> OnTutorialStepStarted;
         public event Action<int> OnTutorialStepCompleted;
         public event Action OnTutorialFinished;
+        public event Action OnCampaignTutorialStarted;
+        public event Action<int> OnCampaignTutorialStepStarted;
+        public event Action OnCampaignTutorialFinished;
 
         private void Awake()
         {
@@ -203,6 +255,9 @@ namespace Mandato.Infrastructure
             this.currentStepIndex = 0;
             this.isTutorialActive = false;
             this.isNpcAtTable = false;
+            this.activeMode = TutorialMode.None;
+            this.activeCampaignSteps = null;
+            this.activeCampaignTriggerCard = null;
 
             if (this.speechBubble != null)
             {
@@ -238,15 +293,23 @@ namespace Mandato.Infrastructure
         }
 
         /// <summary>
-        /// Verifica se a proposta é uma carta de tutorial.
+        /// Verifica se a proposta é a carta-gatilho do tutorial da Campanha Eleitoral (Ano 4 / 2029).
+        /// </summary>
+        public bool IsCampaignTutorialCard(CardDefinition card)
+        {
+            return ElectionRules.IsCampaignTutorialCard(card, stateMachine?.RunState);
+        }
+
+        /// <summary>
+        /// Verifica se a proposta é uma carta de tutorial inicial.
         /// </summary>
         public bool IsTutorialCard(CardDefinition card)
         {
             if (card == null) return false;
 
-            // Carta-tutorial da Campanha Eleitoral (Ano 4) usa fluxo próprio de briefing na mesa
-            // e não deve reativar o tutorial inicial de gabinete.
-            if (ElectionRules.IsCampaignTutorialCard(card)) return false;
+            // Carta-tutorial da Campanha Eleitoral (Ano 4) usa fluxo dedicado em PresentCampaignTutorial
+            // e não deve ser misturada à fila de cartas do tutorial inicial de gabinete.
+            if (IsCampaignTutorialCard(card)) return false;
 
             if (card.isTutorial) return true;
 
@@ -294,7 +357,7 @@ namespace Mandato.Infrastructure
         }
 
         /// <summary>
-        /// Apresenta o passo do tutorial. Se for o início, instancia o NPC 3D e comanda
+        /// Apresenta o passo do tutorial inicial. Se for o início, instancia o NPC 3D e comanda
         /// sua caminhada até a mesa antes de exibir a UI.
         /// </summary>
         public void PresentTutorialStep(CardDefinition card)
@@ -304,6 +367,8 @@ namespace Mandato.Infrastructure
             if (!isTutorialActive)
             {
                 isTutorialActive = true;
+                activeMode = TutorialMode.Initial;
+                currentStepIndex = 0;
                 OnTutorialStarted?.Invoke();
             }
 
@@ -326,7 +391,7 @@ namespace Mandato.Infrastructure
             if (activeNpcGameObject == null && tutorialNpcPrefab != null && gameObject.activeInHierarchy)
             {
                 if (activeTutorialRoutine != null) StopCoroutine(activeTutorialRoutine);
-                activeTutorialRoutine = StartCoroutine(SpawnAndWalkToTableRoutine(card));
+                activeTutorialRoutine = StartCoroutine(SpawnAndWalkToTableRoutine(card, isCampaign: false));
             }
             else
             {
@@ -334,7 +399,103 @@ namespace Mandato.Infrastructure
             }
         }
 
-        private IEnumerator SpawnAndWalkToTableRoutine(CardDefinition initialCard)
+        /// <summary>
+        /// Inicia o tutorial da Campanha Eleitoral (Ano 4 / 2029) usando o mesmo NPC do tutorial,
+        /// balão de fala, textos ordenados, animações e ângulos de câmera configuráveis.
+        /// </summary>
+        public void PresentCampaignTutorial(CardDefinition triggerCard = null)
+        {
+            activeCampaignSteps = ResolveCampaignSteps(triggerCard);
+            activeCampaignTriggerCard = triggerCard;
+            activeMode = TutorialMode.Campaign;
+            currentStepIndex = 0;
+
+            if (!isTutorialActive)
+            {
+                isTutorialActive = true;
+                OnTutorialStarted?.Invoke();
+            }
+            OnCampaignTutorialStarted?.Invoke();
+
+            modalCoordinator?.SetContext(InteractionContext.TutorialStep);
+
+            if (paperPresenter != null)
+            {
+                paperPresenter.SetPaperActive(false);
+                paperPresenter.SetPaperInteractable(false);
+            }
+
+            if (decisionOverlay != null)
+            {
+                decisionOverlay.ClearChoices();
+                decisionOverlay.SetVisible(false);
+            }
+
+            if (activeNpcGameObject == null && tutorialNpcPrefab != null && gameObject.activeInHierarchy)
+            {
+                if (activeTutorialRoutine != null) StopCoroutine(activeTutorialRoutine);
+                activeTutorialRoutine = StartCoroutine(SpawnAndWalkToTableRoutine(triggerCard, isCampaign: true));
+            }
+            else
+            {
+                DisplayCampaignStepDirectly(currentStepIndex);
+            }
+        }
+
+        [ContextMenu("Preencher Passos Padrão do Tutorial de Campanha")]
+        public void PopulateDefaultCampaignSteps()
+        {
+            campaignStepConfigurations = CreateDefaultCampaignSteps();
+        }
+
+        private List<TutorialStepConfig> ResolveCampaignSteps(CardDefinition triggerCard)
+        {
+            var resolved = new List<TutorialStepConfig>();
+            if (campaignStepConfigurations != null)
+            {
+                foreach (var step in campaignStepConfigurations)
+                {
+                    if (step != null && !string.IsNullOrWhiteSpace(step.GetDialogueText()))
+                    {
+                        resolved.Add(step);
+                    }
+                }
+            }
+
+            if (resolved.Count > 0)
+                return resolved;
+
+            return CreateDefaultCampaignSteps(triggerCard);
+        }
+
+        private static List<TutorialStepConfig> CreateDefaultCampaignSteps(CardDefinition triggerCard = null)
+        {
+            return new List<TutorialStepConfig>
+            {
+                new TutorialStepConfig
+                {
+                    card = triggerCard,
+                    dialogueText = "Presidente, começou a Campanha Eleitoral de 2029! Seu alinhamento político está travado e cada decisão conta pela reeleição."
+                },
+                new TutorialStepConfig
+                {
+                    card = triggerCard,
+                    dialogueText = "Na aba CAMPANHA 2029 do computador você vê sua Elegibilidade e converte Economia em Fundos. Cuidado: isso aumenta a Corrupção!"
+                },
+                new TutorialStepConfig
+                {
+                    card = triggerCard,
+                    dialogueText = "Em Junho tem o Debate na TV contra seu rival. A campanha vai até Dezembro, e você precisa passar de 180 pontos para vencer."
+                },
+                new TutorialStepConfig
+                {
+                    card = triggerCard,
+                    dialogueText = "Prepare-se para o debate e administre bem o caixa. Boa sorte na reeleição, meu Presidente!"
+                }
+            };
+        }
+
+        private IEnumerator SpawnAndWalkToTableRoutine(CardDefinition initialCard, bool isCampaign = false)
         {
             Vector3 spawnPos = spawnPoint != null ? spawnPoint.position : fallbackSpawnPosition;
             Quaternion spawnRot = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
@@ -379,8 +540,37 @@ namespace Mandato.Infrastructure
 
             yield return new WaitForSeconds(0.1f);
 
-            DisplayStepDirectly(initialCard, currentStepIndex);
+            if (isCampaign)
+            {
+                DisplayCampaignStepDirectly(currentStepIndex);
+            }
+            else
+            {
+                DisplayStepDirectly(initialCard, currentStepIndex);
+            }
             activeTutorialRoutine = null;
+        }
+
+        private string ResolveSpeakerName(CardDefinition card, string overrideName = null)
+        {
+            if (!string.IsNullOrWhiteSpace(overrideName))
+                return overrideName;
+
+            if (string.Equals(tutorialNpcName, "Lula", StringComparison.OrdinalIgnoreCase))
+            {
+                tutorialNpcName = "Secretário";
+            }
+
+            if (!string.IsNullOrWhiteSpace(tutorialNpcName))
+                return tutorialNpcName;
+
+            if (tutorialNpcPrefab != null)
+                return tutorialNpcPrefab.name;
+
+            if (card != null && !string.IsNullOrEmpty(card.title))
+                return card.title;
+
+            return defaultTutorialSpeaker;
         }
 
         private void DisplayStepDirectly(CardDefinition card, int stepIndex)
@@ -397,34 +587,61 @@ namespace Mandato.Infrastructure
             ApplyCameraFocus(config);
 
             // 3. Formata e exibe o balão de fala (usa o nome do NPC configurado no TutorialManager)
-            if (string.Equals(tutorialNpcName, "Lula", StringComparison.OrdinalIgnoreCase))
-            {
-                tutorialNpcName = "Secretário";
-            }
+            string speaker = ResolveSpeakerName(card);
+            string dialogue = (config != null && !string.IsNullOrWhiteSpace(config.dialogueText))
+                ? config.dialogueText
+                : (!string.IsNullOrEmpty(card.FormattedDescription) ? card.FormattedDescription : card.description);
 
-            string speaker = !string.IsNullOrWhiteSpace(tutorialNpcName)
-                ? tutorialNpcName
-                : (tutorialNpcPrefab != null ? tutorialNpcPrefab.name : (!string.IsNullOrEmpty(card.title) ? card.title : defaultTutorialSpeaker));
-
-            string dialogue = !string.IsNullOrEmpty(card.FormattedDescription) ? card.FormattedDescription : card.description;
-
-            if (speechBubble != null)
-            {
-                if (typewriterCharactersPerSecond > 0f)
-                {
-                    speechBubble.CharactersPerSecond = typewriterCharactersPerSecond;
-                }
-
-                bool shouldType = useTypewriter;
-                if (config != null && config.overrideTypewriter >= 0)
-                {
-                    shouldType = config.overrideTypewriter == 1;
-                }
-
-                speechBubble.Show(speaker, dialogue, useTypewriter: shouldType);
-            }
+            ShowSpeechBubble(speaker, dialogue, config);
 
             OnTutorialStepStarted?.Invoke(card, stepIndex);
+        }
+
+        private void DisplayCampaignStepDirectly(int stepIndex)
+        {
+            if (activeCampaignSteps == null || stepIndex < 0 || stepIndex >= activeCampaignSteps.Count)
+            {
+                FinishActiveTutorialSession();
+                return;
+            }
+
+            TutorialStepConfig config = activeCampaignSteps[stepIndex];
+
+            // 1. Aplica animação configurada no NPC
+            if (config != null && !string.IsNullOrEmpty(config.npcAnimationState))
+            {
+                PlayAnimationOnNpc(config.npcAnimationState);
+            }
+
+            // 2. Aplica foco de câmera configurado
+            ApplyCameraFocus(config);
+
+            // 3. Formata e exibe o balão de fala
+            string speaker = ResolveSpeakerName(config?.card ?? activeCampaignTriggerCard, campaignNpcName);
+            string dialogue = config != null ? config.GetDialogueText() : string.Empty;
+
+            ShowSpeechBubble(speaker, dialogue, config);
+
+            OnCampaignTutorialStepStarted?.Invoke(stepIndex);
+            OnTutorialStepStarted?.Invoke(config?.card ?? activeCampaignTriggerCard, stepIndex);
+        }
+
+        private void ShowSpeechBubble(string speaker, string dialogue, TutorialStepConfig config)
+        {
+            if (speechBubble == null) return;
+
+            if (typewriterCharactersPerSecond > 0f)
+            {
+                speechBubble.CharactersPerSecond = typewriterCharactersPerSecond;
+            }
+
+            bool shouldType = useTypewriter;
+            if (config != null && config.overrideTypewriter >= 0)
+            {
+                shouldType = config.overrideTypewriter == 1;
+            }
+
+            speechBubble.Show(speaker, dialogue, useTypewriter: shouldType);
         }
 
         private void ApplyCameraFocus(TutorialStepConfig config)
@@ -531,6 +748,19 @@ namespace Mandato.Infrastructure
             currentStepIndex++;
             OnTutorialStepCompleted?.Invoke(completedStep);
 
+            if (activeMode == TutorialMode.Campaign)
+            {
+                if (activeCampaignSteps != null && currentStepIndex < activeCampaignSteps.Count)
+                {
+                    DisplayCampaignStepDirectly(currentStepIndex);
+                }
+                else
+                {
+                    FinishActiveTutorialSession();
+                }
+                return;
+            }
+
             if (HasRemainingTutorialCards())
             {
                 // Avança para a próxima carta de tutorial
@@ -538,17 +768,21 @@ namespace Mandato.Infrastructure
             }
             else
             {
-                // Último passo finalizado: inicia saída do NPC e retorno ao jogo
-                if (gameObject.activeInHierarchy)
-                {
-                    if (activeTutorialRoutine != null) StopCoroutine(activeTutorialRoutine);
-                    activeTutorialRoutine = StartCoroutine(ExitAndCompleteTutorialRoutine());
-                }
-                else
-                {
-                    CompleteTutorial();
-                    stateMachine?.SubmitChoice(0, catalog?.Quests, catalog?.Perks);
-                }
+                FinishActiveTutorialSession();
+            }
+        }
+
+        private void FinishActiveTutorialSession()
+        {
+            if (gameObject.activeInHierarchy && activeNpcGameObject != null)
+            {
+                if (activeTutorialRoutine != null) StopCoroutine(activeTutorialRoutine);
+                activeTutorialRoutine = StartCoroutine(ExitAndCompleteTutorialRoutine());
+            }
+            else
+            {
+                CompleteTutorial();
+                stateMachine?.SubmitChoice(0, catalog?.Quests, catalog?.Perks);
             }
         }
 
@@ -608,7 +842,12 @@ namespace Mandato.Infrastructure
         {
             if (!isTutorialActive) return;
 
+            bool wasCampaign = activeMode == TutorialMode.Campaign;
+
             isTutorialActive = false;
+            activeMode = TutorialMode.None;
+            activeCampaignSteps = null;
+            activeCampaignTriggerCard = null;
 
             modalCoordinator?.SetContext(InteractionContext.DeskOverview);
 
@@ -626,6 +865,10 @@ namespace Mandato.Infrastructure
             cam?.Unfocus();
 
             OnTutorialFinished?.Invoke();
+            if (wasCampaign)
+            {
+                OnCampaignTutorialFinished?.Invoke();
+            }
         }
 
         /// <summary>

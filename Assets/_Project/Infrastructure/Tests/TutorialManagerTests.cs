@@ -175,5 +175,111 @@ namespace Mandato.Infrastructure.Tests
             Assert.IsFalse(tutorialManager.UseTypewriter);
             Assert.AreEqual(60f, tutorialManager.TypewriterCharactersPerSecond);
         }
+
+        [Test]
+        public void IsCampaignTutorialCard_IdentifiesCampaignCard_AndKeepsInitialTutorialFalse()
+        {
+            var campaignCard = ElectionCampaignDefinition.CreateDefaultTutorialCard();
+
+            Assert.IsTrue(tutorialManager.IsCampaignTutorialCard(campaignCard));
+            Assert.IsFalse(tutorialManager.IsTutorialCard(campaignCard));
+            Assert.IsFalse(tutorialManager.IsCampaignTutorialCard(tutCard1));
+            Assert.IsFalse(tutorialManager.IsCampaignTutorialCard(mainCard));
+        }
+
+        [Test]
+        public void PresentCampaignTutorial_AdvancesConfiguredStepsInOrder_SuppressesPaperAndDecisionUI_AndUnlocksConversionOnFinish()
+        {
+            var campaignCard = ElectionCampaignDefinition.CreateDefaultTutorialCard();
+            catalog.RegisterCard(campaignCard, isTutorial: true);
+
+            stateMachine.RunState.calendar.currentMonthIndex = 37;
+            Assert.IsTrue(ElectionRules.TryStartCampaign(stateMachine.RunState));
+            Assert.IsFalse(stateMachine.RunState.election.isConversionUnlocked);
+
+            stateMachine.DeckState.priorityDrawPile.Clear();
+            stateMachine.DeckState.InjectCard(campaignCard.id, onTop: true, forceRestore: true);
+            Assert.IsTrue(stateMachine.DrawAndPresentProposal(catalog.Cards));
+            Assert.AreEqual(campaignCard.id, stateMachine.CurrentCard.id);
+
+            tutorialManager.TutorialNpcName = "Secretário";
+            tutorialManager.CampaignStepConfigurations.Add(new TutorialStepConfig { dialogueText = "Passo 1 da campanha." });
+            tutorialManager.CampaignStepConfigurations.Add(new TutorialStepConfig { dialogueText = "Passo 2 da campanha." });
+
+            bool started = false;
+            bool finished = false;
+            var startedSteps = new List<int>();
+            tutorialManager.OnCampaignTutorialStarted += () => started = true;
+            tutorialManager.OnCampaignTutorialStepStarted += idx => startedSteps.Add(idx);
+            tutorialManager.OnCampaignTutorialFinished += () => finished = true;
+
+            tutorialManager.PresentCampaignTutorial(campaignCard);
+
+            Assert.IsTrue(started);
+            Assert.IsTrue(tutorialManager.IsTutorialActive);
+            Assert.IsTrue(tutorialManager.IsCampaignTutorialActive);
+            Assert.IsTrue(speechBubble.IsVisible);
+            Assert.AreEqual("Secretário", speechBubble.CurrentSpeaker);
+            Assert.AreEqual("Passo 1 da campanha.", speechBubble.CurrentText);
+            Assert.IsFalse(decisionOverlay.IsVisible);
+
+            // Avança do passo 0 para o passo 1
+            speechBubble.HandleAdvanceAction();
+
+            Assert.IsTrue(tutorialManager.IsCampaignTutorialActive);
+            Assert.AreEqual(1, tutorialManager.CurrentStepIndex);
+            Assert.AreEqual("Passo 2 da campanha.", speechBubble.CurrentText);
+            Assert.IsFalse(finished);
+
+            // Conclui o último passo -> encerra tutorial e libera conversão de campanha
+            speechBubble.HandleAdvanceAction();
+
+            Assert.IsTrue(finished);
+            Assert.IsFalse(tutorialManager.IsTutorialActive);
+            Assert.IsFalse(tutorialManager.IsCampaignTutorialActive);
+            Assert.IsFalse(speechBubble.IsVisible);
+            Assert.IsTrue(decisionOverlay.IsVisible);
+            Assert.AreEqual(new[] { 0, 1 }, startedSteps.ToArray());
+            Assert.IsTrue(stateMachine.RunState.election.isConversionUnlocked);
+        }
+
+        [Test]
+        public void PresentCampaignTutorial_WhenNoStepsConfigured_UsesDefaultFallbackSteps_AndCompletes()
+        {
+            var campaignCard = ElectionCampaignDefinition.CreateDefaultTutorialCard();
+            bool finished = false;
+            tutorialManager.OnCampaignTutorialFinished += () => finished = true;
+
+            tutorialManager.CampaignStepConfigurations.Clear();
+            tutorialManager.PresentCampaignTutorial(campaignCard);
+
+            Assert.IsTrue(tutorialManager.IsCampaignTutorialActive);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(speechBubble.CurrentText));
+
+            int safety = 0;
+            while (tutorialManager.IsCampaignTutorialActive && safety < 10)
+            {
+                speechBubble.HandleAdvanceAction();
+                safety++;
+            }
+
+            Assert.AreEqual(4, safety);
+            Assert.IsTrue(finished);
+            Assert.IsFalse(tutorialManager.IsTutorialActive);
+        }
+
+        [Test]
+        public void PresentCampaignTutorial_UsesCampaignNpcNameOverride_WhenProvided()
+        {
+            var campaignCard = ElectionCampaignDefinition.CreateDefaultTutorialCard();
+            tutorialManager.TutorialNpcName = "Secretário";
+            tutorialManager.CampaignNpcName = "Chefe de Campanha";
+            tutorialManager.CampaignStepConfigurations.Add(new TutorialStepConfig { dialogueText = "Briefing especial." });
+
+            tutorialManager.PresentCampaignTutorial(campaignCard);
+
+            Assert.AreEqual("Chefe de Campanha", speechBubble.CurrentSpeaker);
+            Assert.AreEqual("Briefing especial.", speechBubble.CurrentText);
+        }
     }
 }
