@@ -39,8 +39,8 @@ MonoBehaviour:
   lockedActions: []
   lockedActionIds: []
   randomizeInitialStats: 1
-  minRandomStatValue: 20
-  maxRandomStatValue: 80
+  minRandomStatValue: 30
+  maxRandomStatValue: 70
   randomizeCorruption: 0
   minRandomCorruptionValue: 10
   maxRandomCorruptionValue: 40
