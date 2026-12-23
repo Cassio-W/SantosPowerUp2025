@@ -98,6 +98,38 @@
                             <ui:Label text="CORRUPCAO" picking-mode="Ignore" class="gov-hover-tag-label"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
+                    <ui:VisualElement name="stat-detail-view" picking-mode="Position" class="stat-detail-view hidden">
+                        <ui:VisualElement name="stat-detail-card-slot" picking-mode="Ignore" class="stat-detail-card-slot"/>
+                        <ui:VisualElement name="stat-detail-info-panel" picking-mode="Ignore" class="stat-detail-info-panel">
+                            <ui:Label name="stat-detail-title" text="NATUREZA" picking-mode="Ignore" class="stat-detail-title"/>
+                            <ui:VisualElement picking-mode="Ignore" class="stat-detail-divider"/>
+                            <ui:Label name="stat-detail-description" text="" picking-mode="Ignore" class="stat-detail-text"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="stat-detail-chart-panel" picking-mode="Ignore" class="stat-detail-chart-panel">
+                            <ui:VisualElement picking-mode="Ignore" class="section-meta-row stat-chart-header-row">
+                                <ui:Label text="HISTORICO DO MANDATO" picking-mode="Ignore" class="section-meta-label"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="stat-chart-row">
+                                <ui:VisualElement picking-mode="Ignore" class="stat-chart-y-axis">
+                                    <ui:Label name="stat-chart-y-max" text="100" picking-mode="Ignore" class="stat-chart-axis-label"/>
+                                    <ui:Label name="stat-chart-y-mid" text="50" picking-mode="Ignore" class="stat-chart-axis-label"/>
+                                    <ui:Label text="0" picking-mode="Ignore" class="stat-chart-axis-label"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="stat-chart-host" picking-mode="Ignore" class="stat-chart-host"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="stat-chart-x-axis">
+                                <ui:Label name="stat-chart-x-start" text="MES 01" picking-mode="Ignore" class="stat-chart-axis-label"/>
+                                <ui:Label name="stat-chart-x-end" text="MES 01" picking-mode="Ignore" class="stat-chart-axis-label"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="stat-detail-card" picking-mode="Position" class="giant-card stat-detail-card">
+                            <ui:VisualElement name="stat-detail-fill" picking-mode="Ignore" class="card-bg-fill fill-nature-bg" style="height: 50%;"/>
+                            <ui:VisualElement picking-mode="Ignore" class="card-foreground stat-detail-card-foreground">
+                                <ui:VisualElement name="stat-detail-icon" picking-mode="Ignore" class="giant-icon stat-detail-icon"/>
+                                <ui:Label name="stat-detail-value" text="50%" picking-mode="Ignore" class="giant-value"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="war-workspace" picking-mode="Ignore" class="war-workspace hidden">
                     <ui:VisualElement name="war-general-panel" picking-mode="Ignore" class="war-general-panel">

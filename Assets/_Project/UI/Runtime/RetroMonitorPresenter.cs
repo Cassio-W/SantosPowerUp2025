@@ -14,7 +14,7 @@ namespace Mandato.UI
     /// Controla as barras dos 4 indicadores (Clima, Economia, Relações, População), módulo de Corrupção,
     /// animações de ghost fills, setas de variação, tremores, efeito typewriter e glitch no CRT.
     /// </summary>
-    public class RetroMonitorPresenter : MonoBehaviour
+    public partial class RetroMonitorPresenter : MonoBehaviour
     {
         [Header("Configurações do Monitor")]
         [SerializeField] private Material crtMaterial;
@@ -253,6 +253,7 @@ namespace Mandato.UI
                 CancelHoverReveals();
                 HideWarPreviews();
                 HideElectionPreviews();
+                CloseStatDetailImmediate();
             }
         }
 
@@ -281,12 +282,14 @@ namespace Mandato.UI
 
         private void OnDisable()
         {
+            CloseStatDetailImmediate();
             StopAllTypewriters();
             StopStatsInterpolation();
         }
 
         private void OnDestroy()
         {
+            CloseStatDetailImmediate();
             StopAllTypewriters();
             StopStatsInterpolation();
         }
@@ -552,6 +555,8 @@ namespace Mandato.UI
                 btnInvestTroops.clicked += OnInvestTroopsClicked;
                 RegisterHoverCallbacks(btnInvestTroops, hovered => isHoveringTroopsBtn = hovered);
             }
+
+            CacheStatDetailElements();
         }
 
         private static void RegisterHoverCallbacks(VisualElement el, Action<bool> onHoverChanged)
@@ -680,6 +685,7 @@ namespace Mandato.UI
                 CancelRetroReveal(hoverTagRelations);
                 CancelRetroReveal(hoverTagPeople);
                 CancelRetroReveal(hoverTagCorruption);
+                CloseStatDetailImmediate();
             }
 
             if (changed && Application.isPlaying)
@@ -1017,6 +1023,7 @@ namespace Mandato.UI
         public void UpdateSnapshot(RunSnapshot snapshot, ResolutionReport lastReport = null)
         {
             if (snapshot == null) return;
+            lastSnapshot = snapshot;
 
             EnsureReferences();
             CacheElements();
@@ -1131,6 +1138,8 @@ namespace Mandato.UI
             {
                 TriggerGlitch();
             }
+
+            RefreshStatDetailIfOpen();
         }
 
 
@@ -2091,9 +2100,15 @@ namespace Mandato.UI
                 tooltipElectionFillCorruption.style.width = Length.Percent(Mathf.Clamp(curCorruption, 0f, 100f));
         }
 
-        private void PlayRetroReveal(VisualElement container, bool isView = false)
+        private void PlayRetroReveal(VisualElement container, bool isView = false, Action onComplete = null, float speedMultiplier = 1f)
         {
-            if (container == null || root == null || !gameObject.activeInHierarchy) return;
+            if (container == null || root == null || !gameObject.activeInHierarchy)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            float speed = Mathf.Max(0.25f, speedMultiplier);
 
             CancelRetroReveal(container, restoreText: true);
 
@@ -2167,13 +2182,14 @@ namespace Mandato.UI
 
                 int cellCursor = 0;
                 float nextStepTime = Time.unscaledTime;
+                int maxViewStep = Mathf.Max(2, Mathf.RoundToInt(8f * speed));
 
                 var schedule = container.schedule.Execute(() =>
                 {
                     if (Time.unscaledTime < nextStepTime) return;
 
-                    cellCursor = Mathf.Min(totalCells, cellCursor + UnityEngine.Random.Range(1, 8));
-                    nextStepTime = Time.unscaledTime + UnityEngine.Random.Range(0.014f, 0.055f);
+                    cellCursor = Mathf.Min(totalCells, cellCursor + UnityEngine.Random.Range(1, maxViewStep));
+                    nextStepTime = Time.unscaledTime + UnityEngine.Random.Range(0.014f, 0.055f) / speed;
 
                     if (cellCursor >= totalCells)
                     {
@@ -2185,7 +2201,7 @@ namespace Mandato.UI
                             _activeReveals.Remove(container);
                         }
 
-                        PlaySequentialRevealItems(container, items, isView: true);
+                        PlaySequentialRevealItems(container, items, isView: true, onComplete, speed);
                         return;
                     }
 
@@ -2296,7 +2312,7 @@ namespace Mandato.UI
                         _activeReveals.Remove(container);
                     }
 
-                    PlaySequentialRevealItems(container, items, isView: false);
+                    PlaySequentialRevealItems(container, items, isView: false, onComplete, speed);
                     return;
                 }
 
@@ -2464,7 +2480,8 @@ namespace Mandato.UI
 
         private static bool IsSkippedBranchDuringViewReveal(VisualElement el)
         {
-            return el.ClassListContains("info-tooltip") ||
+            return el.ClassListContains("stat-detail-view") ||
+                   el.ClassListContains("info-tooltip") ||
                    el.ClassListContains("war-invest-tooltip") ||
                    el.ClassListContains("election-tooltip") ||
                    el.ClassListContains("election-convert-tooltip") ||
@@ -2543,11 +2560,12 @@ namespace Mandato.UI
             return false;
         }
 
-        private void PlaySequentialRevealItems(VisualElement container, List<RevealItem> items, bool isView)
+        private void PlaySequentialRevealItems(VisualElement container, List<RevealItem> items, bool isView, Action onComplete = null, float speedMultiplier = 1f)
         {
             if (items == null || items.Count == 0)
             {
                 CancelRetroReveal(container, restoreText: true);
+                onComplete?.Invoke();
                 return;
             }
 
@@ -2560,19 +2578,21 @@ namespace Mandato.UI
             if (totalWeight <= 0)
             {
                 CancelRetroReveal(container, restoreText: true);
+                onComplete?.Invoke();
                 return;
             }
 
+            float speed = Mathf.Max(0.25f, speedMultiplier);
             int globalCursor = 0;
             float nextStepTime = Time.unscaledTime;
-            int maxChunk = isView ? 6 : 4;
+            int maxChunk = Mathf.Max(1, Mathf.RoundToInt((isView ? 6 : 4) * speed));
 
             var schedule = container.schedule.Execute(() =>
             {
                 if (Time.unscaledTime < nextStepTime) return;
 
                 globalCursor = Mathf.Min(totalWeight, globalCursor + UnityEngine.Random.Range(1, maxChunk + 1));
-                nextStepTime = Time.unscaledTime + UnityEngine.Random.Range(0.018f, 0.065f);
+                nextStepTime = Time.unscaledTime + UnityEngine.Random.Range(0.018f, 0.065f) / speed;
                 int remaining = globalCursor;
 
                 for (int i = 0; i < items.Count; i++)
@@ -2662,6 +2682,7 @@ namespace Mandato.UI
                     }
                     _revealItems.Remove(container);
                     if (isView) ApplyVisualValues();
+                    onComplete?.Invoke();
                 }
             }).Every(0);
 

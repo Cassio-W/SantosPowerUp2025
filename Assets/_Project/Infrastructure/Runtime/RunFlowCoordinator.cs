@@ -1491,6 +1491,7 @@ namespace Mandato.Infrastructure
             if (stateMachine?.RunState == null || bindings == null) return;
 
             var runState = stateMachine.RunState;
+            runState.RecordStatHistoryPoint(); // ponto único que captura toda atualização de atributos exibida
             string displayDate = runState.calendar.DisplayDate;
             int monthIndex = runState.calendar.CurrentMonthIndex;
             snapshot ??= runState.GetSnapshot();

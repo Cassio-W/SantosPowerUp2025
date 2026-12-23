@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Mandato.Core
 {
@@ -15,6 +16,7 @@ namespace Mandato.Core
         public string TerminationReason { get; }
         public WarSnapshot War { get; }
         public ElectionSnapshot Election { get; }
+        public IReadOnlyList<StatHistoryPoint> StatHistory { get; }
 
         public RunSnapshot(
             StatBlock stats = null,
@@ -26,7 +28,8 @@ namespace Mandato.Core
             bool isVictory = false,
             string terminationReason = "",
             WarSnapshot war = null,
-            ElectionSnapshot election = null)
+            ElectionSnapshot election = null,
+            IReadOnlyList<StatHistoryPoint> statHistory = null)
         {
             War = war ?? WarSnapshot.Inactive;
             Election = election ?? ElectionSnapshot.Inactive;
@@ -38,6 +41,9 @@ namespace Mandato.Core
             IsDefeat = isDefeat;
             IsVictory = isVictory;
             TerminationReason = terminationReason ?? string.Empty;
+            StatHistory = statHistory != null
+                ? new List<StatHistoryPoint>(statHistory).AsReadOnly()
+                : (IReadOnlyList<StatHistoryPoint>)Array.Empty<StatHistoryPoint>();
         }
     }
 }

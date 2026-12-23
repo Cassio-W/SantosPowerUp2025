@@ -32,9 +32,12 @@ namespace Mandato.Run
         public RunCalendar calendar = new RunCalendar();
         public RunTermination termination = RunTermination.Ongoing;
 
+        public const int MaxStatHistoryPoints = 512;
+
         public List<string> activePerkIds = new List<string>();
         public List<string> decisionHistory = new List<string>();
         public List<MonthDecisionRecord> pastDecisions = new List<MonthDecisionRecord>();
+        public List<StatHistoryPoint> statHistory = new List<StatHistoryPoint>();
         public Dictionary<string, NpcRunState> npcStates = new Dictionary<string, NpcRunState>();
         public Dictionary<string, QuestRunState> questStates = new Dictionary<string, QuestRunState>();
         public List<ActiveEventState> activeEvents = new List<ActiveEventState>();
@@ -109,6 +112,7 @@ namespace Mandato.Run
             activePerkIds.Clear();
             decisionHistory.Clear();
             pastDecisions.Clear();
+            statHistory.Clear();
             npcStates.Clear();
             questStates.Clear();
             activeEvents.Clear();
@@ -1095,6 +1099,23 @@ namespace Mandato.Run
             );
         }
 
+        /// <summary>
+        /// Registra um ponto de telemetria dos atributos se algum valor mudou desde o último ponto.
+        /// O primeiro ponto é o estado inicial da run.
+        /// </summary>
+        public bool RecordStatHistoryPoint()
+        {
+            if (stats == null) return false;
+            if (statHistory.Count > 0 && statHistory[statHistory.Count - 1].HasSameValues(stats))
+                return false;
+
+            statHistory.Add(new StatHistoryPoint(calendar != null ? calendar.currentMonthIndex : 1, stats));
+            if (statHistory.Count > MaxStatHistoryPoints)
+                statHistory.RemoveAt(1); // preserva o ponto inicial
+
+            return true;
+        }
+
         public RunSnapshot GetSnapshot()
         {
             return new RunSnapshot(
@@ -1107,7 +1128,8 @@ namespace Mandato.Run
                 termination.IsVictory,
                 termination.reason,
                 WarRules.CreateSnapshot(this),
-                ElectionRules.CreateSnapshot(this)
+                ElectionRules.CreateSnapshot(this),
+                statHistory
             );
         }
     }

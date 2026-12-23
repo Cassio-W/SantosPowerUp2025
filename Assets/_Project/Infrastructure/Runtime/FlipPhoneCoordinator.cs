@@ -192,6 +192,7 @@ namespace Mandato.Infrastructure
                 // Atualiza monitor e overlay com novo snapshot
                 if (monitorPresenter != null)
                 {
+                    stateMachine.RunState.RecordStatHistoryPoint();
                     monitorPresenter.UpdateSnapshot(stateMachine.RunState.GetSnapshot());
                 }
 

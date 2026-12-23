@@ -184,5 +184,84 @@ namespace Mandato.Run.Tests
             Assert.AreEqual("Festa Corporativa", dec2.title);
             Assert.IsTrue(dec2.isEvent);
         }
+
+        [Test]
+        public void RecordStatHistoryPoint_AppendsOnlyWhenValuesChange()
+        {
+            var run = new RunState();
+
+            Assert.IsTrue(run.RecordStatHistoryPoint());
+            Assert.IsFalse(run.RecordStatHistoryPoint());
+            Assert.AreEqual(1, run.statHistory.Count);
+            Assert.AreEqual(50, run.statHistory[0].economy);
+
+            run.ApplyStatDelta(StatId.Economy, -5);
+            Assert.IsTrue(run.RecordStatHistoryPoint());
+            Assert.AreEqual(2, run.statHistory.Count);
+            Assert.AreEqual(45, run.statHistory[1].economy);
+        }
+
+        [Test]
+        public void RecordStatHistoryPoint_CapPreservesInitialPoint()
+        {
+            var run = new RunState();
+            Assert.IsTrue(run.RecordStatHistoryPoint());
+            int initialEconomy = run.statHistory[0].economy;
+
+            for (int i = 1; i <= RunState.MaxStatHistoryPoints + 25; i++)
+            {
+                run.stats.Set(StatId.Economy, (i % 2 == 0) ? 40 : 60);
+                run.RecordStatHistoryPoint();
+            }
+
+            Assert.AreEqual(RunState.MaxStatHistoryPoints, run.statHistory.Count);
+            Assert.AreEqual(initialEconomy, run.statHistory[0].economy);
+        }
+
+        [Test]
+        public void GetSnapshot_ExposesStatHistory()
+        {
+            var run = new RunState();
+            run.RecordStatHistoryPoint();
+            run.ApplyStatDelta(StatId.Economy, 10);
+            run.RecordStatHistoryPoint();
+
+            var snapshot = run.GetSnapshot();
+
+            Assert.AreEqual(run.statHistory.Count, snapshot.StatHistory.Count);
+            Assert.AreEqual(50, snapshot.StatHistory[0].economy);
+            Assert.AreEqual(60, snapshot.StatHistory[1].economy);
+        }
+
+        [Test]
+        public void Reset_ClearsStatHistory()
+        {
+            var run = new RunState();
+            run.RecordStatHistoryPoint();
+            run.ApplyStatDelta(StatId.Economy, 10);
+            run.RecordStatHistoryPoint();
+            Assert.AreEqual(2, run.statHistory.Count);
+
+            run.Reset();
+            Assert.AreEqual(0, run.statHistory.Count);
+        }
+
+        [Test]
+        public void RunSaveData_PersistsStatHistoryCorrectly()
+        {
+            var run = new RunState();
+            run.RecordStatHistoryPoint();
+            run.ApplyStatDelta(StatId.PopularApproval, -8);
+            run.RecordStatHistoryPoint();
+
+            var deck = new DeckState();
+            var saveData = RunSaveData.FromRuntime(run, deck);
+            var restoredRun = new RunState();
+            saveData.ApplyToRuntime(restoredRun, deck);
+
+            Assert.AreEqual(2, restoredRun.statHistory.Count);
+            Assert.AreEqual(50, restoredRun.statHistory[0].popularApproval);
+            Assert.AreEqual(42, restoredRun.statHistory[1].popularApproval);
+        }
     }
 }

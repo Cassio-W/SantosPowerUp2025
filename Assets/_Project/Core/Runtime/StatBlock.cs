@@ -206,4 +206,59 @@ namespace Mandato.Core
             return value;
         }
     }
+
+    [Serializable]
+    public struct StatHistoryPoint
+    {
+        public int monthIndex;
+        public int climaticChanges;
+        public int internationalRelations;
+        public int popularApproval;
+        public int economy;
+        public int corruption;
+
+        public StatHistoryPoint(int monthIndex, StatBlock stats)
+        {
+            this.monthIndex = monthIndex;
+            if (stats != null)
+            {
+                climaticChanges = stats.climaticChanges;
+                internationalRelations = stats.internationalRelations;
+                popularApproval = stats.popularApproval;
+                economy = stats.economy;
+                corruption = stats.corruption;
+            }
+            else
+            {
+                climaticChanges = StatBlock.DefaultInitialValue;
+                internationalRelations = StatBlock.DefaultInitialValue;
+                popularApproval = StatBlock.DefaultInitialValue;
+                economy = StatBlock.DefaultInitialValue;
+                corruption = StatBlock.DefaultInitialCorruption;
+            }
+        }
+
+        public int Get(StatId id)
+        {
+            return id switch
+            {
+                StatId.ClimaticChanges => climaticChanges,
+                StatId.InternationalRelations => internationalRelations,
+                StatId.PopularApproval => popularApproval,
+                StatId.Economy => economy,
+                StatId.Corruption => corruption,
+                _ => 0
+            };
+        }
+
+        public bool HasSameValues(StatBlock s)
+        {
+            return s != null &&
+                   s.climaticChanges == climaticChanges &&
+                   s.internationalRelations == internationalRelations &&
+                   s.popularApproval == popularApproval &&
+                   s.economy == economy &&
+                   s.corruption == corruption;
+        }
+    }
 }

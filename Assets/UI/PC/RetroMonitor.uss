@@ -1542,3 +1542,234 @@ Button {
 .election-convert-status.status-blocked {
     color: #4ade80;
 }
+
+/* ============================================================
+   DETALHE DE ATRIBUTO (ABA GOVERNO)
+   Regra World-Space: ZERO :hover nativo; apenas .hovered
+   Regra Tech UI: border-radius: 0, sem transition, bordas bevel
+   ============================================================ */
+.stat-detail-view {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: #041008;
+    padding: 0;
+    border-width: 0;
+}
+
+.stat-detail-card-slot {
+    width: 26%;
+    height: 100%;
+    flex-shrink: 0;
+}
+
+.stat-detail-info-panel {
+    width: 31%;
+    height: 100%;
+    margin-left: 8px;
+    padding: 6px 8px;
+    background-color: transparent;
+    border-width: 0;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.stat-detail-chart-panel {
+    flex-grow: 1;
+    height: 100%;
+    margin-left: 8px;
+    padding: 6px 8px;
+    background-color: transparent;
+    border-width: 0;
+    overflow: hidden;
+}
+
+.stat-detail-title {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: #bbf7d0;
+    letter-spacing: 1px;
+}
+
+.stat-detail-divider {
+    height: 2px;
+    background-color: #166534;
+    margin: 6px 0 8px 0;
+    flex-shrink: 0;
+}
+
+.stat-detail-text {
+    font-size: 20px;
+    color: #4ade80;
+    white-space: normal;
+}
+
+/* ---------- CARD EM DESTAQUE ---------- */
+.stat-detail-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 26%;
+    height: 100%;
+}
+
+.stat-detail-card .card-foreground {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.stat-detail-card.stat-detail-card--row .card-foreground {
+    flex-direction: row;
+    justify-content: space-evenly;
+}
+
+.stat-detail-card .giant-icon {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 18px;
+    flex-shrink: 0;
+}
+
+.stat-detail-card.stat-detail-card--row .giant-icon {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 0;
+}
+
+.stat-detail-icon.stat-icon-nature {
+    background-image: url('project://database/Assets/Sprites/Treenew.png?fileID=21300000&guid=982e87e4a34157f4eb9258069f8f341d&type=3#Treenew');
+}
+
+.stat-detail-icon.stat-icon-economy {
+    background-image: url('project://database/Assets/Sprites/moneynew.png?fileID=21300000&guid=1ff9b9ecfbad1924eb51f51a6f3863ec&type=3#moneynew');
+}
+
+.stat-detail-icon.stat-icon-relations {
+    background-image: url('project://database/Assets/Sprites/peaceSlider.png?fileID=21300000&guid=7de11bbadd901af438bbd94d6f311438&type=3#peaceSlider');
+}
+
+.stat-detail-icon.stat-icon-people {
+    background-image: url('project://database/Assets/Sprites/peopleSlider.png?fileID=21300000&guid=f498b99f7dc683646b439a837578e287&type=3#peopleSlider');
+}
+
+.stat-detail-icon.stat-icon-corruption {
+    background-image: url('project://database/Assets/Sprites/corrupcao.png?fileID=21300000&guid=f217d777a72a37b48880da6bf990a435&type=3#corrupcao');
+}
+
+/* ---------- AREA DO GRAFICO ---------- */
+.stat-chart-header-row {
+    width: auto;
+    margin-left: 34px;
+    justify-content: center;
+}
+
+.stat-chart-row {
+    flex-direction: row;
+    flex-grow: 1;
+    margin-top: 4px;
+}
+
+.stat-chart-y-axis {
+    width: 34px;
+    flex-shrink: 0;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 5px 4px 5px 0;
+}
+
+.stat-chart-host {
+    flex-grow: 1;
+    position: relative;
+    background-color: #020804;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: #092914;
+    border-left-color: #092914;
+    border-right-color: #166534;
+    border-bottom-color: #166534;
+    border-radius: 0;
+}
+
+.stat-chart {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 16px;
+}
+
+.stat-chart-x-axis {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-left: 34px;
+    padding: 2px 14px 0 14px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.stat-chart-axis-label {
+    font-size: 14px;
+    color: #22c55e;
+}
+
+/* ---------- MARCADORES ---------- */
+.stat-chart-marker {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-width: 2px;
+    border-color: #4ade80;
+    border-radius: 0;
+    background-color: #020904;
+}
+
+.stat-chart-marker.marker-current {
+    width: 12px;
+    height: 12px;
+}
+
+.stat-chart-marker.marker-start {
+    background-color: #020904;
+    border-color: #86efac;
+}
+
+.stat-chart-marker.marker-max {
+    background-color: #4ade80;
+    border-color: #bbf7d0;
+}
+
+.stat-chart-marker.marker-min {
+    background-color: #14532d;
+    border-color: #4ade80;
+}
+
+.stat-chart-marker.marker-current {
+    background-color: #bbf7d0;
+    border-color: #bbf7d0;
+}
+
+.stat-chart-marker-tag {
+    position: absolute;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #020b05;
+    background-color: #86efac;
+    padding: 0 3px;
+    white-space: nowrap;
+}
+
+.stat-chart-marker.marker-current .stat-chart-marker-tag {
+    background-color: #bbf7d0;
+}
+
+.stat-chart-marker.marker-min .stat-chart-marker-tag {
+    background-color: #22c55e;
+}

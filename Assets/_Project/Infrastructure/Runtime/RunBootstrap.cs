@@ -101,6 +101,8 @@ namespace Mandato.Infrastructure
                 CharacterApplicator.Apply(selectedCharacter, stateMachine.RunState, catalog.Perks, catalog.Actions, catalog.Events);
             }
 
+            stateMachine.RunState.RecordStatHistoryPoint(); // ponto inicial da run
+
             return new RunBootstrapResult(catalog, profileService, stateMachine, seed);
         }
     }
