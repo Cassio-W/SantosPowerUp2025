@@ -502,67 +502,6 @@ Label {
 }
 
 /* ============================================================
-   BOTTOM STATUS BAR (Terminal Log + Versão do Sistema)
-   ============================================================ */
-.bottom-status-bar {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #041008;
-    height: 28px;
-    min-height: 28px;
-
-    /* Inset Terminal Bevel */
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: #092914;
-    border-left-color: #092914;
-    border-right-color: #166534;
-    border-bottom-color: #166534;
-    border-radius: 0;
-
-    padding: 0 12px;
-    margin-top: 8px;
-    flex-shrink: 0;
-}
-
-.dynamic-log-label {
-    font-size: 16px;
-    -unity-font-style: bold;
-    color: #4ade80;
-    letter-spacing: 0.5px;
-    flex-grow: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.dynamic-log-label.log-system {
-    color: #4ade80;
-}
-
-.dynamic-log-label.log-dispatch {
-    color: #86efac;
-}
-
-.dynamic-log-label.log-warning {
-    color: #86efac;
-}
-
-.dynamic-log-label.log-alert {
-    color: #4ade80;
-}
-
-.system-version-label {
-    font-size: 15px;
-    -unity-font-style: bold;
-    color: #16a34a;
-    letter-spacing: 0.5px;
-    margin-left: 12px;
-}
-
-/* ============================================================
    ESTADOS AUXILIARES & SHAKE
    ============================================================ */
 .card-dead {
