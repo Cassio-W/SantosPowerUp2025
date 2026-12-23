@@ -32,6 +32,8 @@ namespace Mandato.Infrastructure
         [Header("Tempos de Decisão e Carimbo")]
         [Tooltip("Tempo de pausa para visualização do papel carimbado antes de sair do foco.")]
         [SerializeField] private float postStampWaitDuration = 0.55f;
+        [Tooltip("Tempo de pausa após o carimbo voltar à âncora ao cancelar com ESC ou botão Voltar.")]
+        [SerializeField] private float postStampBackExitDelay = 0.2f;
         [Tooltip("Timeout máximo de espera para a câmera retornar à visão da mesa.")]
         [SerializeField] private float cameraUnfocusWaitTimeout = 1.0f;
 
@@ -61,6 +63,7 @@ namespace Mandato.Infrastructure
         private bool isDismissingProposal = false;
         private bool isPcFocused = false;
         private bool isProcessingDecision = false;
+        private bool isExitingPaperInspect = false;
         private GameObject activePalmasInstance;
 
         public bool IsAwaitingSpaceForNextNpc => isAwaitingSpaceForNextNpc;
@@ -241,6 +244,7 @@ namespace Mandato.Infrastructure
             if (bindings.CameraFocus != null)
             {
                 bindings.CameraFocus.OnObjectFocusChanged += HandleObjectFocusChanged;
+                bindings.CameraFocus.OnUnfocusIntercepted += HandleCameraUnfocusIntercepted;
             }
 
             if (bindings.RetroMonitorPresenter != null)
@@ -281,7 +285,10 @@ namespace Mandato.Infrastructure
                 bindings.DeskCallButton.OnCallRequested -= AuthorizeNextVisitor;
 
             if (bindings?.CameraFocus != null)
+            {
                 bindings.CameraFocus.OnObjectFocusChanged -= HandleObjectFocusChanged;
+                bindings.CameraFocus.OnUnfocusIntercepted -= HandleCameraUnfocusIntercepted;
+            }
 
             if (bindings?.RetroMonitorPresenter != null)
             {
@@ -305,13 +312,68 @@ namespace Mandato.Infrastructure
             }
         }
 
+        private bool HandleCameraUnfocusIntercepted(FocusableObject currentFocused)
+        {
+            if (currentFocused is PaperFocusableObject)
+            {
+                if (!isProcessingDecision && !isExitingPaperInspect)
+                {
+                    HandleDecisionBackRequested();
+                }
+                return true;
+            }
+
+            return false;
+        }
+
         private void HandleDecisionBackRequested()
         {
+            if (isProcessingDecision || isExitingPaperInspect) return;
+
             var cam = CameraFocusManager.Instance ?? bindings?.CameraFocus;
-            if (cam != null && cam.HasActiveFocus)
+            if (cam == null || !cam.HasActiveFocus) return;
+
+            if (cam.CurrentFocusedObject is PaperFocusableObject)
+            {
+                StartCoroutine(ExitPaperInspectRoutine(cam));
+            }
+            else
             {
                 cam.Unfocus();
             }
+        }
+
+        private IEnumerator ExitPaperInspectRoutine(CameraFocusManager cam)
+        {
+            isExitingPaperInspect = true;
+            bindings?.DecisionOverlayPresenter?.SetBackVisible(false);
+
+            var stampTool = bindings?.StampTool;
+            if (stampTool != null)
+            {
+                float punchWait = 0f;
+                while (stampTool.IsPunching && punchWait < 0.6f)
+                {
+                    punchWait += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+
+                stampTool.SetInspectActive(false);
+
+                float returnWait = 0f;
+                while (stampTool.IsReturningToRest && returnWait < 1.5f)
+                {
+                    returnWait += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+            }
+
+            if (cam != null && cam.HasActiveFocus && !isProcessingDecision)
+            {
+                cam.Unfocus();
+            }
+
+            isExitingPaperInspect = false;
         }
 
         private void HandleContextChanged(InteractionContext newContext, InteractionContext oldContext)
@@ -990,16 +1052,30 @@ namespace Mandato.Infrastructure
             isProcessingDecision = true;
             isDismissingProposal = true;
 
-            // Desativa imediatamente as interações do carimbo, overlay e papel
-            bindings?.StampTool?.SetInspectActive(false);
+            // Desativa imediatamente as interações do overlay, preview e papel
             bindings?.RetroMonitorPresenter?.ClearPreviewImpacts();
             bindings?.DecisionOverlayPresenter?.SetVisible(false);
             bindings?.PaperPresenter?.SetPaperInteractable(false);
 
-            // 1. Pausa breve só para o jogador ver o papel carimbado
-            if (postStampWaitDuration > 0f)
+            // Aguarda o carimbo finalizar a subida e retornar à âncora de repouso
+            var stampTool = bindings?.StampTool;
+            if (stampTool != null)
             {
-                yield return new WaitForSeconds(postStampWaitDuration);
+                float punchWait = 0f;
+                while (stampTool.IsPunching && punchWait < 0.6f)
+                {
+                    punchWait += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+
+                stampTool.SetInspectActive(false);
+
+                float returnWait = 0f;
+                while (stampTool.IsReturningToRest && returnWait < 1.5f)
+                {
+                    returnWait += Time.unscaledDeltaTime;
+                    yield return null;
+                }
             }
 
             // 2. Espera sair do modo de foco no papel (Unfocus da câmera)

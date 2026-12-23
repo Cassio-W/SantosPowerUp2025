@@ -45,6 +45,19 @@ namespace Mandato.Presentation
         [Tooltip("Curva de interpolação do movimento do papel.")]
         [SerializeField] private AnimationCurve paperMoveCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+        // Escala de velocidade das animações de ida e volta do papel e câmera (0.5 = 2x mais lento, 1 = normal, 2 = 2x mais rápido).
+        // Sem [SerializeField] para que alterações diretas no código tenham efeito imediato na Unity.
+        private float transitionSpeedScale = 0.8f;
+
+        [Tooltip("Fração da duração em que o movimento horizontal (X/Z e rotação Y/Z) termina ao focar (ou o levantamento Y/X termina ao desfocar).")]
+        [SerializeField] [Range(0.2f, 1f)] private float horizontalEndRatio = 0.6f;
+
+        [Tooltip("Fração da duração em que a descida (Y e rotação X) começa ao focar (ou o retorno X/Z começa ao desfocar). Menor que horizontalEndRatio cria sobreposição fluida sem pausa no ar.")]
+        [SerializeField] [Range(0f, 0.8f)] private float descentStartRatio = 0.25f;
+
+        [Tooltip("Fração da duração do papel após a qual a câmera começa a se mover para baixo (um pouco antes da descida do papel).")]
+        [SerializeField] [Range(0f, 0.5f)] private float cameraStartDelayRatio = 0.15f;
+
         [Tooltip("Se ativo, as animações do papel funcionam mesmo se Time.timeScale for 0.")]
         [SerializeField] private bool useUnscaledTime = true;
 
@@ -150,6 +163,9 @@ namespace Mandato.Presentation
         public Vector3 RestWorldPosition => _restWorldPosition;
         public Quaternion RestWorldRotation => _restWorldRotation;
         public bool IsDetached => _isDetached;
+        public bool IsAnimating => _paperAnimationCoroutine != null;
+        public float EffectiveMoveDuration => (paperMoveDuration > 0.01f ? paperMoveDuration : 0.4f) / Mathf.Max(0.05f, transitionSpeedScale);
+        public float CameraStartDelayRatio => cameraStartDelayRatio;
 
         protected override void Awake()
         {
@@ -385,7 +401,10 @@ namespace Mandato.Presentation
             Vector3 endPos = focused ? GetTargetFocusedPosition() : _restWorldPosition;
             Quaternion endRot = focused ? GetTargetFocusedRotation() : _restWorldRotation;
 
-            float duration = paperMoveDuration > 0.01f ? paperMoveDuration : 0.4f;
+            Vector3 startEuler = startRot.eulerAngles;
+            Vector3 endEuler = endRot.eulerAngles;
+
+            float duration = EffectiveMoveDuration;
             float elapsed = 0f;
 
             while (elapsed < duration)
@@ -394,10 +413,41 @@ namespace Mandato.Presentation
                 elapsed += dt;
 
                 float t = Mathf.Clamp01(elapsed / duration);
-                float curveT = paperMoveCurve != null ? paperMoveCurve.Evaluate(t) : Mathf.SmoothStep(0f, 1f, t);
+                float phase1End = Mathf.Clamp(horizontalEndRatio, 0.2f, 1f);
+                float phase2Start = Mathf.Clamp(descentStartRatio, 0f, 0.85f);
 
-                transform.position = Vector3.Lerp(startPos, endPos, curveT);
-                transform.rotation = Quaternion.Slerp(startRot, endRot, curveT);
+                float p1 = Mathf.Clamp01(t / phase1End);
+                float p2 = Mathf.Clamp01((t - phase2Start) / Mathf.Max(0.05f, 1f - phase2Start));
+
+                float c1 = paperMoveCurve != null ? paperMoveCurve.Evaluate(p1) : Mathf.SmoothStep(0f, 1f, p1);
+                float c2 = paperMoveCurve != null ? paperMoveCurve.Evaluate(p2) : Mathf.SmoothStep(0f, 1f, p2);
+
+                if (focused)
+                {
+                    transform.position = new Vector3(
+                        Mathf.Lerp(startPos.x, endPos.x, c1),
+                        Mathf.Lerp(startPos.y, endPos.y, c2),
+                        Mathf.Lerp(startPos.z, endPos.z, c1)
+                    );
+                    transform.rotation = Quaternion.Euler(
+                        Mathf.LerpAngle(startEuler.x, endEuler.x, c2),
+                        Mathf.LerpAngle(startEuler.y, endEuler.y, c1),
+                        Mathf.LerpAngle(startEuler.z, endEuler.z, c1)
+                    );
+                }
+                else
+                {
+                    transform.position = new Vector3(
+                        Mathf.Lerp(startPos.x, endPos.x, c2),
+                        Mathf.Lerp(startPos.y, endPos.y, c1),
+                        Mathf.Lerp(startPos.z, endPos.z, c2)
+                    );
+                    transform.rotation = Quaternion.Euler(
+                        Mathf.LerpAngle(startEuler.x, endEuler.x, c1),
+                        Mathf.LerpAngle(startEuler.y, endEuler.y, c2),
+                        Mathf.LerpAngle(startEuler.z, endEuler.z, c2)
+                    );
+                }
 
                 yield return null;
             }

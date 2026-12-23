@@ -40,11 +40,30 @@ namespace Mandato.Presentation
         [Tooltip("Elevação mundial fixa (Y) do carimbo no espaço da cena (utilizado quando 'useFixedElevation' estiver ativo).")]
         [SerializeField] private float fixedElevationY = 1.25f;
 
+        [Tooltip("Compensa automaticamente a distância do pivô até a base da malha do carimbo para evitar que ele atravesse o papel ou a almofada.")]
+        [SerializeField] private bool autoCompensateMeshBottom = true;
+
         [Tooltip("Ajuste fino de contato no colisor ao carimbar (0 = toque na superfície exata do ponto de impacto).")]
-        [SerializeField] [Range(-0.05f, 0.05f)] private float stampTouchOffset = 0.0f;
+        [SerializeField] [Range(-0.10f, 0.15f)] private float stampTouchOffset = 0.0f;
 
         [Tooltip("Velocidade de interpolação do carimbo seguindo o cursor do mouse.")]
         [SerializeField] private float followSpeed = 22f;
+
+        [Header("--- Inclinação / Mola de Movimento ---")]
+        [Tooltip("Se ativo, inclina o carimbo como uma mola durante o movimento (ponta de tinta à frente, cabo atrás).")]
+        [SerializeField] private bool enableMovementTilt = true;
+
+        [Tooltip("Ângulo máximo de inclinação em graus durante movimentos rápidos.")]
+        [SerializeField] [Range(0f, 35f)] private float maxTiltAngle = 16f;
+
+        [Tooltip("Sensibilidade da inclinação em relação à velocidade do movimento.")]
+        [SerializeField] [Range(0f, 40f)] private float tiltSensitivity = 10f;
+
+        [Tooltip("Rigidez da mola que traz o carimbo de volta à posição de pé.")]
+        [SerializeField] [Range(20f, 600f)] private float tiltSpringStiffness = 220f;
+
+        [Tooltip("Amortecimento da mola (evita oscilações excessivas / efeito molenga).")]
+        [SerializeField] [Range(1f, 60f)] private float tiltSpringDamping = 24f;
 
         [Tooltip("LayerMask para detecção de colisão do mouse com o papel, almofadas e mesa.")]
         [SerializeField] private LayerMask interactionLayers = ~0;
@@ -69,16 +88,22 @@ namespace Mandato.Presentation
         private Quaternion initialRestRotation;
         private float workingSurfaceY = 1.0f;
         private Quaternion currentAimRotation = Quaternion.identity;
+        private Quaternion smoothedAimRotation = Quaternion.identity;
+        private Vector3 currentTiltVector;
+        private Vector3 tiltVelocity;
         private FocusableObject currentHoveredObject;
         private bool isInspectActive = false;
         private bool isPunching = false;
         private bool hasSubmittedDecision = false;
+        private float cachedBottomOffset = -1f;
         private Coroutine punchCoroutine;
         private Coroutine returnRoutine;
 
         public StampInkState CurrentInk => currentInk;
         public bool IsInspectActive => isInspectActive;
         public bool HasSubmittedDecision => hasSubmittedDecision;
+        public bool IsPunching => isPunching;
+        public bool IsReturningToRest => returnRoutine != null;
         public float HoverHeight { get => hoverHeight; set => hoverHeight = value; }
         public bool UseFixedElevation { get => useFixedElevation; set => useFixedElevation = value; }
         public float FixedElevationY { get => fixedElevationY; set => fixedElevationY = value; }
@@ -107,7 +132,8 @@ namespace Mandato.Presentation
             {
                 surfaceY = paperTarget.GetTargetFocusedPosition().y;
             }
-            return surfaceY + hoverHeight;
+            float bottomOffset = autoCompensateMeshBottom ? GetStampBottomOffset() : 0f;
+            return surfaceY + bottomOffset + hoverHeight;
         }
 
         private void Awake()
@@ -135,7 +161,88 @@ namespace Mandato.Presentation
 
             EnsureCollidersIgnored();
             CaptureRestTransform();
+            GetStampBottomOffset();
             UpdateInkVisual();
+        }
+
+        /// <summary>
+        /// Calcula (com cache) a distância em metros entre o pivô do carimbo e a base inferior da sua malha/colisor.
+        /// </summary>
+        public float GetStampBottomOffset()
+        {
+            if (cachedBottomOffset >= 0f)
+            {
+                return cachedBottomOffset;
+            }
+
+            float minLocalY = float.PositiveInfinity;
+            bool foundBounds = false;
+
+            var meshFilters = GetComponentsInChildren<MeshFilter>(false);
+            foreach (var mf in meshFilters)
+            {
+                if (mf == null || mf.sharedMesh == null) continue;
+                Bounds b = mf.sharedMesh.bounds;
+                Vector3 c = b.center;
+                Vector3 e = b.extents;
+
+                for (int sx = -1; sx <= 1; sx += 2)
+                {
+                    for (int sy = -1; sy <= 1; sy += 2)
+                    {
+                        for (int sz = -1; sz <= 1; sz += 2)
+                        {
+                            Vector3 corner = c + new Vector3(e.x * sx, e.y * sy, e.z * sz);
+                            Vector3 localCorner = transform.InverseTransformPoint(mf.transform.TransformPoint(corner));
+                            if (localCorner.y < minLocalY)
+                            {
+                                minLocalY = localCorner.y;
+                                foundBounds = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!foundBounds)
+            {
+                var boxColliders = GetComponentsInChildren<BoxCollider>(false);
+                foreach (var box in boxColliders)
+                {
+                    if (box == null) continue;
+                    Bounds b = new Bounds(box.center, box.size);
+                    Vector3 c = b.center;
+                    Vector3 e = b.extents;
+
+                    for (int sx = -1; sx <= 1; sx += 2)
+                    {
+                        for (int sy = -1; sy <= 1; sy += 2)
+                        {
+                            for (int sz = -1; sz <= 1; sz += 2)
+                            {
+                                Vector3 corner = c + new Vector3(e.x * sx, e.y * sy, e.z * sz);
+                                Vector3 localCorner = transform.InverseTransformPoint(box.transform.TransformPoint(corner));
+                                if (localCorner.y < minLocalY)
+                                {
+                                    minLocalY = localCorner.y;
+                                    foundBounds = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (foundBounds && minLocalY < 0f)
+            {
+                cachedBottomOffset = transform.TransformVector(new Vector3(0f, -minLocalY, 0f)).magnitude;
+            }
+            else
+            {
+                cachedBottomOffset = 0f;
+            }
+
+            return cachedBottomOffset;
         }
 
         private void OnEnable()
@@ -174,6 +281,14 @@ namespace Mandato.Presentation
 
             workingSurfaceY = initialRestPosition.y;
             currentAimRotation = initialRestRotation;
+            smoothedAimRotation = initialRestRotation;
+            ResetTiltSpring();
+        }
+
+        private void ResetTiltSpring()
+        {
+            currentTiltVector = Vector3.zero;
+            tiltVelocity = Vector3.zero;
         }
 
         public void SetInspectActive(bool active)
@@ -199,11 +314,15 @@ namespace Mandato.Presentation
                     punchCoroutine = null;
                 }
                 isPunching = false;
+                ResetTiltSpring();
                 ResetInk();
                 ReturnToRestPosition();
             }
             else
             {
+                ResetTiltSpring();
+                smoothedAimRotation = transform.rotation;
+
                 if (returnRoutine != null)
                 {
                     StopCoroutine(returnRoutine);
@@ -281,11 +400,20 @@ namespace Mandato.Presentation
             }
         }
 
+        public bool IsReadyToFollow()
+        {
+            if (!isInspectActive || hasSubmittedDecision) return false;
+            if (paperTarget != null && paperTarget.IsAnimating) return false;
+            if (CameraFocusManager.Instance != null && CameraFocusManager.Instance.IsTransitioning) return false;
+            return true;
+        }
+
         private void Update()
         {
             if (GamePauseState.IsPaused) return;
 
             if (!isInspectActive || hasSubmittedDecision) return;
+            if (!IsReadyToFollow()) return;
 
             if (targetCamera == null)
             {
@@ -388,11 +516,52 @@ namespace Mandato.Presentation
 
                 // Posiciona o carimbo exatamente acima do ponto de mira (X e Z alinhados ao papel/colisor),
                 // mantendo a elevação Y travada na altura configurada
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                Vector3 prevPos = transform.position;
                 Vector3 targetPos = new Vector3(aimPoint.x, targetHoverY, aimPoint.z);
-                currentAimRotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(camFwd, normal).normalized, normal);
 
-                transform.position = Vector3.Lerp(transform.position, targetPos, Time.unscaledDeltaTime * followSpeed);
-                transform.rotation = Quaternion.Slerp(transform.rotation, currentAimRotation, Time.unscaledDeltaTime * followSpeed);
+                Vector3 fwdOnSurface = Vector3.ProjectOnPlane(camFwd, normal);
+                if (fwdOnSurface.sqrMagnitude < 0.001f) fwdOnSurface = fwdOnDesk;
+                currentAimRotation = Quaternion.LookRotation(fwdOnSurface.normalized, normal);
+
+                transform.position = Vector3.Lerp(prevPos, targetPos, dt * followSpeed);
+                smoothedAimRotation = Quaternion.Slerp(smoothedAimRotation, currentAimRotation, dt * followSpeed);
+
+                if (enableMovementTilt && dt > 0.0001f)
+                {
+                    Vector3 planarVel = Vector3.ProjectOnPlane((transform.position - prevPos) / dt, normal);
+                    Vector3 targetTilt = Vector3.ClampMagnitude(planarVel * tiltSensitivity, maxTiltAngle);
+
+                    Vector3 springForce = (targetTilt - currentTiltVector) * tiltSpringStiffness;
+                    tiltVelocity += springForce * dt;
+                    tiltVelocity *= Mathf.Exp(-tiltSpringDamping * dt);
+                    currentTiltVector += tiltVelocity * dt;
+                    currentTiltVector = Vector3.ClampMagnitude(currentTiltVector, maxTiltAngle * 1.25f);
+
+                    if (currentTiltVector.sqrMagnitude < 0.0001f && tiltVelocity.sqrMagnitude < 0.0001f)
+                    {
+                        currentTiltVector = Vector3.zero;
+                        tiltVelocity = Vector3.zero;
+                    }
+
+                    Quaternion tiltRotation = Quaternion.identity;
+                    float tiltAngle = currentTiltVector.magnitude;
+                    if (tiltAngle > 0.001f)
+                    {
+                        Vector3 tiltAxis = Vector3.Cross(currentTiltVector.normalized, normal);
+                        if (tiltAxis.sqrMagnitude > 0.0001f)
+                        {
+                            tiltRotation = Quaternion.AngleAxis(tiltAngle, tiltAxis.normalized);
+                        }
+                    }
+
+                    transform.rotation = tiltRotation * smoothedAimRotation;
+                }
+                else
+                {
+                    ResetTiltSpring();
+                    transform.rotation = smoothedAimRotation;
+                }
             }
 
             // Clique do Mouse
@@ -476,7 +645,8 @@ namespace Mandato.Presentation
                 if (IsStampCollider(hit.collider)) continue;
 
                 Vector3 normal = (hit.normal.sqrMagnitude > 0.01f) ? hit.normal : Vector3.up;
-                Vector3 contactPoint = hit.point + (normal * stampTouchOffset);
+                float bottomOffset = autoCompensateMeshBottom ? GetStampBottomOffset() : 0f;
+                Vector3 contactPoint = hit.point + (normal * (bottomOffset + stampTouchOffset));
 
                 // 1. Clicou em uma Almofada de Tinta 3D
                 var inkPad = hit.collider.GetComponentInParent<InkPad3D>() ?? hit.collider.GetComponentInChildren<InkPad3D>();
@@ -553,7 +723,9 @@ namespace Mandato.Presentation
         private IEnumerator PunchRoutine(Vector3 targetSurfacePoint, Vector3 surfaceNormal, Action onImpact)
         {
             isPunching = true;
+            ResetTiltSpring();
             Vector3 startPos = transform.position;
+            Quaternion startRot = transform.rotation;
             Vector3 impactPos = targetSurfacePoint;
             float punchDuration = 0.07f;
             float liftDuration = 0.14f;
@@ -565,15 +737,18 @@ namespace Mandato.Presentation
                 elapsed += Time.unscaledDeltaTime;
                 float t = elapsed / punchDuration;
                 transform.position = Vector3.Lerp(startPos, impactPos, t);
+                transform.rotation = Quaternion.Slerp(startRot, currentAimRotation, t);
                 yield return null;
             }
 
             transform.position = impactPos;
+            transform.rotation = currentAimRotation;
+            smoothedAimRotation = currentAimRotation;
             onImpact?.Invoke();
 
-            // Retorno para a altura de hover consistente configurada
+            // Retorno para a altura de hover consistente configurada (nunca abaixo do ponto de impacto)
             elapsed = 0f;
-            float targetHoverY = GetHoverElevation();
+            float targetHoverY = Mathf.Max(GetHoverElevation(), impactPos.y);
             Vector3 liftedPos = new Vector3(impactPos.x, targetHoverY, impactPos.z);
             while (elapsed < liftDuration)
             {
@@ -593,7 +768,20 @@ namespace Mandato.Presentation
             if (returnRoutine != null)
             {
                 StopCoroutine(returnRoutine);
+                returnRoutine = null;
             }
+
+            Vector3 targetPos = (restAnchor != null) ? restAnchor.position : initialRestPosition;
+            Quaternion targetRot = (restAnchor != null) ? restAnchor.rotation : initialRestRotation;
+
+            if ((transform.position - targetPos).sqrMagnitude < 0.00001f &&
+                Quaternion.Angle(transform.rotation, targetRot) < 0.1f)
+            {
+                transform.position = targetPos;
+                transform.rotation = targetRot;
+                return;
+            }
+
             returnRoutine = StartCoroutine(ReturnToRestRoutine(duration));
         }
 

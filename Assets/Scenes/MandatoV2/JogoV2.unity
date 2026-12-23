@@ -21845,8 +21845,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1183457149}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.65638113, y: -0.2770999, z: -0.28332737, w: 0.6419541}
-  m_LocalPosition: {x: 0.866, y: 1.132, z: -3.816}
+  m_LocalRotation: {x: -0.6894609, y: -0.18493164, z: -0.18908764, w: 0.674307}
+  m_LocalPosition: {x: 0.937, y: 1.132, z: -3.8760002}
   m_LocalScale: {x: 2.6175, y: 2.6175003, z: 2.6175}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22139,6 +22139,18 @@ MonoBehaviour:
       pastDecisionsCount: 0
       lastDecisionSummary: 
     quests: []
+    deck:
+      cardToMoveToTop: {fileID: 0}
+      moveSelectedCardToTop: 0
+      selectablePoolCards: []
+      selectablePoolLabels: []
+      priorityQueue: []
+      searchFilter: 
+      includeDiscardAndCatalog: 0
+      priorityCount: 0
+      drawPileCount: 0
+      discardPileCount: 0
+      availableProposals: []
   presentationBindings:
     presentationCoordinator: {fileID: 1189659389}
     paperPresenter: {fileID: 474556747}
@@ -22307,6 +22319,18 @@ MonoBehaviour:
       pastDecisionsCount: 0
       lastDecisionSummary: 
     quests: []
+    deck:
+      cardToMoveToTop: {fileID: 0}
+      moveSelectedCardToTop: 0
+      selectablePoolCards: []
+      selectablePoolLabels: []
+      priorityQueue: []
+      searchFilter: 
+      includeDiscardAndCatalog: 0
+      priorityCount: 0
+      drawPileCount: 0
+      discardPileCount: 0
+      availableProposals: []
 --- !u!114 &1189659391
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37821,7 +37845,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c50161e3910afac4e874d6fedfd65776, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Mandato.Infrastructure::Mandato.Infrastructure.TutorialManager
-  playTutorial: 1
+  playTutorial: 0
   tutorialNpcName: "Secret\xE1rio"
   tutorialNpcPrefab: {fileID: 3285974473764398035, guid: d9af8c14a7526b24ba69d557da661a27, type: 3}
   spawnPoint: {fileID: 0}
@@ -37836,6 +37860,7 @@ MonoBehaviour:
   exitTimeout: 12
   stepConfigurations:
   - card: {fileID: 11400000, guid: 180e2a98c88a92f43ac763eec3b99537, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 1120059266}
@@ -37845,6 +37870,7 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 11400000, guid: 1dca47bc38f966b4bacb38c7303b9337, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 1120059266}
@@ -37854,6 +37880,7 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 11400000, guid: e050271e2abb0cf46b251b43b3bc4907, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 1120059266}
@@ -37863,6 +37890,7 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 11400000, guid: f10705a44529e1841a4bcbb3828633d5, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 0}
@@ -37872,6 +37900,7 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 11400000, guid: fcf9f1f20c83e7a4ebf33a1a2501e7e2, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 312106295}
@@ -37881,6 +37910,7 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 11400000, guid: a8c34a1dc525a1a4db95c4f240a92cfb, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 0}
@@ -37890,6 +37920,7 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 11400000, guid: 0273e0eb5ffc4964399a9e8cdad1ac2d, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 1120059266}
@@ -37899,6 +37930,7 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 11400000, guid: 8b6bdd6be56c45b40ba77c9d69e0a29a, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 1120059266}
@@ -37908,6 +37940,7 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 11400000, guid: 3b0e8410f35dfcd49baf504d6ca0d4fd, type: 2}
+    dialogueText: 
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 0}
@@ -37920,7 +37953,8 @@ MonoBehaviour:
   campaignNpcName: 
   campaignStepConfigurations:
   - card: {fileID: 0}
-    dialogueText: "Presidente, come\xE7ou a Campanha Eleitoral de 2029! Seu alinhamento pol\xEDtico est\xE1 travado e cada decis\xE3o conta pela reelei\xE7\xE3o."
+    dialogueText: "Presidente, come\xE7ou a Campanha Eleitoral de 2029! Seu alinhamento
+      pol\xEDtico est\xE1 travado e cada decis\xE3o conta pela reelei\xE7\xE3o."
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 1120059266}
@@ -37930,7 +37964,8 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 0}
-    dialogueText: "Na aba CAMPANHA 2029 do computador voc\xEA v\xEA sua Elegibilidade e converte Economia em Fundos. Cuidado: isso aumenta a Corrup\xE7\xE3o!"
+    dialogueText: "Na aba CAMPANHA 2029 do computador voc\xEA v\xEA sua Elegibilidade
+      e converte Economia em Fundos. Cuidado: isso aumenta a Corrup\xE7\xE3o!"
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 0}
@@ -37940,7 +37975,8 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 0}
-    dialogueText: "Em Junho tem o Debate na TV contra seu rival. A campanha vai at\xE9 Dezembro, e voc\xEA precisa passar de 180 pontos para vencer."
+    dialogueText: "Em Junho tem o Debate na TV contra seu rival. A campanha vai at\xE9
+      Dezembro, e voc\xEA precisa passar de 180 pontos para vencer."
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 0}
@@ -37950,7 +37986,8 @@ MonoBehaviour:
     enableCameraEffect: 0
     overrideTypewriter: -1
   - card: {fileID: 0}
-    dialogueText: "Prepare-se para o debate e administre bem o caixa. Boa sorte na reelei\xE7\xE3o, meu Presidente!"
+    dialogueText: "Prepare-se para o debate e administre bem o caixa. Boa sorte na
+      reelei\xE7\xE3o, meu Presidente!"
     npcAnimationState: 
     animationDelay: 0
     cameraFocusPoint: {fileID: 0}
@@ -63001,7 +63038,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: fa9533bf42b4211459914fc8126eeb3e, type: 2}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.866
+      value: 0.937
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalPosition.y
@@ -63009,23 +63046,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -3.916
+      value: -3.976
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.6419541
+      value: 0.674307
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.65638113
+      value: -0.6894609
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.2770999
+      value: -0.18493164
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.28332737
+      value: -0.18908764
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -63033,7 +63070,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -46.695007
+      value: -30.673004
       objectReference: {fileID: 0}
     - target: {fileID: 1158506969381951520, guid: b791dad89fbc7e34281a00789c789cfd, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z

@@ -82,6 +82,7 @@ namespace Mandato.Presentation
 
         public event Action<FocusableObject> OnObjectFocusChanged;
         public event Action<FocusableObject, bool> OnObjectHoverChanged;
+        public event Func<FocusableObject, bool> OnUnfocusIntercepted;
 
         private Vector3 _defaultPosition;
         private Quaternion _defaultRotation;
@@ -198,7 +199,10 @@ namespace Mandato.Presentation
             {
                 if (HasActiveFocus)
                 {
-                    Unfocus();
+                    if (OnUnfocusIntercepted == null || !OnUnfocusIntercepted.Invoke(_currentFocusedObject))
+                    {
+                        Unfocus();
+                    }
                 }
             }
 
@@ -477,13 +481,24 @@ namespace Mandato.Presentation
             float duration = target.CustomTransitionDuration > 0f ? target.CustomTransitionDuration : transitionDuration;
             float targetEffectWeight = target.EnableCameraEffectOnFocus ? target.CameraEffectWeight : 0f;
 
-            SetFocusCameraEffect(targetEffectWeight, duration);
+            float startDelay = 0f;
+            float effectDuration = duration;
+            if (target is PaperFocusableObject paperTarget)
+            {
+                float totalPaperDuration = paperTarget.EffectiveMoveDuration;
+                startDelay = totalPaperDuration * Mathf.Clamp(paperTarget.CameraStartDelayRatio, 0f, 0.5f);
+                duration = Mathf.Max(0.05f, totalPaperDuration - startDelay);
+                effectDuration = totalPaperDuration;
+            }
+
+            SetFocusCameraEffect(targetEffectWeight, effectDuration);
 
             MoveCameraTo(
                 () => _currentFocusedObject != null ? _currentFocusedObject.GetCameraTargetPosition() : _defaultPosition,
                 () => _currentFocusedObject != null ? _currentFocusedObject.GetCameraTargetRotation() : _defaultRotation,
                 targetFov,
-                duration
+                duration,
+                startDelay
             );
 
             onFocusChanged?.Invoke(_currentFocusedObject);
@@ -525,6 +540,8 @@ namespace Mandato.Presentation
 
         public void Unfocus(float customDuration = -1f)
         {
+            PaperFocusableObject departingPaper = _currentFocusedObject as PaperFocusableObject;
+
             if (_currentFocusedObject != null)
             {
                 _currentFocusedObject.SetFocused(false);
@@ -532,7 +549,9 @@ namespace Mandato.Presentation
             }
 
             _currentAnchorPoint = null;
-            float duration = customDuration > 0f ? customDuration : transitionDuration;
+            float duration = customDuration > 0f
+                ? customDuration
+                : (departingPaper != null ? departingPaper.EffectiveMoveDuration : transitionDuration);
 
             SetFocusCameraEffect(0f, duration);
 
@@ -641,7 +660,12 @@ namespace Mandato.Presentation
             }
         }
 
-        private void MoveCameraTo(Func<Vector3> getTargetPos, Func<Quaternion> getTargetRot, float targetFov, float duration)
+        private void MoveCameraTo(
+            Func<Vector3> getTargetPos,
+            Func<Quaternion> getTargetRot,
+            float targetFov,
+            float duration,
+            float startDelay = 0f)
         {
             if (targetCamera == null) return;
 
@@ -650,12 +674,29 @@ namespace Mandato.Presentation
                 StopCoroutine(_cameraMoveCoroutine);
             }
 
-            _cameraMoveCoroutine = StartCoroutine(CameraTransitionRoutine(getTargetPos, getTargetRot, targetFov, duration));
+            _cameraMoveCoroutine = StartCoroutine(CameraTransitionRoutine(getTargetPos, getTargetRot, targetFov, duration, startDelay));
         }
 
-        private IEnumerator CameraTransitionRoutine(Func<Vector3> getTargetPos, Func<Quaternion> getTargetRot, float endFov, float duration)
+        private IEnumerator CameraTransitionRoutine(
+            Func<Vector3> getTargetPos,
+            Func<Quaternion> getTargetRot,
+            float endFov,
+            float duration,
+            float startDelay = 0f)
         {
             Transform camTransform = targetCamera.transform;
+
+            if (startDelay > 0f)
+            {
+                float delayElapsed = 0f;
+                while (delayElapsed < startDelay)
+                {
+                    float dt = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+                    delayElapsed += dt;
+                    yield return null;
+                }
+            }
+
             Vector3 startPos = camTransform.position;
             Quaternion startRot = camTransform.rotation;
             float startFov = targetCamera.fieldOfView;
