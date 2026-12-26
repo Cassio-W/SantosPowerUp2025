@@ -46,10 +46,15 @@ namespace Mandato.Infrastructure
         [Tooltip("ID do personagem padrão caso a seleção esteja desativada (padrão: 1 = Senhor Centrão).")]
         [SerializeField] private string defaultCharacterId = "1";
 
+        [Header("Fila de Eleitores (Menu)")]
+        [SerializeField] private MenuVoterQueuePresentation voterQueue;
+
         [Header("Efeitos da Câmera do Menu")]
-        [Tooltip("Script CameraMenu que gira a câmera no menu inicial. Desativado na urna e reativado ao voltar.")]
+        [Tooltip("Se desativado, remove rotação contínua da câmera e blur (Depth of Field) no menu inicial.")]
+        [SerializeField] private bool enableOverviewCameraEffects = false;
+        [Tooltip("Script CameraMenu que gira a câmera no menu inicial. Usado apenas se enableOverviewCameraEffects estiver ativo.")]
         [SerializeField] private CameraMenu cameraRotationScript;
-        [Tooltip("Volume de pós-processamento com Depth of Field (borrado). Desativado na urna e reativado ao voltar.")]
+        [Tooltip("Volume de pós-processamento com Depth of Field (borrado). Usado apenas se enableOverviewCameraEffects estiver ativo.")]
         [SerializeField] private UnityEngine.Rendering.Volume depthOfFieldVolume;
 
         [Header("Personagens Disponíveis")]
@@ -91,6 +96,7 @@ namespace Mandato.Infrastructure
         public float ConfirmDelay { get => confirmDelay; set => confirmDelay = value; }
         public bool BypassCharacterSelection { get => bypassCharacterSelection; set => bypassCharacterSelection = value; }
         public string DefaultCharacterId { get => defaultCharacterId; set => defaultCharacterId = value; }
+        public MenuVoterQueuePresentation VoterQueue { get => voterQueue; set => voterQueue = value; }
         public CameraMenu CameraRotationScript { get => cameraRotationScript; set => cameraRotationScript = value; }
         public UnityEngine.Rendering.Volume DepthOfFieldVolume { get => depthOfFieldVolume; set => depthOfFieldVolume = value; }
 
@@ -104,30 +110,38 @@ namespace Mandato.Infrastructure
                 mainMenuPresenter = FindFirstObjectByType<MainMenuPresenter>();
             }
 
-            if (cameraRotationScript == null)
+            if (voterQueue == null)
             {
-                cameraRotationScript = FindFirstObjectByType<CameraMenu>();
-                if (cameraRotationScript == null && _camera != null)
-                {
-                    cameraRotationScript = _camera.GetComponent<CameraMenu>();
-                }
+                voterQueue = FindFirstObjectByType<MenuVoterQueuePresentation>();
             }
 
-            if (depthOfFieldVolume == null)
+            if (enableOverviewCameraEffects)
             {
-                var volumes = FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsSortMode.None);
-                foreach (var v in volumes)
+                if (cameraRotationScript == null)
                 {
-                    if (v == null || v.sharedProfile == null || v.sharedProfile.components == null) continue;
-                    foreach (var comp in v.sharedProfile.components)
+                    cameraRotationScript = FindFirstObjectByType<CameraMenu>();
+                    if (cameraRotationScript == null && _camera != null)
                     {
-                        if (comp != null && comp.GetType().Name.Contains("DepthOfField"))
-                        {
-                            depthOfFieldVolume = v;
-                            break;
-                        }
+                        cameraRotationScript = _camera.GetComponent<CameraMenu>();
                     }
-                    if (depthOfFieldVolume != null) break;
+                }
+
+                if (depthOfFieldVolume == null)
+                {
+                    var volumes = FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsSortMode.None);
+                    foreach (var v in volumes)
+                    {
+                        if (v == null || v.sharedProfile == null || v.sharedProfile.components == null) continue;
+                        foreach (var comp in v.sharedProfile.components)
+                        {
+                            if (comp != null && comp.GetType().Name.Contains("DepthOfField"))
+                            {
+                                depthOfFieldVolume = v;
+                                break;
+                            }
+                        }
+                        if (depthOfFieldVolume != null) break;
+                    }
                 }
             }
 
@@ -171,6 +185,12 @@ namespace Mandato.Infrastructure
             {
                 uiPresenter.Initialize(availableCharacters);
                 uiPresenter.SetInteractable(CurrentContext == MenuInteractionContext.CharacterSelect);
+            }
+
+            // Garante que os efeitos de câmera (giro e blur) fiquem desativados quando configurados como off
+            if (!enableOverviewCameraEffects)
+            {
+                SetOverviewEffectsActive(false);
             }
 
             // Garante que os botões físicos 3D comecem desabilitados para interação no menu inicial
@@ -324,8 +344,22 @@ namespace Mandato.Infrastructure
                 uiPresenter.Initialize(availableCharacters);
             }
 
-            // 3. Move a câmera até o anchor da telinha na cabine
-            if (characterSelectCameraAnchor != null)
+            // 3. Avança a fila de NPCs e acompanha o primeiro até a urna; ao chegar, foca na telinha
+            if (voterQueue != null && voterQueue.HasVoters && _camera != null && characterSelectCameraAnchor != null)
+            {
+                voterQueue.PlayQueueAdvanceSequence(
+                    _camera,
+                    characterSelectCameraAnchor,
+                    _menuCameraFov,
+                    cameraTravelDuration,
+                    cameraCurve,
+                    onComplete: () =>
+                    {
+                        SetContext(MenuInteractionContext.CharacterSelect);
+                        SetPhysicalButtonsInteractable(true);
+                    });
+            }
+            else if (characterSelectCameraAnchor != null)
             {
                 MoveCameraTo(
                     characterSelectCameraAnchor.position,
@@ -356,11 +390,17 @@ namespace Mandato.Infrastructure
             SetContext(MenuInteractionContext.Transitioning);
             SetPhysicalButtonsInteractable(false);
 
+            // Reseta a fila para as posições iniciais enquanto a câmera ainda está voltada para a urna
+            if (voterQueue != null)
+            {
+                voterQueue.ResetQueueImmediate();
+            }
+
             // Retorna a câmera para a posição original do menu
             MoveCameraTo(_menuCameraPosition, _menuCameraRotation, _menuCameraFov, cameraTravelDuration,
                 onComplete: () =>
                 {
-                    // Reativa a UI 2D do Menu Principal e os efeitos da câmera (giro e DOF)
+                    // Reativa a UI 2D do Menu Principal e os efeitos da câmera (se habilitados)
                     SetMainMenuUIVisible(true);
                     SetOverviewEffectsActive(true);
                     SetContext(MenuInteractionContext.MainMenuOverview);
@@ -372,6 +412,11 @@ namespace Mandato.Infrastructure
         /// </summary>
         public void SetOverviewEffectsActive(bool active)
         {
+            if (!enableOverviewCameraEffects)
+            {
+                active = false;
+            }
+
             if (cameraRotationScript != null)
             {
                 cameraRotationScript.enabled = active;

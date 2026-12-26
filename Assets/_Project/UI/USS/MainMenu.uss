@@ -8,15 +8,16 @@
     height: 100%;
     background-color: rgba(0, 0, 0, 0);
     justify-content: center;
-    align-items: center;
+    align-items: flex-end;
+    padding-right: 64px;
 }
 
 .company-logo {
     position: absolute;
-    bottom: 24px;
+    bottom: 20px;
     left: 24px;
-    width: 260px;
-    height: 84px;
+    width: 170px;
+    height: 66px;
     -unity-background-scale-mode: scale-to-fit;
     background-image: url("project://database/Assets/Sprites/Logo_Branco%201.png?fileID=21300000&guid=2517a1f26be606749909b4917d01211f&type=3#Logo_Branco 1");
     opacity: 0.9;
@@ -36,8 +37,8 @@
 }
 
 .menu-main-container {
-    width: 1200px;
-    max-width: 95%;
+    width: 680px;
+    max-width: 48%;
     align-items: center;
     justify-content: center;
     background-color: transparent;
@@ -49,12 +50,12 @@
 }
 
 .menu-logo {
-    width: 800px;
-    height: 300px;
+    width: 640px;
+    height: 240px;
     max-width: 100%;
     -unity-background-scale-mode: scale-to-fit;
     background-image: url("project://database/Assets/Sprites/LOGO_FINAL.png?fileID=21300000&guid=5871de8782bb0a549983f00be15065bf&type=3#LOGO_FINAL");
-    margin-bottom: 32px;
+    margin-bottom: 16px;
 }
 
 .menu-buttons-container {
@@ -91,26 +92,26 @@
 }
 
 .btn-play {
-    width: 480px;
-    height: 140px;
-    margin-top: 14px;
-    margin-bottom: 18px;
+    width: 420px;
+    height: 122px;
+    margin-top: 6px;
+    margin-bottom: 10px;
     background-image: url("project://database/Assets/Sprites/jogar.png?fileID=21300000&guid=d81ccc80383fb1347b62fa8732d61534&type=3#jogar");
 }
 
 .btn-credits {
-    width: 420px;
-    height: 125px;
-    margin-top: 14px;
-    margin-bottom: 18px;
+    width: 368px;
+    height: 110px;
+    margin-top: 6px;
+    margin-bottom: 10px;
     background-image: url("project://database/Assets/Sprites/cr%C3%A9ditos.png?fileID=21300000&guid=0d16c950cb99c724891a288e8ec2d3bf&type=3#créditos");
 }
 
 .btn-quit {
-    width: 420px;
-    height: 125px;
-    margin-top: 14px;
-    margin-bottom: 14px;
+    width: 368px;
+    height: 110px;
+    margin-top: 6px;
+    margin-bottom: 6px;
     background-image: url("project://database/Assets/Sprites/sair.png?fileID=21300000&guid=9a0dc5db918be1347b2741d74719c9b3&type=3#sair");
 }
 
